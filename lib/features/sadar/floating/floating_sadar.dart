@@ -62,6 +62,9 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
     ref.listenManual(floatingSadarProvider, (_, enabled) {
       unawaited(_changeMode(enabled));
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _android) unawaited(_refreshNativeState());
+    });
   }
 
   @override
@@ -109,6 +112,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
   }
 
   Future<void> _changeMode(bool enabled) async {
+    if (_android && enabled == _nativeVisible) return;
     if (_busy) return;
     _busy = true;
     try {

@@ -82,6 +82,8 @@ jobs:
           channel: 'stable'
       - name: Build Web
         run: |
+          bash scripts/prepare_browser_storage.sh
+          flutter pub get
           flutter build web --release
           cd build/web && zip -r ../../Sadar-Web.zip .
       - name: Upload Web Artifact

@@ -41,15 +41,17 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
       duration: const Duration(seconds: 4),
     )..repeat(reverse: true);
 
-    final durationMinutes = (widget.activity.endMinute - widget.activity.startMinute).clamp(1, 720);
+    final durationMinutes =
+        (widget.activity.endMinute - widget.activity.startMinute).clamp(1, 720);
     _totalSeconds = durationMinutes * 60;
-    
+
     final now = DateTime.now();
     final nowMinOfHalf = minuteOfHalf(now);
     if (widget.activity.ampmHalf == halfOfNow(now) &&
         nowMinOfHalf >= widget.activity.startMinute &&
         nowMinOfHalf < widget.activity.endMinute) {
-      final elapsed = (nowMinOfHalf - widget.activity.startMinute) * 60 + now.second;
+      final elapsed =
+          (nowMinOfHalf - widget.activity.startMinute) * 60 + now.second;
       _remainingSeconds = (_totalSeconds - elapsed).clamp(0, _totalSeconds);
     } else {
       _remainingSeconds = _totalSeconds;
@@ -102,7 +104,11 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
               top: 16,
               left: 20,
               child: IconButton(
-                icon: const Icon(Icons.close_rounded, color: AppPalette.textDim, size: 24),
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: AppPalette.textDim,
+                  size: 24,
+                ),
                 tooltip: 'Tutup Fokus',
                 onPressed: () {
                   HapticFeedback.selectionClick();
@@ -114,7 +120,9 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
             Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: _isCompleted ? _buildReflectionCard(color) : _buildActiveTimer(color),
+                child: _isCompleted
+                    ? _buildReflectionCard(color)
+                    : _buildActiveTimer(color),
               ),
             ),
           ],
@@ -124,7 +132,9 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
   }
 
   Widget _buildActiveTimer(Color color) {
-    final progress = _totalSeconds > 0 ? (1.0 - (_remainingSeconds / _totalSeconds)).clamp(0.0, 1.0) : 0.0;
+    final progress = _totalSeconds > 0
+        ? (1.0 - (_remainingSeconds / _totalSeconds)).clamp(0.0, 1.0)
+        : 0.0;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -141,7 +151,9 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                widget.activity.iconKey?.isNotEmpty == true ? widget.activity.iconKey! : '🎯',
+                widget.activity.iconKey?.isNotEmpty == true
+                    ? widget.activity.iconKey!
+                    : '🎯',
                 style: const TextStyle(fontSize: 18),
               ),
               const SizedBox(width: 8),
@@ -177,7 +189,9 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
                       child: CircularProgressIndicator(
                         value: 1.0,
                         strokeWidth: 5,
-                        valueColor: AlwaysStoppedAnimation(AppPalette.stroke.withValues(alpha: 0.3)),
+                        valueColor: AlwaysStoppedAnimation(
+                          AppPalette.stroke.withValues(alpha: 0.3),
+                        ),
                       ),
                     ),
                     // Progress arc
@@ -230,12 +244,24 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
             // Pause / Resume
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 14,
+                ),
                 side: const BorderSide(color: AppPalette.stroke),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
-              icon: Icon(_isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 20, color: AppPalette.text),
-              label: Text(_isPaused ? 'Lanjutkan' : 'Jeda', style: const TextStyle(color: AppPalette.text)),
+              icon: Icon(
+                _isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                size: 20,
+                color: AppPalette.text,
+              ),
+              label: Text(
+                _isPaused ? 'Lanjutkan' : 'Jeda',
+                style: const TextStyle(color: AppPalette.text),
+              ),
               onPressed: () {
                 HapticFeedback.selectionClick();
                 setState(() => _isPaused = !_isPaused);
@@ -247,14 +273,20 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
               style: FilledButton.styleFrom(
                 backgroundColor: color.withValues(alpha: 0.2),
                 foregroundColor: color,
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 14,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(color: color.withValues(alpha: 0.5)),
                 ),
               ),
               icon: const Icon(Icons.check_rounded, size: 20),
-              label: const Text('Selesai', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text(
+                'Selesai',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               onPressed: () {
                 HapticFeedback.mediumImpact();
                 setState(() => _isCompleted = true);
@@ -289,13 +321,21 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
           const SizedBox(height: 18),
           const Text(
             'Sesi Selesai',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: -0.5),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              letterSpacing: -0.5,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
             '${widget.activity.title} telah selesai. Bagaimana sesinya terasa?',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: AppPalette.textDim, height: 1.4),
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppPalette.textDim,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 24),
 
@@ -312,10 +352,15 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
           const SizedBox(height: 28),
           TextButton(
             onPressed: () {
-              ref.read(activityRepoProvider).markComplete(widget.activity, true);
+              ref
+                  .read(activityRepoProvider)
+                  .markComplete(widget.activity, true);
               widget.onClose();
             },
-            child: const Text('Tutup', style: TextStyle(color: AppPalette.textDim)),
+            child: const Text(
+              'Tutup',
+              style: TextStyle(color: AppPalette.textDim),
+            ),
           ),
         ],
       ),
@@ -336,7 +381,9 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? AppPalette.accent.withValues(alpha: 0.2) : AppPalette.bg,
+          color: selected
+              ? AppPalette.accent.withValues(alpha: 0.2)
+              : AppPalette.bg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: selected ? AppPalette.accent : AppPalette.stroke,
