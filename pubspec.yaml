@@ -1,7 +1,7 @@
 name: sadar
 description: "Sadar — Way of Life habit awareness and intentional living app."
 publish_to: 'none'
-version: 1.5.22+4043
+version: 1.5.23+4044
 
 environment:
   sdk: ^3.11.4

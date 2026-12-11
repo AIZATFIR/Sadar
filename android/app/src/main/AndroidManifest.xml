@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <permission
+        android:name="com.aizatfir.sadar.permission.UPDATE_FLOATING"
+        android:protectionLevel="signature" />
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
@@ -55,6 +58,14 @@
             </intent-filter>
         </activity>
 
+        <receiver
+            android:name=".FocusTimerBroadcastReceiver"
+            android:exported="true"
+            android:permission="com.aizatfir.sadar.permission.UPDATE_FLOATING">
+            <intent-filter>
+                <action android:name="com.aizatfir.sadar.action.FOCUS_TIMER" />
+            </intent-filter>
+        </receiver>
         <service android:name=".FloatingSadarService" android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"

@@ -23,6 +23,14 @@ class FloatingSadarService : Service() {
         private var active: FloatingSadarService? = null
         fun isVisible() = active?.root != null
         fun updateSnapshot(value: JSONObject) { active?.snapshot = value }
+        fun updateExternalTimer(isActive: Boolean, value: JSONObject) {
+            val service = active ?: return
+            val sessionId = value.optString("sessionId")
+            val existing = service.externalTimer
+            if (!isActive && existing?.optString("sessionId") != sessionId) return
+            service.externalTimer = if (isActive) value else null
+            service.renderContent()
+        }
     }
     private lateinit var wm: WindowManager
     private var root: LinearLayout? = null
@@ -30,6 +38,7 @@ class FloatingSadarService : Service() {
     private var params: WindowManager.LayoutParams? = null
     private var compact = false
     private var snapshot = JSONObject()
+    private var externalTimer: JSONObject? = null
     private val handler = Handler(Looper.getMainLooper())
     private val ink = Color.rgb(46, 43, 38)
     private val paper = Color.rgb(245, 240, 229)
@@ -131,15 +140,21 @@ class FloatingSadarService : Service() {
             if (row.optInt("start") <= minute && row.optInt("end") > minute && current == null) current = row
             if (row.optInt("start") > minute && next == null) next = row
         }
-        val timerActive = snapshot.optBoolean("timerActive")
-        val paused = snapshot.optBoolean("paused")
-        val title = if (timerActive) snapshot.optString("title") else current?.optString("title") ?: ""
+        val external = externalTimer
+        val timerActive = external?.optBoolean("active") ?: snapshot.optBoolean("timerActive")
+        val paused = external?.optBoolean("paused") ?: snapshot.optBoolean("paused")
+        val title = if (external != null) external.optString("title")
+            else if (timerActive) snapshot.optString("title") else current?.optString("title") ?: ""
         if (title.isNotBlank()) {
-            list.addView(label(if (paused) "Dijeda" else if (timerActive && snapshot.optLong("deadlineMs") <= now) "Sesi selesai" else "Sekarang", 13f))
+            val seconds = when {
+                external != null && paused -> external.optInt("remainingSeconds")
+                external != null -> max(0L, (external.optLong("sentAtMs") + external.optInt("remainingSeconds") * 1000L - now) / 1000).toInt()
+                timerActive && paused -> snapshot.optInt("remainingSeconds")
+                timerActive -> max(0L, (snapshot.optLong("deadlineMs") - now) / 1000).toInt()
+                else -> max(0, (current!!.optInt("end") - minute) * 60 - SimpleDateFormat("s", Locale.US).format(Date(now)).toInt())
+            }
+            list.addView(label(if (paused) "Dijeda" else if (timerActive && seconds <= 0) "Sesi selesai" else "Sekarang", 13f))
             list.addView(label(title, 23f).apply { typeface = Typeface.DEFAULT_BOLD })
-            val seconds = if (timerActive) {
-                if (paused) snapshot.optInt("remainingSeconds") else max(0L, (snapshot.optLong("deadlineMs") - now) / 1000).toInt()
-            } else max(0, (current!!.optInt("end") - minute) * 60 - SimpleDateFormat("s", Locale.US).format(Date(now)).toInt())
             list.addView(label("%02d:%02d".format(seconds / 60, seconds % 60), 32f))
         }
         next?.let { list.addView(label("Berikutnya · ${it.optString("title")}")) }
