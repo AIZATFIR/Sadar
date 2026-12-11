@@ -33,13 +33,6 @@ class NotificationService {
     const init = InitializationSettings(android: android, linux: linux);
     await _plugin.initialize(init);
 
-    // Request POST_NOTIFICATIONS permission on Android 13+
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
-      await androidImpl?.requestNotificationsPermission();
-    }
-
     _ready = true;
   }
 
@@ -61,6 +54,18 @@ class NotificationService {
       final start = toDateTime(a.date, a.ampmHalf, a.startMinute);
       final fire = start.subtract(Duration(minutes: leadMinutes));
       if (fire.isBefore(DateTime.now())) return;
+
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        final androidImpl = _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+        final enabled = await androidImpl?.areNotificationsEnabled() ?? false;
+        if (!enabled &&
+            await androidImpl?.requestNotificationsPermission() != true) {
+          return;
+        }
+      }
       final title = a.title.isEmpty ? 'Activity' : a.title;
       final body = 'Mulai $leadMinutes menit lagi';
 
@@ -103,6 +108,13 @@ class NotificationService {
   }) async {
     if (!_ready) return;
     try {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        final androidImpl = _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+        if (await androidImpl?.areNotificationsEnabled() != true) return;
+      }
       await _plugin.show(id, title, body, _details);
     } catch (e) {
       if (kDebugMode) debugPrint('showNotification failed: $e');

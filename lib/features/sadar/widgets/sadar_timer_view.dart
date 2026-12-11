@@ -10,15 +10,12 @@ import '../../../models/habit.dart';
 import '../../../models/habit_entry.dart';
 import '../../../providers/providers.dart';
 import '../../../providers/sadar_providers.dart';
+import '../../../widgets/habit_icon.dart';
 import '../../../services/chime_service.dart';
 import '../../../services/sadar_timer_engine.dart';
 
 class SadarTimerView extends ConsumerStatefulWidget {
-  const SadarTimerView({
-    super.key,
-    required this.habit,
-    required this.onClose,
-  });
+  const SadarTimerView({super.key, required this.habit, required this.onClose});
 
   final Habit habit;
   final VoidCallback onClose;
@@ -77,11 +74,14 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
               _hasChimed = true;
               ChimeService().playTwingChime();
               try {
-                ref.read(notificationServiceProvider).showNotification(
-                  id: widget.habit.id,
-                  title: 'Waktu Selesai! 🎉',
-                  body: 'Target "${widget.habit.name}" tercapai. Anda dalam mode fokus ekstra!',
-                );
+                ref
+                    .read(notificationServiceProvider)
+                    .showNotification(
+                      id: widget.habit.id,
+                      title: 'Waktu Selesai! 🎉',
+                      body:
+                          'Target "${widget.habit.name}" tercapai. Anda dalam mode fokus ekstra!',
+                    );
               } catch (_) {}
             }
           } else {
@@ -121,18 +121,22 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
 
   Future<void> _autoRecordCompletion() async {
     final now = DateTime.now();
-    final dateStr = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    final totalElapsedSecs = _totalSeconds - _remainingSeconds + _overdueSeconds;
+    final dateStr =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final totalElapsedSecs =
+        _totalSeconds - _remainingSeconds + _overdueSeconds;
     final elapsedMinutes = (totalElapsedSecs / 60).ceil().clamp(1, 999);
 
-    await ref.read(sadarRepoProvider).recordEntryStatus(
-      habitId: widget.habit.id,
-      dateString: dateStr,
-      status: HabitStatus.yes,
-      valueCompleted: elapsedMinutes,
-      completedAt: now,
-      source: 'timer',
-    );
+    await ref
+        .read(sadarRepoProvider)
+        .recordEntryStatus(
+          habitId: widget.habit.id,
+          dateString: dateStr,
+          status: HabitStatus.yes,
+          valueCompleted: elapsedMinutes,
+          completedAt: now,
+          source: 'timer',
+        );
 
     ref.invalidate(habitsStreamProvider);
     ref.invalidate(dailyFulfillmentProvider);
@@ -168,7 +172,11 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
               top: 16,
               left: 20,
               child: IconButton(
-                icon: const Icon(Icons.close_rounded, color: AppPalette.textDim, size: 24),
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: AppPalette.textDim,
+                  size: 24,
+                ),
                 tooltip: 'Keluar',
                 onPressed: () {
                   HapticFeedback.selectionClick();
@@ -178,12 +186,18 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
             ),
 
             // Desktop Floating Pip Top Right
-            if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS) && !_isCompleted)
+            if (!kIsWeb &&
+                (Platform.isWindows || Platform.isLinux || Platform.isMacOS) &&
+                !_isCompleted)
               Positioned(
                 top: 16,
                 right: 20,
                 child: IconButton(
-                  icon: const Icon(Icons.picture_in_picture_alt_rounded, color: AppPalette.textDim, size: 22),
+                  icon: const Icon(
+                    Icons.picture_in_picture_alt_rounded,
+                    color: AppPalette.textDim,
+                    size: 22,
+                  ),
                   tooltip: 'Floating Timer',
                   onPressed: () async {
                     HapticFeedback.selectionClick();
@@ -198,7 +212,9 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
             Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: _isCompleted ? _buildCompletionView(color) : _buildActiveTimer(color),
+                child: _isCompleted
+                    ? _buildCompletionView(color)
+                    : _buildActiveTimer(color),
               ),
             ),
           ],
@@ -210,7 +226,9 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
   Widget _buildActiveTimer(Color color) {
     final progress = _isOverdue
         ? 1.0
-        : (_totalSeconds > 0 ? (1.0 - (_remainingSeconds / _totalSeconds)).clamp(0.0, 1.0) : 0.0);
+        : (_totalSeconds > 0
+              ? (1.0 - (_remainingSeconds / _totalSeconds)).clamp(0.0, 1.0)
+              : 0.0);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -226,9 +244,11 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                widget.habit.iconKey.isNotEmpty ? widget.habit.iconKey : '🎯',
-                style: const TextStyle(fontSize: 20),
+              HabitIcon(
+                iconKey: widget.habit.iconKey.isNotEmpty
+                    ? widget.habit.iconKey
+                    : '🎯',
+                size: 20,
               ),
               const SizedBox(width: 10),
               Text(
@@ -263,7 +283,8 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
         AnimatedBuilder(
           animation: _pulseCtrl,
           builder: (context, child) {
-            final scale = 1.0 + (_pulseCtrl.value * (_isOverdue ? 0.035 : 0.02));
+            final scale =
+                1.0 + (_pulseCtrl.value * (_isOverdue ? 0.035 : 0.02));
             return Transform.scale(
               scale: scale,
               child: SizedBox(
@@ -290,7 +311,9 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                         value: progress,
                         strokeWidth: 6,
                         strokeCap: StrokeCap.round,
-                        valueColor: AlwaysStoppedAnimation(_isOverdue ? AppPalette.accent : color),
+                        valueColor: AlwaysStoppedAnimation(
+                          _isOverdue ? AppPalette.accent : color,
+                        ),
                       ),
                     ),
                     // Digits
@@ -298,12 +321,16 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          _isOverdue ? '+${_formatTime(_overdueSeconds)}' : _formatTime(_remainingSeconds),
+                          _isOverdue
+                              ? '+${_formatTime(_overdueSeconds)}'
+                              : _formatTime(_remainingSeconds),
                           style: TextStyle(
                             fontSize: _isOverdue ? 48 : 54,
                             fontWeight: FontWeight.w300,
                             letterSpacing: -1.0,
-                            color: _isOverdue ? AppPalette.accent : Colors.white,
+                            color: _isOverdue
+                                ? AppPalette.accent
+                                : Colors.white,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -337,12 +364,24 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
           children: [
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 14,
+                ),
                 side: const BorderSide(color: AppPalette.stroke),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
-              icon: Icon(_isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 20, color: AppPalette.text),
-              label: Text(_isPaused ? 'Lanjutkan' : 'Jeda', style: const TextStyle(color: AppPalette.text)),
+              icon: Icon(
+                _isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                size: 20,
+                color: AppPalette.text,
+              ),
+              label: Text(
+                _isPaused ? 'Lanjutkan' : 'Jeda',
+                style: const TextStyle(color: AppPalette.text),
+              ),
               onPressed: _togglePause,
             ),
             const SizedBox(width: 16),
@@ -350,14 +389,20 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
               style: FilledButton.styleFrom(
                 backgroundColor: color.withValues(alpha: 0.2),
                 foregroundColor: color,
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 14,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(color: color.withValues(alpha: 0.5)),
                 ),
               ),
               icon: const Icon(Icons.check_rounded, size: 20),
-              label: Text(_isOverdue ? 'Selesai (+${_overdueSeconds ~/ 60}m)' : 'Selesai', style: const TextStyle(fontWeight: FontWeight.bold)),
+              label: Text(
+                _isOverdue ? 'Selesai (+${_overdueSeconds ~/ 60}m)' : 'Selesai',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               onPressed: _finish,
             ),
           ],
@@ -390,13 +435,21 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
           const SizedBox(height: 20),
           Text(
             widget.habit.name,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: -0.5),
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              letterSpacing: -0.5,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             '${widget.habit.target} menit terpenuhi.\nKamu telah menepati janji pada dirimu sendiri.',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: AppPalette.textDim, height: 1.5),
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppPalette.textDim,
+              height: 1.5,
+            ),
           ),
           const SizedBox(height: 18),
           Container(
@@ -404,16 +457,26 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
             decoration: BoxDecoration(
               color: const Color(0xFF22C55E).withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF22C55E).withValues(alpha: 0.4)),
+              border: Border.all(
+                color: const Color(0xFF22C55E).withValues(alpha: 0.4),
+              ),
             ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFF22C55E)),
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 16,
+                  color: Color(0xFF22C55E),
+                ),
                 SizedBox(width: 8),
                 Text(
                   'Otomatis Ditandai Selesai (Centang Hijau)',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF22C55E)),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF22C55E),
+                  ),
                 ),
               ],
             ),
@@ -424,10 +487,15 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
               backgroundColor: AppPalette.accent,
               foregroundColor: Colors.black,
               minimumSize: const Size.fromHeight(48),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
             onPressed: widget.onClose,
-            child: const Text('Kembali ke Hari Ini', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Kembali ke Hari Ini',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),

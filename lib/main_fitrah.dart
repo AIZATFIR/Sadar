@@ -8,6 +8,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'core/theme.dart';
 import 'data/isar_service.dart';
+import 'data/storage_unavailable_app.dart';
 import 'features/launcher/fitrah_launcher_shell.dart';
 import 'firebase_options.dart';
 import 'providers/providers.dart';
@@ -43,6 +44,10 @@ Future<void> main() async {
   try {
     isarService = await IsarService.open();
   } catch (e) {
+    if (kIsWeb) {
+      runApp(StorageUnavailableApp(reason: e.toString()));
+      return;
+    }
     isarService = IsarService.fallback();
   }
 
@@ -57,6 +62,9 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         isarProvider.overrideWithValue(isarService.isar),
+        browserPersistenceProvider.overrideWithValue(
+          isarService.browserPersistence,
+        ),
         notificationServiceProvider.overrideWithValue(notifier),
       ],
       child: const FitrahLauncherApp(),

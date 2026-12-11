@@ -17,133 +17,138 @@ const AppSettingsSchema = CollectionSchema(
   name: r'AppSettings209780',
   id: (3175245 * 1000000000000 + 806251267711),
   properties: {
-    r'aiApiKey': PropertySchema(
+    r'activitySyncSourceStoreId': PropertySchema(
       id: 0,
+      name: r'activitySyncSourceStoreId',
+      type: IsarType.string,
+    ),
+    r'aiApiKey': PropertySchema(
+      id: 1,
       name: r'aiApiKey',
       type: IsarType.string,
     ),
     r'aiBaseUrl': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'aiBaseUrl',
       type: IsarType.string,
     ),
     r'aiModel': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'aiModel',
       type: IsarType.string,
     ),
     r'clockFaceTheme': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'clockFaceTheme',
       type: IsarType.long,
     ),
     r'clockHandsMode': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'clockHandsMode',
       type: IsarType.long,
     ),
     r'currentTimeFormat': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'currentTimeFormat',
       type: IsarType.string,
     ),
     r'enableAiAssistant': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'enableAiAssistant',
       type: IsarType.bool,
     ),
     r'enableLeftPanel': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'enableLeftPanel',
       type: IsarType.bool,
     ),
     r'enableRightPanel': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'enableRightPanel',
       type: IsarType.bool,
     ),
     r'floatTimeText': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'floatTimeText',
       type: IsarType.bool,
     ),
     r'glowStyle': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'glowStyle',
       type: IsarType.string,
     ),
     r'hasCompletedOnboarding': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'hasCompletedOnboarding',
       type: IsarType.bool,
     ),
     r'is24h': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'is24h',
       type: IsarType.bool,
     ),
     r'is24hDial': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'is24hDial',
       type: IsarType.bool,
     ),
     r'is24hTime': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'is24hTime',
       type: IsarType.bool,
     ),
     r'keyAiChat': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'keyAiChat',
       type: IsarType.string,
     ),
     r'keyLeftPanel': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'keyLeftPanel',
       type: IsarType.string,
     ),
     r'keyPlanningMode': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'keyPlanningMode',
       type: IsarType.string,
     ),
     r'keyPrecisionMode': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'keyPrecisionMode',
       type: IsarType.string,
     ),
     r'keyRightPanel': PropertySchema(
-      id: 19,
+      id: 20,
       name: r'keyRightPanel',
       type: IsarType.string,
     ),
     r'notifLeadMinutes': PropertySchema(
-      id: 20,
+      id: 21,
       name: r'notifLeadMinutes',
       type: IsarType.long,
     ),
     r'showCurrentTime': PropertySchema(
-      id: 21,
+      id: 22,
       name: r'showCurrentTime',
       type: IsarType.bool,
     ),
     r'showMinuteLabels': PropertySchema(
-      id: 22,
+      id: 23,
       name: r'showMinuteLabels',
       type: IsarType.bool,
     ),
     r'themeMode': PropertySchema(
-      id: 23,
+      id: 24,
       name: r'themeMode',
       type: IsarType.string,
     ),
     r'themePalette': PropertySchema(
-      id: 24,
+      id: 25,
       name: r'themePalette',
       type: IsarType.string,
     ),
     r'trueBlack': PropertySchema(
-      id: 25,
+      id: 26,
       name: r'trueBlack',
       type: IsarType.bool,
     )
@@ -168,6 +173,7 @@ int _appSettingsEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  bytesCount += 3 + object.activitySyncSourceStoreId.length * 3;
   bytesCount += 3 + object.aiApiKey.length * 3;
   bytesCount += 3 + object.aiBaseUrl.length * 3;
   bytesCount += 3 + object.aiModel.length * 3;
@@ -189,32 +195,33 @@ void _appSettingsSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.aiApiKey);
-  writer.writeString(offsets[1], object.aiBaseUrl);
-  writer.writeString(offsets[2], object.aiModel);
-  writer.writeLong(offsets[3], object.clockFaceTheme);
-  writer.writeLong(offsets[4], object.clockHandsMode);
-  writer.writeString(offsets[5], object.currentTimeFormat);
-  writer.writeBool(offsets[6], object.enableAiAssistant);
-  writer.writeBool(offsets[7], object.enableLeftPanel);
-  writer.writeBool(offsets[8], object.enableRightPanel);
-  writer.writeBool(offsets[9], object.floatTimeText);
-  writer.writeString(offsets[10], object.glowStyle);
-  writer.writeBool(offsets[11], object.hasCompletedOnboarding);
-  writer.writeBool(offsets[12], object.is24h);
-  writer.writeBool(offsets[13], object.is24hDial);
-  writer.writeBool(offsets[14], object.is24hTime);
-  writer.writeString(offsets[15], object.keyAiChat);
-  writer.writeString(offsets[16], object.keyLeftPanel);
-  writer.writeString(offsets[17], object.keyPlanningMode);
-  writer.writeString(offsets[18], object.keyPrecisionMode);
-  writer.writeString(offsets[19], object.keyRightPanel);
-  writer.writeLong(offsets[20], object.notifLeadMinutes);
-  writer.writeBool(offsets[21], object.showCurrentTime);
-  writer.writeBool(offsets[22], object.showMinuteLabels);
-  writer.writeString(offsets[23], object.themeMode);
-  writer.writeString(offsets[24], object.themePalette);
-  writer.writeBool(offsets[25], object.trueBlack);
+  writer.writeString(offsets[0], object.activitySyncSourceStoreId);
+  writer.writeString(offsets[1], object.aiApiKey);
+  writer.writeString(offsets[2], object.aiBaseUrl);
+  writer.writeString(offsets[3], object.aiModel);
+  writer.writeLong(offsets[4], object.clockFaceTheme);
+  writer.writeLong(offsets[5], object.clockHandsMode);
+  writer.writeString(offsets[6], object.currentTimeFormat);
+  writer.writeBool(offsets[7], object.enableAiAssistant);
+  writer.writeBool(offsets[8], object.enableLeftPanel);
+  writer.writeBool(offsets[9], object.enableRightPanel);
+  writer.writeBool(offsets[10], object.floatTimeText);
+  writer.writeString(offsets[11], object.glowStyle);
+  writer.writeBool(offsets[12], object.hasCompletedOnboarding);
+  writer.writeBool(offsets[13], object.is24h);
+  writer.writeBool(offsets[14], object.is24hDial);
+  writer.writeBool(offsets[15], object.is24hTime);
+  writer.writeString(offsets[16], object.keyAiChat);
+  writer.writeString(offsets[17], object.keyLeftPanel);
+  writer.writeString(offsets[18], object.keyPlanningMode);
+  writer.writeString(offsets[19], object.keyPrecisionMode);
+  writer.writeString(offsets[20], object.keyRightPanel);
+  writer.writeLong(offsets[21], object.notifLeadMinutes);
+  writer.writeBool(offsets[22], object.showCurrentTime);
+  writer.writeBool(offsets[23], object.showMinuteLabels);
+  writer.writeString(offsets[24], object.themeMode);
+  writer.writeString(offsets[25], object.themePalette);
+  writer.writeBool(offsets[26], object.trueBlack);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -224,33 +231,34 @@ AppSettings _appSettingsDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = AppSettings();
-  object.aiApiKey = reader.readString(offsets[0]);
-  object.aiBaseUrl = reader.readString(offsets[1]);
-  object.aiModel = reader.readString(offsets[2]);
-  object.clockFaceTheme = reader.readLong(offsets[3]);
-  object.clockHandsMode = reader.readLong(offsets[4]);
-  object.currentTimeFormat = reader.readString(offsets[5]);
-  object.enableAiAssistant = reader.readBool(offsets[6]);
-  object.enableLeftPanel = reader.readBool(offsets[7]);
-  object.enableRightPanel = reader.readBool(offsets[8]);
-  object.floatTimeText = reader.readBool(offsets[9]);
-  object.glowStyle = reader.readString(offsets[10]);
-  object.hasCompletedOnboarding = reader.readBool(offsets[11]);
+  object.activitySyncSourceStoreId = reader.readString(offsets[0]);
+  object.aiApiKey = reader.readString(offsets[1]);
+  object.aiBaseUrl = reader.readString(offsets[2]);
+  object.aiModel = reader.readString(offsets[3]);
+  object.clockFaceTheme = reader.readLong(offsets[4]);
+  object.clockHandsMode = reader.readLong(offsets[5]);
+  object.currentTimeFormat = reader.readString(offsets[6]);
+  object.enableAiAssistant = reader.readBool(offsets[7]);
+  object.enableLeftPanel = reader.readBool(offsets[8]);
+  object.enableRightPanel = reader.readBool(offsets[9]);
+  object.floatTimeText = reader.readBool(offsets[10]);
+  object.glowStyle = reader.readString(offsets[11]);
+  object.hasCompletedOnboarding = reader.readBool(offsets[12]);
   object.id = id;
-  object.is24h = reader.readBool(offsets[12]);
-  object.is24hDial = reader.readBool(offsets[13]);
-  object.is24hTime = reader.readBool(offsets[14]);
-  object.keyAiChat = reader.readString(offsets[15]);
-  object.keyLeftPanel = reader.readString(offsets[16]);
-  object.keyPlanningMode = reader.readString(offsets[17]);
-  object.keyPrecisionMode = reader.readString(offsets[18]);
-  object.keyRightPanel = reader.readString(offsets[19]);
-  object.notifLeadMinutes = reader.readLong(offsets[20]);
-  object.showCurrentTime = reader.readBool(offsets[21]);
-  object.showMinuteLabels = reader.readBool(offsets[22]);
-  object.themeMode = reader.readString(offsets[23]);
-  object.themePalette = reader.readString(offsets[24]);
-  object.trueBlack = reader.readBool(offsets[25]);
+  object.is24h = reader.readBool(offsets[13]);
+  object.is24hDial = reader.readBool(offsets[14]);
+  object.is24hTime = reader.readBool(offsets[15]);
+  object.keyAiChat = reader.readString(offsets[16]);
+  object.keyLeftPanel = reader.readString(offsets[17]);
+  object.keyPlanningMode = reader.readString(offsets[18]);
+  object.keyPrecisionMode = reader.readString(offsets[19]);
+  object.keyRightPanel = reader.readString(offsets[20]);
+  object.notifLeadMinutes = reader.readLong(offsets[21]);
+  object.showCurrentTime = reader.readBool(offsets[22]);
+  object.showMinuteLabels = reader.readBool(offsets[23]);
+  object.themeMode = reader.readString(offsets[24]);
+  object.themePalette = reader.readString(offsets[25]);
+  object.trueBlack = reader.readBool(offsets[26]);
   return object;
 }
 
@@ -268,13 +276,13 @@ P _appSettingsDeserializeProp<P>(
     case 2:
       return (reader.readString(offset)) as P;
     case 3:
-      return (reader.readLong(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 4:
       return (reader.readLong(offset)) as P;
     case 5:
-      return (reader.readString(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 6:
-      return (reader.readBool(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 7:
       return (reader.readBool(offset)) as P;
     case 8:
@@ -282,9 +290,9 @@ P _appSettingsDeserializeProp<P>(
     case 9:
       return (reader.readBool(offset)) as P;
     case 10:
-      return (reader.readString(offset)) as P;
-    case 11:
       return (reader.readBool(offset)) as P;
+    case 11:
+      return (reader.readString(offset)) as P;
     case 12:
       return (reader.readBool(offset)) as P;
     case 13:
@@ -292,7 +300,7 @@ P _appSettingsDeserializeProp<P>(
     case 14:
       return (reader.readBool(offset)) as P;
     case 15:
-      return (reader.readString(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 16:
       return (reader.readString(offset)) as P;
     case 17:
@@ -302,16 +310,18 @@ P _appSettingsDeserializeProp<P>(
     case 19:
       return (reader.readString(offset)) as P;
     case 20:
-      return (reader.readLong(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 21:
-      return (reader.readBool(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 22:
       return (reader.readBool(offset)) as P;
     case 23:
-      return (reader.readString(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 24:
       return (reader.readString(offset)) as P;
     case 25:
+      return (reader.readString(offset)) as P;
+    case 26:
       return (reader.readBool(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -411,6 +421,144 @@ extension AppSettingsQueryWhere
 
 extension AppSettingsQueryFilter
     on QueryBuilder<AppSettings, AppSettings, QFilterCondition> {
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      activitySyncSourceStoreIdEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'activitySyncSourceStoreId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      activitySyncSourceStoreIdGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'activitySyncSourceStoreId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      activitySyncSourceStoreIdLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'activitySyncSourceStoreId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      activitySyncSourceStoreIdBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'activitySyncSourceStoreId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      activitySyncSourceStoreIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'activitySyncSourceStoreId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      activitySyncSourceStoreIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'activitySyncSourceStoreId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      activitySyncSourceStoreIdContains(String value,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'activitySyncSourceStoreId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      activitySyncSourceStoreIdMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'activitySyncSourceStoreId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      activitySyncSourceStoreIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'activitySyncSourceStoreId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      activitySyncSourceStoreIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'activitySyncSourceStoreId',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition> aiApiKeyEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -2380,6 +2528,20 @@ extension AppSettingsQueryLinks
 
 extension AppSettingsQuerySortBy
     on QueryBuilder<AppSettings, AppSettings, QSortBy> {
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByActivitySyncSourceStoreId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'activitySyncSourceStoreId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByActivitySyncSourceStoreIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'activitySyncSourceStoreId', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByAiApiKey() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aiApiKey', Sort.asc);
@@ -2718,6 +2880,20 @@ extension AppSettingsQuerySortBy
 
 extension AppSettingsQuerySortThenBy
     on QueryBuilder<AppSettings, AppSettings, QSortThenBy> {
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByActivitySyncSourceStoreId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'activitySyncSourceStoreId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByActivitySyncSourceStoreIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'activitySyncSourceStoreId', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByAiApiKey() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aiApiKey', Sort.asc);
@@ -3068,6 +3244,14 @@ extension AppSettingsQuerySortThenBy
 
 extension AppSettingsQueryWhereDistinct
     on QueryBuilder<AppSettings, AppSettings, QDistinct> {
+  QueryBuilder<AppSettings, AppSettings, QDistinct>
+      distinctByActivitySyncSourceStoreId({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'activitySyncSourceStoreId',
+          caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByAiApiKey(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -3253,6 +3437,13 @@ extension AppSettingsQueryProperty
   QueryBuilder<AppSettings, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<AppSettings, String, QQueryOperations>
+      activitySyncSourceStoreIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'activitySyncSourceStoreId');
     });
   }
 

@@ -10,7 +10,10 @@ import '../services/future_self_bridge_service.dart';
 import 'providers.dart';
 
 final sadarRepoProvider = Provider<SadarRepository>((ref) {
-  return SadarRepository(ref.watch(isarProvider));
+  return SadarRepository(
+    ref.watch(isarProvider),
+    browserPersistence: ref.watch(browserPersistenceProvider),
+  );
 });
 
 final habitsStreamProvider = StreamProvider<List<Habit>>((ref) {
@@ -46,13 +49,15 @@ class DateRangeQuery {
 
 final habitEntriesStreamProvider =
     StreamProvider.family<List<HabitEntry>, DateRangeQuery>((ref, range) {
-  return ref.watch(sadarRepoProvider).watchEntriesForDateRange(range.start, range.end);
-});
+      return ref
+          .watch(sadarRepoProvider)
+          .watchEntriesForDateRange(range.start, range.end);
+    });
 
 final dailyFulfillmentProvider =
     FutureProvider.family<DailyFulfillmentSummary, String>((ref, dateString) {
-  return ref.watch(sadarRepoProvider).getDailyFulfillment(dateString);
-});
+      return ref.watch(sadarRepoProvider).getDailyFulfillment(dateString);
+    });
 
 final awarenessStatsProvider = FutureProvider<AwarenessStats>((ref) {
   return ref.watch(sadarRepoProvider).getAwarenessStats();
@@ -62,10 +67,11 @@ final whatIRepeatProvider = FutureProvider<List<RepetitionStat>>((ref) {
   return ref.watch(sadarRepoProvider).getWhatIRepeat();
 });
 
-final dailyReflectionProvider =
-    FutureProvider.family<DailyReflection?, String>((ref, dateString) {
-  return ref.watch(sadarRepoProvider).getDailyReflection(dateString);
-});
+final dailyReflectionProvider = FutureProvider.family<DailyReflection?, String>(
+  (ref, dateString) {
+    return ref.watch(sadarRepoProvider).getDailyReflection(dateString);
+  },
+);
 
 final activeTimerSessionProvider = FutureProvider<TimerSession?>((ref) {
   return ref.watch(sadarRepoProvider).getActiveTimerSession();
@@ -73,12 +79,14 @@ final activeTimerSessionProvider = FutureProvider<TimerSession?>((ref) {
 
 final futureSelfSnapshotStreamProvider =
     StreamProvider.family<FutureSelfSnapshot, String>((ref, dateString) {
-  final stream = ref.watch(sadarRepoProvider).watchFutureSelfSnapshot(dateString);
-  return stream.map((snapshot) {
-    FutureSelfBridgeService.syncSnapshot(snapshot);
-    return snapshot;
-  });
-});
+      final stream = ref
+          .watch(sadarRepoProvider)
+          .watchFutureSelfSnapshot(dateString);
+      return stream.map((snapshot) {
+        FutureSelfBridgeService.syncSnapshot(snapshot);
+        return snapshot;
+      });
+    });
 
 final futureSelfGoalProvider = FutureProvider<String>((ref) {
   return ref.watch(sadarRepoProvider).getFutureSelfGoal();

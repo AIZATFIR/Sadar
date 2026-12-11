@@ -9,6 +9,8 @@ fi
 
 export PATH="$PATH:`pwd`/flutter/bin"
 flutter doctor
+bash scripts/prepare_browser_storage.sh
+flutter pub get
 flutter build web --release
 
 echo "=== Build Web Complete ==="

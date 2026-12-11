@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme.dart';
 import '../../providers/providers.dart';
 import '../../widgets/google_auth_dialog.dart';
+import '../../services/firebase_account_service.dart';
 
 class LaunchingPage extends ConsumerStatefulWidget {
   const LaunchingPage({super.key});
@@ -62,34 +63,58 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Top Row: Google Sync Status
+                  // Optional account connection; data remains local.
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Consumer(
                         builder: (context, ref, child) {
-                          final gcalSigned = ref.watch(gcalSignedInProvider);
+                          final user =
+                              ref.watch(authStateChangesProvider).valueOrNull ??
+                              ref
+                                  .read(firebaseAccountServiceProvider)
+                                  .currentUser;
+                          final signedIn = user != null && !user.isAnonymous;
                           return InkWell(
                             onTap: () => showGoogleAuthDialog(context, ref),
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
                               decoration: BoxDecoration(
-                                color: gcalSigned ? AppPalette.accent.withValues(alpha: 0.15) : AppPalette.card,
+                                color: signedIn
+                                    ? AppPalette.accent.withValues(alpha: 0.15)
+                                    : AppPalette.card,
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: gcalSigned ? AppPalette.accent : AppPalette.stroke),
+                                border: Border.all(
+                                  color: signedIn
+                                      ? AppPalette.accent
+                                      : AppPalette.stroke,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.sync_rounded, size: 14, color: AppPalette.accent),
+                                  Icon(
+                                    signedIn
+                                        ? Icons.account_circle_rounded
+                                        : Icons.account_circle_outlined,
+                                    size: 14,
+                                    color: AppPalette.accent,
+                                  ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    gcalSigned ? 'Google Sync: Terhubung' : 'Sinkronkan Akun Google',
+                                    signedIn
+                                        ? 'Akun Google terhubung'
+                                        : 'Akun Google (opsional)',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: gcalSigned ? AppPalette.accent : AppPalette.textDim,
+                                      color: signedIn
+                                          ? AppPalette.accent
+                                          : AppPalette.textDim,
                                     ),
                                   ),
                                 ],
@@ -108,7 +133,10 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                     decoration: BoxDecoration(
                       color: AppPalette.accent.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppPalette.accent.withValues(alpha: 0.5), width: 2.0),
+                      border: Border.all(
+                        color: AppPalette.accent.withValues(alpha: 0.5),
+                        width: 2.0,
+                      ),
                       boxShadow: [
                         BoxShadow(
                           color: AppPalette.accent.withValues(alpha: 0.25),
@@ -117,7 +145,11 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.schedule_rounded, size: 64, color: AppPalette.accent),
+                    child: const Icon(
+                      Icons.schedule_rounded,
+                      size: 64,
+                      color: AppPalette.accent,
+                    ),
                   ),
                   const SizedBox(height: 24),
 
@@ -157,10 +189,15 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                             decoration: BoxDecoration(
                               color: AppPalette.card,
                               borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: AppPalette.accent, width: 2.5),
+                              border: Border.all(
+                                color: AppPalette.accent,
+                                width: 2.5,
+                              ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppPalette.accent.withValues(alpha: 0.25),
+                                  color: AppPalette.accent.withValues(
+                                    alpha: 0.25,
+                                  ),
                                   blurRadius: 20,
                                   spreadRadius: 2,
                                 ),
@@ -177,10 +214,18 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                                         color: AppPalette.accent,
                                         borderRadius: BorderRadius.circular(14),
                                       ),
-                                      child: const Icon(Icons.bolt_rounded, size: 28, color: Colors.black),
+                                      child: const Icon(
+                                        Icons.bolt_rounded,
+                                        size: 28,
+                                        color: Colors.black,
+                                      ),
                                     ),
                                     const Spacer(),
-                                    const Icon(Icons.arrow_forward_rounded, color: AppPalette.accent, size: 24),
+                                    const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      color: AppPalette.accent,
+                                      size: 24,
+                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 22),
@@ -196,12 +241,19 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                                 const SizedBox(height: 8),
                                 const Text(
                                   'Fokus Cepat',
-                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 const SizedBox(height: 10),
                                 const Text(
                                   'Input 1-tap, preset durasi, dan asisten suara.',
-                                  style: TextStyle(fontSize: 12, color: AppPalette.textDim, height: 1.4),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppPalette.textDim,
+                                    height: 1.4,
+                                  ),
                                 ),
                               ],
                             ),
@@ -232,12 +284,22 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                                       decoration: BoxDecoration(
                                         color: AppPalette.bg,
                                         borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(color: AppPalette.stroke),
+                                        border: Border.all(
+                                          color: AppPalette.stroke,
+                                        ),
                                       ),
-                                      child: const Icon(Icons.pie_chart_rounded, size: 28, color: AppPalette.accent),
+                                      child: const Icon(
+                                        Icons.pie_chart_rounded,
+                                        size: 28,
+                                        color: AppPalette.accent,
+                                      ),
                                     ),
                                     const Spacer(),
-                                    const Icon(Icons.arrow_forward_rounded, color: AppPalette.textDim, size: 24),
+                                    const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      color: AppPalette.textDim,
+                                      size: 24,
+                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 22),
@@ -253,12 +315,19 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                                 const SizedBox(height: 8),
                                 const Text(
                                   'Visualisasi Jam 24-Jam',
-                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 const SizedBox(height: 10),
                                 const Text(
                                   'Dial jam 24-jam interaktif dan jurnal refleksi.',
-                                  style: TextStyle(fontSize: 12, color: AppPalette.textDim, height: 1.4),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppPalette.textDim,
+                                    height: 1.4,
+                                  ),
                                 ),
                               ],
                             ),
@@ -274,14 +343,22 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                     onTap: () => _selectMode('sadar'),
                     borderRadius: BorderRadius.circular(24),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 20,
+                      ),
                       decoration: BoxDecoration(
                         color: AppPalette.card,
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.6), width: 1.5),
+                        border: Border.all(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.6),
+                          width: 1.5,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                            color: const Color(
+                              0xFF10B981,
+                            ).withValues(alpha: 0.12),
                             blurRadius: 18,
                             spreadRadius: 1,
                           ),
@@ -292,11 +369,21 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.18),
+                              color: const Color(
+                                0xFF10B981,
+                              ).withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                              border: Border.all(
+                                color: const Color(
+                                  0xFF10B981,
+                                ).withValues(alpha: 0.4),
+                              ),
                             ),
-                            child: const Icon(Icons.spa_rounded, size: 26, color: Color(0xFF10B981)),
+                            child: const Icon(
+                              Icons.spa_rounded,
+                              size: 26,
+                              color: Color(0xFF10B981),
+                            ),
                           ),
                           const SizedBox(width: 18),
                           Expanded(
@@ -316,14 +403,24 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                                     ),
                                     const SizedBox(width: 8),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                                        color: const Color(
+                                          0xFF10B981,
+                                        ).withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: const Text(
                                         'WAY OF LIFE',
-                                        style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Color(0xFF10B981), letterSpacing: 0.8),
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w800,
+                                          color: Color(0xFF10B981),
+                                          letterSpacing: 0.8,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -331,18 +428,29 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                                 const SizedBox(height: 4),
                                 const Text(
                                   'Fulfill your day, one meaningful action at a time.',
-                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppPalette.text),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppPalette.text,
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
                                 const Text(
                                   'Timeline kebiasaan harian, self-validation, dan akumulasi kesadaran hidup.',
-                                  style: TextStyle(fontSize: 11, color: AppPalette.textDim),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: AppPalette.textDim,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           const SizedBox(width: 12),
-                          const Icon(Icons.arrow_forward_rounded, color: Color(0xFF10B981), size: 22),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            color: Color(0xFF10B981),
+                            size: 22,
+                          ),
                         ],
                       ),
                     ),
@@ -354,11 +462,17 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                     onTap: () => _selectMode('fitrah'),
                     borderRadius: BorderRadius.circular(24),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 20,
+                      ),
                       decoration: BoxDecoration(
                         color: AppPalette.card,
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: AppPalette.accent.withValues(alpha: 0.8), width: 1.8),
+                        border: Border.all(
+                          color: AppPalette.accent.withValues(alpha: 0.8),
+                          width: 1.8,
+                        ),
                         boxShadow: [
                           BoxShadow(
                             color: AppPalette.accent.withValues(alpha: 0.18),
@@ -374,9 +488,15 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                             decoration: BoxDecoration(
                               color: AppPalette.accent.withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppPalette.accent.withValues(alpha: 0.4)),
+                              border: Border.all(
+                                color: AppPalette.accent.withValues(alpha: 0.4),
+                              ),
                             ),
-                            child: const Icon(Icons.home_outlined, size: 26, color: AppPalette.accent),
+                            child: const Icon(
+                              Icons.home_outlined,
+                              size: 26,
+                              color: AppPalette.accent,
+                            ),
                           ),
                           const SizedBox(width: 18),
                           Expanded(
@@ -396,14 +516,24 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                                     ),
                                     const SizedBox(width: 8),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: AppPalette.accent.withValues(alpha: 0.15),
+                                        color: AppPalette.accent.withValues(
+                                          alpha: 0.15,
+                                        ),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: const Text(
                                         'HOME',
-                                        style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: AppPalette.accent, letterSpacing: 0.8),
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppPalette.accent,
+                                          letterSpacing: 0.8,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -411,18 +541,29 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                                 const SizedBox(height: 4),
                                 const Text(
                                   'Minimalist phone launcher & intentional time companion.',
-                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppPalette.text),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppPalette.text,
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
                                 const Text(
                                   '3 panel geser: Jam analog Focus Clock (kiri) | Event hari ini (tengah) | Niagara App Drawer (kanan).',
-                                  style: TextStyle(fontSize: 11, color: AppPalette.textDim),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: AppPalette.textDim,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           const SizedBox(width: 12),
-                          const Icon(Icons.arrow_forward_rounded, color: AppPalette.accent, size: 22),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            color: AppPalette.accent,
+                            size: 22,
+                          ),
                         ],
                       ),
                     ),
@@ -434,9 +575,13 @@ class _LaunchingPageState extends ConsumerState<LaunchingPage> {
                     duration: const Duration(milliseconds: 600),
                     child: Container(
                       key: ValueKey<int>(_quoteIndex),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 8,
+                      ),
                       decoration: const BoxDecoration(
-                        color: Colors.transparent, // Borderless, clean text display at bottom
+                        color: Colors
+                            .transparent, // Borderless, clean text display at bottom
                       ),
                       child: Text(
                         _affirmations[_quoteIndex],

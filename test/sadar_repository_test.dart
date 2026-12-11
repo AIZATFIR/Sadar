@@ -10,7 +10,7 @@ void main() {
     late SadarRepository repo;
 
     setUp(() {
-      repo = SadarRepository(null); // Memory fallback mode for testing
+      repo = SadarRepository(null, seedTestFixtures: true);
     });
 
     test('Initial repository seeds starter habits', () async {
@@ -72,6 +72,21 @@ void main() {
       expect(entries.first.note, 'Felt very calm and clear.');
     });
 
+    test('Recording a timer entry preserves exact duration seconds', () async {
+      final habit = (await repo.getHabits()).first;
+
+      final entry = await repo.recordEntryStatus(
+        habitId: habit.id,
+        dateString: '2026-09-12',
+        status: HabitStatus.yes,
+        actualDurationMinutes: 1,
+        actualDurationSeconds: 83,
+        source: 'timer',
+      );
+
+      expect(entry.actualDurationSeconds, 83);
+    });
+
     test('Calculates daily fulfillment count accurately', () async {
       final habits = await repo.getHabits();
       expect(habits.length >= 3, true);
@@ -106,20 +121,39 @@ void main() {
       final h2 = habits[1];
       final today = DateTime.now();
       String daysAgo(int days) {
-        final date = DateTime(today.year, today.month, today.day)
-            .subtract(Duration(days: days));
+        final date = DateTime(
+          today.year,
+          today.month,
+          today.day,
+        ).subtract(Duration(days: days));
         return '${date.year.toString().padLeft(4, '0')}-'
             '${date.month.toString().padLeft(2, '0')}-'
             '${date.day.toString().padLeft(2, '0')}';
       }
 
       // Record 3 days for h1
-      await repo.recordEntryStatus(habitId: h1.id, dateString: daysAgo(3), status: HabitStatus.yes);
-      await repo.recordEntryStatus(habitId: h1.id, dateString: daysAgo(2), status: HabitStatus.yes);
-      await repo.recordEntryStatus(habitId: h1.id, dateString: daysAgo(1), status: HabitStatus.yes);
+      await repo.recordEntryStatus(
+        habitId: h1.id,
+        dateString: daysAgo(3),
+        status: HabitStatus.yes,
+      );
+      await repo.recordEntryStatus(
+        habitId: h1.id,
+        dateString: daysAgo(2),
+        status: HabitStatus.yes,
+      );
+      await repo.recordEntryStatus(
+        habitId: h1.id,
+        dateString: daysAgo(1),
+        status: HabitStatus.yes,
+      );
 
       // Record 1 no for h2
-      await repo.recordEntryStatus(habitId: h2.id, dateString: daysAgo(3), status: HabitStatus.no);
+      await repo.recordEntryStatus(
+        habitId: h2.id,
+        dateString: daysAgo(3),
+        status: HabitStatus.no,
+      );
 
       final stats = await repo.getAwarenessStats(daysBack: 60);
       expect(stats.habitCompletedCounts[h1.id], 3);
@@ -130,8 +164,18 @@ void main() {
       final habits = await repo.getHabits();
       final h = habits.first;
 
-      await repo.recordEntryStatus(habitId: h.id, dateString: '2026-09-01', status: HabitStatus.yes, valueCompleted: 20);
-      await repo.recordEntryStatus(habitId: h.id, dateString: '2026-09-02', status: HabitStatus.yes, valueCompleted: 15);
+      await repo.recordEntryStatus(
+        habitId: h.id,
+        dateString: '2026-09-01',
+        status: HabitStatus.yes,
+        valueCompleted: 20,
+      );
+      await repo.recordEntryStatus(
+        habitId: h.id,
+        dateString: '2026-09-02',
+        status: HabitStatus.yes,
+        valueCompleted: 15,
+      );
 
       final repeatStats = await repo.getWhatIRepeat();
       expect(repeatStats.isNotEmpty, true);
@@ -140,117 +184,156 @@ void main() {
       expect(stat.totalMinutes, 35);
     });
 
-    test('DailyReflection saves and retrieves proudOfToday and feeling', () async {
-      final reflection = DailyReflection()
-        ..dateString = '2026-09-10'
-        ..feeling = ReflectionFeeling.proud
-        ..proudOfToday = 'Practiced Quranic Arabic even though tired.'
-        ..note = 'Felt deeply focused after 10 minutes.';
+    test(
+      'DailyReflection saves and retrieves proudOfToday and feeling',
+      () async {
+        final reflection = DailyReflection()
+          ..dateString = '2026-09-10'
+          ..feeling = ReflectionFeeling.proud
+          ..proudOfToday = 'Practiced Quranic Arabic even though tired.'
+          ..note = 'Felt deeply focused after 10 minutes.';
 
-      await repo.saveDailyReflection(reflection);
+        await repo.saveDailyReflection(reflection);
 
-      final retrieved = await repo.getDailyReflection('2026-09-10');
-      expect(retrieved, isNotNull);
-      expect(retrieved!.feeling, ReflectionFeeling.proud);
-      expect(retrieved.proudOfToday, 'Practiced Quranic Arabic even though tired.');
-      expect(retrieved.note, 'Felt deeply focused after 10 minutes.');
-    });
+        final retrieved = await repo.getDailyReflection('2026-09-10');
+        expect(retrieved, isNotNull);
+        expect(retrieved!.feeling, ReflectionFeeling.proud);
+        expect(
+          retrieved.proudOfToday,
+          'Practiced Quranic Arabic even though tired.',
+        );
+        expect(retrieved.note, 'Felt deeply focused after 10 minutes.');
+      },
+    );
 
-    test('TimerSession saves active session and clears on completion', () async {
-      final session = TimerSession()
-        ..habitId = 1
-        ..habitName = 'Quranic Arabic'
-        ..targetSeconds = 1200
-        ..startedAt = DateTime.now()
-        ..status = TimerStateStatus.running;
+    test(
+      'TimerSession saves active session and clears on completion',
+      () async {
+        final session = TimerSession()
+          ..habitId = 1
+          ..habitName = 'Quranic Arabic'
+          ..targetSeconds = 1200
+          ..startedAt = DateTime.now()
+          ..status = TimerStateStatus.running;
 
-      await repo.saveTimerSession(session);
+        await repo.saveTimerSession(session);
 
-      var active = await repo.getActiveTimerSession();
-      expect(active, isNotNull);
-      expect(active!.habitName, 'Quranic Arabic');
-      expect(active.status, TimerStateStatus.running);
+        var active = await repo.getActiveTimerSession();
+        expect(active, isNotNull);
+        expect(active!.habitName, 'Quranic Arabic');
+        expect(active.status, TimerStateStatus.running);
 
-      await repo.clearTimerSession();
-      active = await repo.getActiveTimerSession();
-      expect(active, isNull);
-    });
+        await repo.clearTimerSession();
+        active = await repo.getActiveTimerSession();
+        expect(active, isNull);
+      },
+    );
 
-    test('Historical immutability: changing habit target does not alter past entry targetSnapshot (PRD 3 §59, §60)', () async {
-      final habit = Habit()
-        ..name = 'French Practice'
-        ..target = 15
-        ..unit = HabitUnit.min
-        ..createdAt = DateTime.now();
+    test(
+      'Historical immutability: changing habit target does not alter past entry targetSnapshot (PRD 3 §59, §60)',
+      () async {
+        final habit = Habit()
+          ..name = 'French Practice'
+          ..target = 15
+          ..unit = HabitUnit.min
+          ..createdAt = DateTime.now();
 
-      final habitId = await repo.upsertHabit(habit);
+        final habitId = await repo.upsertHabit(habit);
 
-      // Record entry when target is 15 min
-      await repo.recordEntryStatus(
-        habitId: habitId,
-        dateString: '2026-09-01',
-        status: HabitStatus.yes,
-      );
+        // Record entry when target is 15 min
+        await repo.recordEntryStatus(
+          habitId: habitId,
+          dateString: '2026-09-01',
+          status: HabitStatus.yes,
+        );
 
-      final entryBefore = (await repo.getEntriesForDateRange('2026-09-01', '2026-09-01')).first;
-      expect(entryBefore.targetSnapshot, 15);
+        final entryBefore = (await repo.getEntriesForDateRange(
+          '2026-09-01',
+          '2026-09-01',
+        )).first;
+        expect(entryBefore.targetSnapshot, 15);
 
-      // User later updates habit target to 45 min
-      habit.target = 45;
-      await repo.upsertHabit(habit);
+        // User later updates habit target to 45 min
+        habit.target = 45;
+        await repo.upsertHabit(habit);
 
-      // Historical entry must remain untouched with targetSnapshot == 15
-      final entryAfter = (await repo.getEntriesForDateRange('2026-09-01', '2026-09-01')).first;
-      expect(entryAfter.targetSnapshot, 15);
-    });
+        // Historical entry must remain untouched with targetSnapshot == 15
+        final entryAfter = (await repo.getEntriesForDateRange(
+          '2026-09-01',
+          '2026-09-01',
+        )).first;
+        expect(entryAfter.targetSnapshot, 15);
+      },
+    );
 
-    test('Duplicate entry status recording is idempotent (PRD 3 §16)', () async {
-      final habit = Habit()
-        ..name = 'Morning Walk'
-        ..target = 30
-        ..createdAt = DateTime.now();
+    test(
+      'Duplicate entry status recording is idempotent (PRD 3 §16)',
+      () async {
+        final habit = Habit()
+          ..name = 'Morning Walk'
+          ..target = 30
+          ..createdAt = DateTime.now();
 
-      final habitId = await repo.upsertHabit(habit);
+        final habitId = await repo.upsertHabit(habit);
 
-      // Record multiple times for the same habit and date
-      await repo.recordEntryStatus(habitId: habitId, dateString: '2026-09-05', status: HabitStatus.yes);
-      await repo.recordEntryStatus(habitId: habitId, dateString: '2026-09-05', status: HabitStatus.yes);
-      await repo.recordEntryStatus(habitId: habitId, dateString: '2026-09-05', status: HabitStatus.yes);
+        // Record multiple times for the same habit and date
+        await repo.recordEntryStatus(
+          habitId: habitId,
+          dateString: '2026-09-05',
+          status: HabitStatus.yes,
+        );
+        await repo.recordEntryStatus(
+          habitId: habitId,
+          dateString: '2026-09-05',
+          status: HabitStatus.yes,
+        );
+        await repo.recordEntryStatus(
+          habitId: habitId,
+          dateString: '2026-09-05',
+          status: HabitStatus.yes,
+        );
 
-      final entries = await repo.getEntriesForDateRange('2026-09-05', '2026-09-05');
-      expect(entries.length, 1);
-      expect(entries.first.habitId, habitId);
-      expect(entries.first.status, HabitStatus.yes);
-    });
+        final entries = await repo.getEntriesForDateRange(
+          '2026-09-05',
+          '2026-09-05',
+        );
+        expect(entries.length, 1);
+        expect(entries.first.habitId, habitId);
+        expect(entries.first.status, HabitStatus.yes);
+      },
+    );
 
-    test('Bodybuilding progression advances only when completed and wraps around', () async {
-      final habit = Habit()
-        ..name = 'Workout Routine'
-        ..habitType = 'progression'
-        ..currentProgressionIndex = 0
-        ..createdAt = DateTime.now();
+    test(
+      'Bodybuilding progression advances only when completed and wraps around',
+      () async {
+        final habit = Habit()
+          ..name = 'Workout Routine'
+          ..habitType = 'progression'
+          ..currentProgressionIndex = 0
+          ..createdAt = DateTime.now();
 
-      final habitId = await repo.upsertHabit(habit);
+        final habitId = await repo.upsertHabit(habit);
 
-      // Step 0: Senin (Push Up 20 reps)
-      var h = await repo.getHabitById(habitId);
-      expect(h!.currentStep.dayName, 'Senin');
-      expect(h.currentStep.title, 'Push Up');
-      expect(h.currentStep.target, 20);
+        // Step 0: Senin (Push Up 20 reps)
+        var h = await repo.getHabitById(habitId);
+        expect(h!.currentStep.dayName, 'Senin');
+        expect(h.currentStep.title, 'Push Up');
+        expect(h.currentStep.target, 20);
 
-      // Advance progression upon completion
-      await repo.advanceProgression(habitId);
-      h = await repo.getHabitById(habitId);
-      expect(h!.currentProgressionIndex, 1);
-      expect(h.currentStep.dayName, 'Selasa');
-      expect(h.currentStep.title, 'Pull Up');
+        // Advance progression upon completion
+        await repo.advanceProgression(habitId);
+        h = await repo.getHabitById(habitId);
+        expect(h!.currentProgressionIndex, 1);
+        expect(h.currentStep.dayName, 'Selasa');
+        expect(h.currentStep.title, 'Pull Up');
 
-      // Advance again to Rabu (Rest Day)
-      await repo.advanceProgression(habitId);
-      h = await repo.getHabitById(habitId);
-      expect(h!.currentProgressionIndex, 2);
-      expect(h.currentStep.isRest, true);
-    });
+        // Advance again to Rabu (Rest Day)
+        await repo.advanceProgression(habitId);
+        h = await repo.getHabitById(habitId);
+        expect(h!.currentProgressionIndex, 2);
+        expect(h.currentStep.isRest, true);
+      },
+    );
 
     test('Bodybuilding routine does not change if not accomplished', () async {
       final habit = Habit()
@@ -272,25 +355,36 @@ void main() {
       expect(h.currentStep.title, 'Push Up');
     });
 
-    test('incrementHabitCount updates count and marks status yes when target met', () async {
-      final habit = Habit()
-        ..name = 'Water Intake'
-        ..habitType = 'count'
-        ..target = 3
-        ..createdAt = DateTime.now();
+    test(
+      'incrementHabitCount updates count and marks status yes when target met',
+      () async {
+        final habit = Habit()
+          ..name = 'Water Intake'
+          ..habitType = 'count'
+          ..target = 3
+          ..createdAt = DateTime.now();
 
-      final habitId = await repo.upsertHabit(habit);
-      const testDate = '2026-09-16';
+        final habitId = await repo.upsertHabit(habit);
+        const testDate = '2026-09-16';
 
-      // Increment 1
-      var entry = await repo.incrementHabitCount(habitId: habitId, dateString: testDate, delta: 1);
-      expect(entry.valueCompleted, 1);
-      expect(entry.status, HabitStatus.unmarked);
+        // Increment 1
+        var entry = await repo.incrementHabitCount(
+          habitId: habitId,
+          dateString: testDate,
+          delta: 1,
+        );
+        expect(entry.valueCompleted, 1);
+        expect(entry.status, HabitStatus.unmarked);
 
-      // Increment 2 more (total 3 >= target)
-      entry = await repo.incrementHabitCount(habitId: habitId, dateString: testDate, delta: 2);
-      expect(entry.valueCompleted, 3);
-      expect(entry.status, HabitStatus.yes);
-    });
+        // Increment 2 more (total 3 >= target)
+        entry = await repo.incrementHabitCount(
+          habitId: habitId,
+          dateString: testDate,
+          delta: 2,
+        );
+        expect(entry.valueCompleted, 3);
+        expect(entry.status, HabitStatus.yes);
+      },
+    );
   });
 }

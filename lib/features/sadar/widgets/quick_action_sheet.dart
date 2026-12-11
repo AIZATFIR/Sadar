@@ -9,6 +9,7 @@ import '../../../models/habit.dart';
 import '../../../models/habit_entry.dart';
 import '../../../providers/sadar_providers.dart';
 import '../../../services/deep_link_service.dart';
+import '../../../widgets/habit_icon.dart';
 import 'sadar_timer_view.dart';
 
 class QuickActionSheet extends ConsumerStatefulWidget {
@@ -160,9 +161,11 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                   border: Border.all(color: habitColor.withValues(alpha: 0.4)),
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  widget.habit.iconKey.isNotEmpty ? widget.habit.iconKey : '🎯',
-                  style: const TextStyle(fontSize: 22),
+                child: HabitIcon(
+                  iconKey: widget.habit.iconKey.isNotEmpty
+                      ? widget.habit.iconKey
+                      : '🎯',
+                  size: 22,
                 ),
               ),
               const SizedBox(width: 14),

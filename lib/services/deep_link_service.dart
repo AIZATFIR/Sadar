@@ -3,6 +3,18 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
 import 'focus_session_contract.dart';
+import 'sadar_web_callback_url_stub.dart'
+    if (dart.library.js_interop) 'sadar_web_callback_url_web.dart'
+    as web_navigation;
+
+const _focusClockWebBaseUrl = String.fromEnvironment(
+  'FOCUS_CLOCK_WEB_BASE_URL',
+  defaultValue: 'https://focus-clock-web.vercel.app',
+);
+const _sadarWebBaseUrl = String.fromEnvironment(
+  'SADAR_WEB_BASE_URL',
+  defaultValue: 'https://sadar-web.vercel.app',
+);
 
 class TimerLaunchParams {
   final int habitId;
@@ -53,6 +65,10 @@ class TimerLaunchParams {
 }
 
 class DeepLinkService {
+  static Uri get sadarWebCallbackUri => Uri.parse(
+    _sadarWebBaseUrl,
+  ).replace(path: '/', query: null, fragment: null);
+
   static Uri buildFocusClockWebTimerUri({
     required int habitId,
     required String title,
@@ -60,29 +76,38 @@ class DeepLinkService {
     required Uri callbackUri,
   }) {
     final now = DateTime.now();
-    return Uri.https('focus-clock-web.vercel.app', '/', {
-      'task': title,
-      'duration': durationMinutes.toString(),
-      'autoStart': 'true',
-      'habitId': habitId.toString(),
-      'sessionId': const Uuid().v4(),
-      'timestamp': now.millisecondsSinceEpoch.toString(),
-      'callback': callbackUri.toString(),
-    });
+    final baseUri = Uri.parse(_focusClockWebBaseUrl);
+    return baseUri.replace(
+      path: '/',
+      queryParameters: {
+        'task': title,
+        'duration': durationMinutes.toString(),
+        'autoStart': 'true',
+        'habitId': habitId.toString(),
+        'sessionId': const Uuid().v4(),
+        'timestamp': now.millisecondsSinceEpoch.toString(),
+        'callback': callbackUri.toString(),
+      },
+    );
   }
 
   static Future<bool> launchFocusClockWebTimer({
     required int habitId,
     required String title,
     required int durationMinutes,
+    Uri? callbackUri,
   }) async {
     if (durationMinutes < 1 || durationMinutes > 720) return false;
     final uri = buildFocusClockWebTimerUri(
       habitId: habitId,
       title: title,
       durationMinutes: durationMinutes,
-      callbackUri: Uri.base.resolve('/'),
+      callbackUri: callbackUri ?? Uri.base.resolve('/'),
     );
+    if (kIsWeb) {
+      web_navigation.navigateToFocusClock(uri);
+      return true;
+    }
     try {
       return await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (error) {

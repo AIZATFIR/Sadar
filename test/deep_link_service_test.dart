@@ -40,8 +40,32 @@ void main() {
 
     expect(uri.queryParameters['version'], 'v1');
     expect(uri.queryParameters['timestamp'], isNotEmpty);
+    expect(uri.queryParameters['sessionId'], isNotEmpty);
     expect(request?.habitId, 41);
     expect(request?.targetMinutes, 35);
+    expect(request?.sessionId, uri.queryParameters['sessionId']);
+    expect(request?.callbackUrl, 'sadar://completed');
     expect(restored?.title, 'Study LKS');
+  });
+
+  test('native fallback web timer returns through canonical Sadar web app', () {
+    final uri = DeepLinkService.buildFocusClockWebTimerUri(
+      habitId: 41,
+      title: 'Study LKS',
+      durationMinutes: 35,
+      callbackUri: DeepLinkService.sadarWebCallbackUri,
+    );
+
+    final params = uri.queryParameters;
+    expect(Uri.parse(params['callback']!).host, 'sadar-web.vercel.app');
+    expect(params['habitId'], '41');
+    expect(params['sessionId'], isNotEmpty);
+    expect(params['timestamp'], isNotEmpty);
+    expect(
+      FocusSessionContract.isAllowedSadarWebCallback(
+        Uri.parse(params['callback']!),
+      ),
+      isTrue,
+    );
   });
 }

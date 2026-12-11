@@ -64,7 +64,10 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
     if (saved.status == TimerStateStatus.running && saved.startedAt != null) {
       final elapsedSinceStart = now.difference(saved.startedAt!).inSeconds;
       final totalElapsed = _accumulatedSeconds + elapsedSinceStart;
-      final remaining = (saved.targetSeconds - totalElapsed).clamp(0, saved.targetSeconds);
+      final remaining = (saved.targetSeconds - totalElapsed).clamp(
+        0,
+        saved.targetSeconds,
+      );
 
       if (remaining <= 0) {
         // Completed while app was closed
@@ -89,7 +92,10 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
         _startTicker();
       }
     } else if (saved.status == TimerStateStatus.paused) {
-      final remaining = (saved.targetSeconds - _accumulatedSeconds).clamp(0, saved.targetSeconds);
+      final remaining = (saved.targetSeconds - _accumulatedSeconds).clamp(
+        0,
+        saved.targetSeconds,
+      );
       state = TimerState(
         habitId: saved.habitId,
         habitName: saved.habitName,
@@ -121,8 +127,13 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (state.status == TimerStateStatus.running && _startedAt != null) {
-        final elapsed = _accumulatedSeconds + DateTime.now().difference(_startedAt!).inSeconds;
-        final remaining = (state.targetSeconds - elapsed).clamp(0, state.targetSeconds);
+        final elapsed =
+            _accumulatedSeconds +
+            DateTime.now().difference(_startedAt!).inSeconds;
+        final remaining = (state.targetSeconds - elapsed).clamp(
+          0,
+          state.targetSeconds,
+        );
 
         if (remaining <= 0) {
           _ticker?.cancel();
@@ -162,7 +173,10 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
       habitId: state.habitId,
       habitName: state.habitName,
       targetSeconds: state.targetSeconds,
-      remainingSeconds: (state.targetSeconds - _accumulatedSeconds).clamp(0, state.targetSeconds),
+      remainingSeconds: (state.targetSeconds - _accumulatedSeconds).clamp(
+        0,
+        state.targetSeconds,
+      ),
       status: TimerStateStatus.paused,
       isFloating: state.isFloating,
     );
@@ -232,7 +246,8 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
         _notifier.showNotification(
           id: 8888,
           title: 'Selesai: ${state.habitName}',
-          body: 'Waktu fokus selesai. Satu tindakan bermakna telah terpenuhi hari ini.',
+          body:
+              'Waktu fokus selesai. Satu tindakan bermakna telah terpenuhi hari ini.',
         );
       }
 
@@ -241,7 +256,8 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
         // PRD 3 §75: Midnight Boundary Resolution
         // Attribute the session to the date it was started
         final sessionStartDate = _startedAt ?? now;
-        final dateStr = '${sessionStartDate.year.toString().padLeft(4, '0')}-${sessionStartDate.month.toString().padLeft(2, '0')}-${sessionStartDate.day.toString().padLeft(2, '0')}';
+        final dateStr =
+            '${sessionStartDate.year.toString().padLeft(4, '0')}-${sessionStartDate.month.toString().padLeft(2, '0')}-${sessionStartDate.day.toString().padLeft(2, '0')}';
         final completedMinutes = (state.targetSeconds / 60).ceil();
 
         await _repo.recordEntryStatus(
@@ -251,6 +267,7 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
           valueCompleted: completedMinutes,
           targetSnapshot: completedMinutes,
           actualDurationMinutes: completedMinutes,
+          actualDurationSeconds: state.targetSeconds,
           source: 'timer',
           completedAt: now,
         );
@@ -277,7 +294,9 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
   // ──────────────────────────────────────────────────────────────────────────
 
   Future<void> toggleFloatingWindow() async {
-    if (kIsWeb || !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) return;
+    if (kIsWeb || !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+      return;
+    }
 
     if (state.isFloating) {
       await restoreNormalWindow();
@@ -287,7 +306,9 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
   }
 
   Future<void> makeFloatingWindow() async {
-    if (kIsWeb || !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) return;
+    if (kIsWeb || !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+      return;
+    }
 
     try {
       _savedWindowSize = await windowManager.getSize();
@@ -308,7 +329,9 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
   }
 
   Future<void> restoreNormalWindow() async {
-    if (kIsWeb || !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) return;
+    if (kIsWeb || !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+      return;
+    }
 
     try {
       await windowManager.setAlwaysOnTop(false);
@@ -334,12 +357,13 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
   }
 }
 
-final timerEngineProvider =
-    StateNotifierProvider<SadarTimerEngine, TimerState>((ref) {
-  final repo = ref.watch(sadarRepoProvider);
-  NotificationService? notifier;
-  try {
-    notifier = ref.watch(notificationServiceProvider);
-  } catch (_) {}
-  return SadarTimerEngine(repo, notifier);
-});
+final timerEngineProvider = StateNotifierProvider<SadarTimerEngine, TimerState>(
+  (ref) {
+    final repo = ref.watch(sadarRepoProvider);
+    NotificationService? notifier;
+    try {
+      notifier = ref.watch(notificationServiceProvider);
+    } catch (_) {}
+    return SadarTimerEngine(repo, notifier);
+  },
+);

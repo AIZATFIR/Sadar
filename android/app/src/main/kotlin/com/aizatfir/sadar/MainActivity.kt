@@ -24,6 +24,35 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.aizatfir.sadar/floating").setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "isVisible" -> result.success(FloatingSadarService.isVisible())
+                    "hasPermission" -> result.success(Settings.canDrawOverlays(this))
+                    "requestPermission" -> {
+                        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                        result.success(null)
+                    }
+                    "show" -> {
+                        if (!Settings.canDrawOverlays(this)) {
+                            result.error("permission", "Izin tampil di atas aplikasi diperlukan.", null)
+                        } else {
+                            val service = Intent(this, FloatingSadarService::class.java)
+                                .putExtra("snapshot", org.json.JSONObject(call.arguments as Map<*, *>).toString())
+                            if (Build.VERSION.SDK_INT >= 26) startForegroundService(service) else startService(service)
+                            result.success(null)
+                        }
+                    }
+                    "update" -> {
+                        FloatingSadarService.updateSnapshot(org.json.JSONObject(call.arguments as Map<*, *>))
+                        result.success(null)
+                    }
+                    "hide" -> { stopService(Intent(this, FloatingSadarService::class.java)); result.success(null) }
+                    else -> result.notImplemented()
+                }
+            } catch (error: Exception) { result.error("overlay", error.message, null) }
+        }
+
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WIDGET_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {

@@ -1,17 +1,20 @@
 import 'package:isar/isar.dart';
+import 'package:uuid/uuid.dart';
 
 part 'habit_entry.g.dart';
 
-enum HabitStatus {
-  unmarked,
-  yes,
-  no,
-  skip,
-}
+enum HabitStatus { unmarked, yes, no, skip }
 
 @collection
 class HabitEntry {
   Id id = Isar.autoIncrement;
+
+  /// Stable identity for one habit/date record across devices.
+  @Index()
+  String syncId = const Uuid().v4();
+
+  /// Monotonic revision for opt-in cross-device sync.
+  int syncRevision = 0;
 
   @Index()
   late int habitId;
@@ -31,6 +34,9 @@ class HabitEntry {
   /// Actual duration in minutes spent on this habit
   int actualDurationMinutes = 0;
 
+  /// Exact timer duration for portable completion history.
+  int actualDurationSeconds = 0;
+
   /// Exact timestamp when this entry was marked completed
   DateTime? completedAt;
 
@@ -38,6 +44,9 @@ class HabitEntry {
   String source = 'manual';
 
   String? note; // optional short reflection note
+
+  /// Portable progression undo/history snapshot from Focus Clock/Fitrah.
+  String? progressionCompletionSnapshotJson;
 
   DateTime? createdAt;
 

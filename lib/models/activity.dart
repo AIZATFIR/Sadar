@@ -1,4 +1,5 @@
 import 'package:isar/isar.dart';
+import 'package:uuid/uuid.dart';
 import '../core/time_math.dart';
 
 part 'activity.g.dart';
@@ -7,6 +8,13 @@ part 'activity.g.dart';
 @Name('Activity81850')
 class Activity {
   Id id = Isar.autoIncrement;
+
+  /// Stable cross-device identity; legacy rows are backfilled on store open.
+  @Index()
+  String syncId = const Uuid().v4();
+
+  /// Revision of the portable activity value shared with other devices.
+  int revision = 0;
 
   int? presetId;
   String? iconKey; // emoji from preset
@@ -42,6 +50,9 @@ class Activity {
 
   /// Whether this activity has been completed.
   bool isCompleted = false;
+
+  /// Time spent on this activity, when recorded, in seconds.
+  int actualDurationSeconds = 0;
 
   /// Whether this activity is locked against accidental edit/drag/delete.
   bool isLocked = false;

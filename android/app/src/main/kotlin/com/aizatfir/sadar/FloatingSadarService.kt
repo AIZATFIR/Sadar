@@ -1,0 +1,197 @@
+package com.aizatfir.sadar
+
+import android.app.*
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.*
+import android.provider.Settings
+import android.view.*
+import android.widget.*
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.max
+
+class FloatingSadarService : Service() {
+    companion object {
+        private var active: FloatingSadarService? = null
+        fun isVisible() = active?.root != null
+        fun updateSnapshot(value: JSONObject) { active?.snapshot = value }
+    }
+    private lateinit var wm: WindowManager
+    private var root: LinearLayout? = null
+    private var content: LinearLayout? = null
+    private var params: WindowManager.LayoutParams? = null
+    private var compact = false
+    private var snapshot = JSONObject()
+    private val handler = Handler(Looper.getMainLooper())
+    private val ink = Color.rgb(46, 43, 38)
+    private val paper = Color.rgb(245, 240, 229)
+    private val ticker = object : Runnable {
+        override fun run() {
+            renderContent()
+            handler.postDelayed(this, 1000)
+        }
+    }
+    override fun onBind(intent: Intent?) = null
+    override fun onCreate() {
+        super.onCreate()
+        active = this
+        wm = getSystemService(WINDOW_SERVICE) as WindowManager
+    }
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == "stop") { stopSelf(); return START_NOT_STICKY }
+        if (!Settings.canDrawOverlays(this)) { stopSelf(); return START_NOT_STICKY }
+        snapshot = try { JSONObject(intent?.getStringExtra("snapshot") ?: "{}") } catch (_: Exception) { JSONObject() }
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        val channel = "sadar_floating"
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(
+            NotificationChannel(channel, "Panel Sadar", NotificationManager.IMPORTANCE_LOW))
+        val launch = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val stop = PendingIntent.getService(this, 1, Intent(this, FloatingSadarService::class.java).setAction("stop"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channel) else Notification.Builder(this)
+        val notification = builder.setSmallIcon(android.R.drawable.ic_menu_recent_history)
+            .setContentTitle("Panel Sadar aktif").setContentText("Ketuk untuk kembali ke kegiatanmu")
+            .setContentIntent(launch).setOngoing(true)
+            .addAction(Notification.Action.Builder(null, "Tutup panel", stop).build()).build()
+        if (Build.VERSION.SDK_INT >= 34) startForeground(4601, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        else startForeground(4601, notification)
+        if (root == null) {
+            params = WindowManager.LayoutParams(dp(300), WindowManager.LayoutParams.WRAP_CONTENT,
+                if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT).apply {
+                gravity = Gravity.TOP or Gravity.START; x = dp(12); y = dp(48)
+            }
+            rebuild()
+            handler.post(ticker)
+        } else renderContent()
+        return START_NOT_STICKY
+    }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun label(value: String, size: Float = 16f) = TextView(this).apply {
+        text = value; textSize = size; setTextColor(ink)
+        setPadding(dp(12), dp(5), dp(12), dp(5))
+    }
+    private fun button(title: String, action: () -> Unit) = TextView(this).apply {
+        text = title; textSize = 18f; setTextColor(ink); gravity = Gravity.CENTER
+        minWidth = dp(48); minimumHeight = dp(48); contentDescription = title
+        setOnClickListener { action() }
+    }
+    private fun rebuild() {
+        root?.let { wm.removeView(it) }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply { setColor(paper); cornerRadius = dp(if (compact) 24 else 16).toFloat() }
+            elevation = dp(5).toFloat()
+        }
+        root = box
+        if (compact) {
+            val icon = button("◉") { compact = false; rebuild() }.apply { contentDescription = "Buka panel Sadar" }
+            drag(icon)
+            box.addView(icon)
+        } else {
+            val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+            val title = label("Sadar", 18f).apply { typeface = Typeface.DEFAULT_BOLD; minimumHeight = dp(48) }
+            drag(title)
+            bar.addView(title, LinearLayout.LayoutParams(0, dp(48), 1f))
+            bar.addView(button("−") { compact = true; rebuild() }.apply { contentDescription = "Ciutkan panel" })
+            bar.addView(button("↗") {
+                startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            }.apply { contentDescription = "Buka Sadar" })
+            bar.addView(button("×") { stopSelf() }.apply { contentDescription = "Tutup panel Sadar" })
+            box.addView(bar)
+            content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(12)) }
+            box.addView(ScrollView(this).apply { addView(content) }, LinearLayout.LayoutParams(-1, dp(270)))
+        }
+        params!!.width = dp(if (compact) 48 else 300).coerceAtMost(resources.displayMetrics.widthPixels)
+        params!!.height = if (compact) dp(48) else WindowManager.LayoutParams.WRAP_CONTENT
+        clampPosition()
+        try { wm.addView(box, params) } catch (_: SecurityException) { stopSelf() }
+        renderContent()
+    }
+    private fun renderContent() {
+        if (compact || root == null) return
+        val list = content ?: return
+        list.removeAllViews()
+        val now = System.currentTimeMillis()
+        val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(now))
+        val minute = SimpleDateFormat("H", Locale.US).format(Date(now)).toInt() * 60 + SimpleDateFormat("m", Locale.US).format(Date(now)).toInt()
+        val sameDay = day == snapshot.optString("day")
+        val activities = snapshot.optJSONArray("activities")
+        var current: JSONObject? = null
+        var next: JSONObject? = null
+        if (sameDay && activities != null) for (i in 0 until activities.length()) {
+            val row = activities.getJSONObject(i)
+            if (row.optInt("start") <= minute && row.optInt("end") > minute && current == null) current = row
+            if (row.optInt("start") > minute && next == null) next = row
+        }
+        val timerActive = snapshot.optBoolean("timerActive")
+        val paused = snapshot.optBoolean("paused")
+        val title = if (timerActive) snapshot.optString("title") else current?.optString("title") ?: ""
+        if (title.isNotBlank()) {
+            list.addView(label(if (paused) "Dijeda" else if (timerActive && snapshot.optLong("deadlineMs") <= now) "Sesi selesai" else "Sekarang", 13f))
+            list.addView(label(title, 23f).apply { typeface = Typeface.DEFAULT_BOLD })
+            val seconds = if (timerActive) {
+                if (paused) snapshot.optInt("remainingSeconds") else max(0L, (snapshot.optLong("deadlineMs") - now) / 1000).toInt()
+            } else max(0, (current!!.optInt("end") - minute) * 60 - SimpleDateFormat("s", Locale.US).format(Date(now)).toInt())
+            list.addView(label("%02d:%02d".format(seconds / 60, seconds % 60), 32f))
+        }
+        next?.let { list.addView(label("Berikutnya · ${it.optString("title")}")) }
+        if (sameDay) {
+            val tasks = snapshot.optJSONArray("allTasks")
+            if (tasks != null) for (i in 0 until tasks.length()) {
+                val task = tasks.getJSONObject(i)
+                if (task.isNull("activityId") || task.optLong("activityId") == current?.optLong("id"))
+                    list.addView(label("· ${task.optString("title")}"))
+            }
+            val habits = snapshot.optJSONArray("habits")
+            if (habits != null && habits.length() > 0) {
+                list.addView(label("Belum dicatat hari ini", 13f))
+                for (i in 0 until habits.length()) list.addView(label(habits.getString(i)))
+            }
+            val note = listOf(current?.optString("note") ?: "", snapshot.optString("reflectionNote")).filter { it.isNotBlank() }.joinToString("\n")
+            if (note.isNotBlank()) list.addView(label(note))
+        }
+        if (list.childCount == 0) list.addView(label("Belum ada kegiatan.", 20f))
+        list.measure(View.MeasureSpec.makeMeasureSpec(params!!.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        val scroll = list.parent as? ScrollView
+        val height = list.measuredHeight.coerceAtMost(dp(270))
+        if (scroll != null && scroll.layoutParams.height != height) {
+            scroll.layoutParams = scroll.layoutParams.apply { this.height = height }
+        }
+    }
+    private fun clampPosition() {
+        val p = params ?: return
+        p.x = p.x.coerceIn(0, max(0, resources.displayMetrics.widthPixels - p.width))
+        p.y = p.y.coerceIn(0, max(0, resources.displayMetrics.heightPixels - dp(if (compact) 48 else 318)))
+    }
+    private fun drag(view: View) {
+        var downX = 0f; var downY = 0f; var initialX = 0; var initialY = 0; var moved = false
+        view.setOnTouchListener { v, e ->
+            when (e.action) {
+                MotionEvent.ACTION_DOWN -> { downX = e.rawX; downY = e.rawY; initialX = params!!.x; initialY = params!!.y; moved = false; true }
+                MotionEvent.ACTION_MOVE -> {
+                    if (abs(e.rawX - downX) > dp(4) || abs(e.rawY - downY) > dp(4)) moved = true
+                    params!!.x = initialX + (e.rawX - downX).toInt(); params!!.y = initialY + (e.rawY - downY).toInt()
+                    clampPosition(); root?.let { wm.updateViewLayout(it, params) }; true
+                }
+                MotionEvent.ACTION_UP -> { if (!moved) v.performClick(); true }
+                else -> false
+            }
+        }
+    }
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        root?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        root = null
+        active = null
+        super.onDestroy()
+    }
+}

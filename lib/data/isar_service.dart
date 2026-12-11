@@ -11,12 +11,15 @@ import '../models/habit_entry.dart';
 import '../models/daily_reflection.dart';
 import '../models/timer_session.dart';
 import '../models/focus_clock_session.dart';
+import '../models/activity_sync_outbox.dart';
 import '../core/theme.dart';
+import 'browser_persistence.dart';
 
 class IsarService {
-  IsarService._(this.isar);
-  IsarService.fallback() : isar = null;
+  IsarService._(this.isar) : browserPersistence = null;
+  IsarService.fallback({this.browserPersistence}) : isar = null;
   final Isar? isar;
+  final BrowserPersistence? browserPersistence;
 
   static List<CollectionSchema<dynamic>> get schemas => [
     PresetSchema,
@@ -28,23 +31,13 @@ class IsarService {
     DailyReflectionSchema,
     TimerSessionSchema,
     FocusClockSessionSchema,
+    ActivitySyncOutboxSchema,
   ];
 
   static Future<IsarService> open() async {
     if (kIsWeb) {
-      try {
-        await Isar.initializeIsarCore(download: true);
-        final isar = await Isar.open(
-          schemas,
-          directory: '',
-          inspector: false,
-        );
-        await _seed(isar);
-        return IsarService._(isar);
-      } catch (e) {
-        debugPrint('Isar Web fallback mode activated: $e');
-        return IsarService.fallback();
-      }
+      final browserPersistence = await BrowserPersistence.open();
+      return IsarService.fallback(browserPersistence: browserPersistence);
     }
 
     final dir = await getApplicationDocumentsDirectory();
@@ -64,37 +57,44 @@ class IsarService {
         await isar.presets.putAll([
           Preset()
             ..name = 'Deepwork'
-            ..colorValue = presetColors[11] // Blue
+            ..colorValue =
+                presetColors[11] // Blue
             ..iconKey = '💻'
             ..createdAt = DateTime.now(),
           Preset()
             ..name = 'Intentional Rest'
-            ..colorValue = presetColors[15] // Pink
+            ..colorValue =
+                presetColors[15] // Pink
             ..iconKey = '🧘'
             ..createdAt = DateTime.now(),
           Preset()
             ..name = 'Social activity'
-            ..colorValue = presetColors[2] // Orange
+            ..colorValue =
+                presetColors[2] // Orange
             ..iconKey = '🤝'
             ..createdAt = DateTime.now(),
           Preset()
             ..name = 'Hobbies'
-            ..colorValue = presetColors[14] // Purple
+            ..colorValue =
+                presetColors[14] // Purple
             ..iconKey = '🎨'
             ..createdAt = DateTime.now(),
           Preset()
             ..name = 'Exercise'
-            ..colorValue = presetColors[7] // Green
+            ..colorValue =
+                presetColors[7] // Green
             ..iconKey = '🏃'
             ..createdAt = DateTime.now(),
           Preset()
             ..name = 'Wind down'
-            ..colorValue = presetColors[13] // Deep Purple
+            ..colorValue =
+                presetColors[13] // Deep Purple
             ..iconKey = '💆'
             ..createdAt = DateTime.now(),
           Preset()
             ..name = 'Sleep'
-            ..colorValue = presetColors[16] // Brown
+            ..colorValue =
+                presetColors[16] // Brown
             ..iconKey = '😴'
             ..createdAt = DateTime.now(),
         ]);
@@ -104,67 +104,6 @@ class IsarService {
     if (!hasSettings) {
       await isar.writeTxn(() async {
         await isar.appSettings.put(AppSettings());
-      });
-    }
-
-    final hasHabits = await isar.habits.count() > 0;
-    if (!hasHabits) {
-      await isar.writeTxn(() async {
-        await isar.habits.putAll([
-          Habit()
-            ..name = 'Fokus Coding (LKS)'
-            ..iconKey = '💻'
-            ..target = 45
-            ..unit = HabitUnit.min
-            ..habitType = 'timed'
-            ..timerEnabled = true
-            ..colorValue = 0xFF10B981 // Emerald
-            ..orderIndex = 0
-            ..createdAt = DateTime.now(),
-          Habit()
-            ..name = 'Kalaam 1 Course'
-            ..iconKey = '📖'
-            ..target = 1
-            ..unit = HabitUnit.count
-            ..habitType = 'count'
-            ..timerEnabled = false
-            ..colorValue = 0xFF8B5CF6 // Purple
-            ..orderIndex = 1
-            ..createdAt = DateTime.now(),
-          Habit()
-            ..name = 'Push Up & Workout'
-            ..iconKey = '🏋️'
-            ..target = 20
-            ..unit = HabitUnit.count
-            ..habitType = 'progression'
-            ..timerEnabled = false
-            ..colorValue = 0xFFEAB308 // Amber
-            ..orderIndex = 2
-            ..createdAt = DateTime.now(),
-          Habit()
-            ..name = 'Plank & Core'
-            ..iconKey = '⚡'
-            ..target = 3
-            ..unit = HabitUnit.min
-            ..habitType = 'hybrid'
-            ..hybridSets = 3
-            ..hybridDurationSeconds = 60
-            ..hybridRestSeconds = 30
-            ..timerEnabled = true
-            ..colorValue = 0xFFEC4899 // Pink
-            ..orderIndex = 3
-            ..createdAt = DateTime.now(),
-          Habit()
-            ..name = 'Sapa Burung / Mindful'
-            ..iconKey = '🕊️'
-            ..target = 1
-            ..unit = HabitUnit.count
-            ..habitType = 'count'
-            ..timerEnabled = false
-            ..colorValue = 0xFF06B6D4 // Cyan
-            ..orderIndex = 4
-            ..createdAt = DateTime.now(),
-        ]);
       });
     }
   }

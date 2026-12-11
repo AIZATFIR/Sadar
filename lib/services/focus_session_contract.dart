@@ -5,11 +5,14 @@
 /// Sadar and Focus Clock without circular or tightly coupled imports.
 library;
 
+import 'package:uuid/uuid.dart';
+
 class FocusSessionRequest {
   final int habitId;
   final String title;
   final int targetMinutes;
   final DateTime requestedAt;
+  final String sessionId;
   final String? callbackUrl;
 
   const FocusSessionRequest({
@@ -17,6 +20,7 @@ class FocusSessionRequest {
     required this.title,
     required this.targetMinutes,
     required this.requestedAt,
+    this.sessionId = '',
     this.callbackUrl,
   });
 
@@ -26,6 +30,7 @@ class FocusSessionRequest {
     'title': title,
     'targetMinutes': targetMinutes,
     'requestedAt': requestedAt.toIso8601String(),
+    'sessionId': sessionId,
     'callbackUrl': callbackUrl,
   };
 
@@ -37,6 +42,7 @@ class FocusSessionRequest {
       requestedAt:
           DateTime.tryParse(json['requestedAt'] as String? ?? '') ??
           DateTime.now(),
+      sessionId: json['sessionId'] as String? ?? '',
       callbackUrl: json['callbackUrl'] as String?,
     );
   }
@@ -100,6 +106,9 @@ class FocusSessionContract {
         'title': request.title,
         'minutes': request.targetMinutes.toString(),
         'timestamp': request.requestedAt.millisecondsSinceEpoch.toString(),
+        'sessionId': request.sessionId.isEmpty
+            ? const Uuid().v4()
+            : request.sessionId,
         'callback': request.callbackUrl ?? 'sadar://completed',
       },
     );
@@ -115,13 +124,18 @@ class FocusSessionContract {
       uri.queryParameters['minutes'] ?? uri.queryParameters['duration'] ?? '',
     );
     final ts = int.tryParse(uri.queryParameters['timestamp'] ?? '');
+    final sessionId = uri.queryParameters['sessionId']?.trim() ?? '';
     final callback = uri.queryParameters['callback'];
     final callbackUri = callback == null ? null : Uri.tryParse(callback);
 
     if (habitId == null || habitId <= 0 || title.trim().isEmpty) {
       return null;
     }
-    if (minutes == null || minutes < 1 || minutes > 720 || ts == null) {
+    if (minutes == null ||
+        minutes < 1 ||
+        minutes > 720 ||
+        ts == null ||
+        sessionId.isEmpty) {
       return null;
     }
     if (callbackUri == null ||
@@ -135,6 +149,7 @@ class FocusSessionContract {
       title: title,
       targetMinutes: minutes,
       requestedAt: DateTime.fromMillisecondsSinceEpoch(ts),
+      sessionId: sessionId,
       callbackUrl: callbackUri.toString(),
     );
   }
@@ -194,7 +209,16 @@ class FocusSessionContract {
         uri.host == 'sadar-web.vercel.app' &&
         uri.scheme == 'https' &&
         uri.port == 443;
-    return (isLocal || isProduction) &&
+    // Each Vercel preview gets a unique hostname. Accept only deployments
+    // under this Sadar project and owner scope; reject arbitrary vercel.app
+    // hosts so a callback cannot redirect the app to an unrelated origin.
+    final isOwnedSadarPreview =
+        uri.scheme == 'https' &&
+        uri.port == 443 &&
+        RegExp(
+          r'^sadar-[a-z0-9-]+-zafirs-projects-5b3c6ef2\.vercel\.app$',
+        ).hasMatch(uri.host);
+    return (isLocal || isProduction || isOwnedSadarPreview) &&
         uri.userInfo.isEmpty &&
         (uri.path.isEmpty || uri.path == '/') &&
         uri.fragment.isEmpty;
@@ -203,14 +227,36 @@ class FocusSessionContract {
   static FocusSessionResult? parseSadarWebCompletedUri(Uri uri) {
     if (!isAllowedSadarWebCallback(uri)) return null;
     final params = uri.queryParameters;
-    if (params['fc_version'] != '1') return null;
+    final isPrefixedCallback = params['fc_version'] == '1';
+    final isContractCallback = params['version'] == 'v1';
+    if (!isPrefixedCallback && !isContractCallback) return null;
 
-    final habitId = int.tryParse(params['fc_habit'] ?? '');
-    final sessionId = params['fc_session'] ?? '';
-    final startedAt = int.tryParse(params['fc_started'] ?? '');
-    final endedAt = int.tryParse(params['fc_ended'] ?? '');
-    final duration = int.tryParse(params['fc_duration'] ?? '');
-    final status = params['fc_status'];
+    final habitId = int.tryParse(
+      isPrefixedCallback ? params['fc_habit'] ?? '' : params['habitId'] ?? '',
+    );
+    final sessionId = isPrefixedCallback
+        ? params['fc_session'] ?? ''
+        : params['sessionId'] ?? '';
+    final startedAt = int.tryParse(
+      isPrefixedCallback
+          ? params['fc_started'] ?? ''
+          : params['startedAt'] ?? '',
+    );
+    final endedAt = int.tryParse(
+      isPrefixedCallback ? params['fc_ended'] ?? '' : params['endedAt'] ?? '',
+    );
+    final durationSeconds = isContractCallback
+        ? int.tryParse(params['durationSeconds'] ?? '')
+        : null;
+    final duration = int.tryParse(
+      isPrefixedCallback
+          ? params['fc_duration'] ?? ''
+          : params['duration'] ?? '',
+    );
+    final resolvedDuration = durationSeconds == null
+        ? duration
+        : durationSeconds ~/ 60;
+    final status = isPrefixedCallback ? params['fc_status'] : params['status'];
 
     if (habitId == null || habitId <= 0) {
       return null;
@@ -221,7 +267,11 @@ class FocusSessionContract {
     if (startedAt == null || endedAt == null || endedAt < startedAt) {
       return null;
     }
-    if (duration == null || duration < 0 || duration > 720) {
+    if (resolvedDuration == null ||
+        resolvedDuration < 0 ||
+        resolvedDuration > 720 ||
+        (durationSeconds != null &&
+            (durationSeconds < 0 || durationSeconds > 720 * 60))) {
       return null;
     }
     if (status != 'completed' &&
@@ -235,7 +285,7 @@ class FocusSessionContract {
       habitId: habitId,
       startedAt: DateTime.fromMillisecondsSinceEpoch(startedAt),
       endedAt: DateTime.fromMillisecondsSinceEpoch(endedAt),
-      actualDurationMinutes: duration,
+      actualDurationMinutes: resolvedDuration,
       status: status!,
     );
   }

@@ -1,7 +1,7 @@
 name: sadar
 description: "Sadar — Way of Life habit awareness and intentional living app."
 publish_to: 'none'
-version: 1.5.2+20
+version: 1.5.22+4043
 
 environment:
   sdk: ^3.11.4
@@ -38,7 +38,10 @@ dependencies:
   firebase_core: ^3.6.0
   firebase_auth: ^5.3.1
   cloud_firestore: ^5.4.4
+  crypto: ^3.0.7
   web: ^1.1.1
+  drift: ^2.35.3
+  sqlite3: ^3.5.2
 
 dev_dependencies:
   flutter_test:

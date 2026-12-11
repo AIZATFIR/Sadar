@@ -1,0 +1,502 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:window_manager/window_manager.dart';
+
+import '../../../core/time_math.dart';
+import '../../../models/activity.dart';
+import '../../../models/habit_entry.dart';
+import '../../../providers/providers.dart';
+import '../../../providers/sadar_providers.dart';
+import '../../../services/sadar_timer_engine.dart';
+import '../../../services/visible_focus_session.dart';
+
+bool get _desktop =>
+    !kIsWeb &&
+    {
+      TargetPlatform.linux,
+      TargetPlatform.windows,
+      TargetPlatform.macOS,
+    }.contains(defaultTargetPlatform);
+bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+const _channel = MethodChannel('com.aizatfir.sadar/floating');
+
+final floatingSadarProvider = StateProvider<bool>((ref) => false);
+final floatingActivitiesProvider =
+    StreamProvider.family<List<Activity>, String>((ref, day) {
+      return ref.watch(activityRepoProvider).watchByDate(DateTime.parse(day));
+    });
+
+class FloatingSadarHost extends ConsumerStatefulWidget {
+  const FloatingSadarHost({super.key, required this.child});
+  final Widget child;
+  @override
+  ConsumerState<FloatingSadarHost> createState() => _FloatingSadarHostState();
+}
+
+class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
+    with WidgetsBindingObserver {
+  bool _compact = false;
+  bool _busy = false;
+  bool _pendingPermission = false;
+  bool _nativeVisible = false;
+  Offset _position = const Offset(16, 16);
+  Rect? _savedBounds;
+  Timer? _tick;
+  DateTime _now = DateTime.now();
+  Map<String, Object?> _snapshot = {};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && ref.read(floatingSadarProvider)) {
+        setState(() => _now = DateTime.now());
+      }
+    });
+    ref.listenManual(floatingSadarProvider, (_, enabled) {
+      unawaited(_changeMode(enabled));
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _pendingPermission) {
+      _pendingPermission = false;
+      unawaited(_startAndroid());
+    } else if (state == AppLifecycleState.resumed && _android) {
+      unawaited(_refreshNativeState());
+    }
+  }
+
+  Future<void> _refreshNativeState() async {
+    final visible = await _channel.invokeMethod<bool>('isVisible') ?? false;
+    if (!mounted) return;
+    _nativeVisible = visible;
+    ref.read(floatingSadarProvider.notifier).state = visible;
+  }
+
+  Future<void> _startAndroid() async {
+    try {
+      if (await _channel.invokeMethod<bool>('hasPermission') != true) {
+        ref.read(floatingSadarProvider.notifier).state = false;
+        if (mounted) {
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Izinkan Sadar tampil di atas aplikasi, lalu aktifkan panel lagi.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+      await _channel.invokeMethod<void>('show', _snapshot);
+      _nativeVisible = true;
+    } on PlatformException catch (error) {
+      ref.read(floatingSadarProvider.notifier).state = false;
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(error.message ?? 'Panel belum dapat dibuka.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _changeMode(bool enabled) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      if (_android) {
+        if (!enabled) {
+          _nativeVisible = false;
+          await _channel.invokeMethod<void>('hide');
+        } else if (await _channel.invokeMethod<bool>('hasPermission') == true) {
+          await _startAndroid();
+        } else {
+          _pendingPermission = true;
+          await _channel.invokeMethod<void>('requestPermission');
+        }
+      } else if (_desktop) {
+        if (enabled) {
+          _savedBounds = await windowManager.getBounds();
+          await windowManager.setMinimumSize(const Size(48, 48));
+          await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
+          await windowManager.setAlwaysOnTop(true);
+          await windowManager.setResizable(false);
+          await windowManager.setSize(const Size(320, 380));
+          await windowManager.setPosition(const Offset(24, 40));
+          await windowManager.show();
+        } else {
+          await windowManager.setAlwaysOnTop(false);
+          await windowManager.setTitleBarStyle(TitleBarStyle.normal);
+          await windowManager.setResizable(true);
+          await windowManager.setMinimumSize(const Size(540, 600));
+          if (_savedBounds != null) {
+            await windowManager.setBounds(_savedBounds!);
+          }
+          _compact = false;
+        }
+      }
+    } catch (error) {
+      ref.read(floatingSadarProvider.notifier).state = false;
+      if (_desktop) {
+        await windowManager.setAlwaysOnTop(false);
+        await windowManager.setTitleBarStyle(TitleBarStyle.normal);
+        await windowManager.setResizable(true);
+        await windowManager.setMinimumSize(const Size(540, 600));
+        if (_savedBounds != null) await windowManager.setBounds(_savedBounds!);
+      }
+      debugPrint('Floating Sadar: $error');
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _collapse() async {
+    setState(() => _compact = !_compact);
+    if (_desktop) {
+      await windowManager.setSize(
+        _compact ? const Size(48, 48) : const Size(320, 380),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final day = DateFormat('yyyy-MM-dd').format(_now);
+    final habits = ref.watch(habitsStreamProvider).valueOrNull ?? [];
+    final entries =
+        ref
+            .watch(
+              habitEntriesStreamProvider(DateRangeQuery(start: day, end: day)),
+            )
+            .valueOrNull ??
+        [];
+    final recorded = entries
+        .where((e) => e.status != HabitStatus.unmarked)
+        .map((e) => e.habitId)
+        .toSet();
+    final pendingHabits = habits
+        .where((h) => !h.isArchived && !recorded.contains(h.id))
+        .take(5)
+        .toList();
+    final activities =
+        ref.watch(floatingActivitiesProvider(day)).valueOrNull ?? [];
+    final tasks = ref.watch(eisenhowerTasksProvider).valueOrNull ?? [];
+    final note =
+        ref.watch(dailyReflectionProvider(day)).valueOrNull?.note ?? '';
+    final preview = ref.watch(visibleFocusSessionProvider);
+    final TimerState timer =
+        preview?.timer ?? ref.watch<TimerState>(timerEngineProvider);
+    final minute = _now.hour * 60 + _now.minute;
+    int start(Activity a) =>
+        a.startMinute + (a.ampmHalf == AmPmHalf.pm ? 720 : 0);
+    int end(Activity a) => a.endMinute + (a.ampmHalf == AmPmHalf.pm ? 720 : 0);
+    final scheduled = activities.where((a) => !a.isCompleted).toList()
+      ..sort((a, b) => start(a).compareTo(start(b)));
+    final current = scheduled
+        .where((a) => start(a) <= minute && end(a) > minute)
+        .firstOrNull;
+    final next = scheduled.where((a) => start(a) > minute).firstOrNull;
+    final visibleTasks = tasks
+        .where(
+          (t) =>
+              !t.isCompleted &&
+              ((current != null && t.activityId == current.id) ||
+                  (t.activityId == null &&
+                      (t.date == null ||
+                          DateFormat('yyyy-MM-dd').format(t.date!) == day))),
+        )
+        .take(5)
+        .toList();
+    final title = timer.isActive ? timer.habitName : current?.title ?? '';
+    final remaining = timer.isActive
+        ? timer.remainingSeconds
+        : current == null
+        ? null
+        : DateTime(
+            _now.year,
+            _now.month,
+            _now.day,
+          ).add(Duration(minutes: end(current))).difference(_now).inSeconds;
+    final details = [
+      if (current?.description.trim().isNotEmpty == true) current!.description,
+      if (note.trim().isNotEmpty) note,
+    ].join('\n');
+    _snapshot = {
+      'day': day,
+      'reflectionNote': note,
+      'habits': pendingHabits.map((h) => h.name).toList(),
+      'title': title,
+      'next': next?.title ?? '',
+      'note': details,
+      'tasks': visibleTasks.map((t) => t.title).toList(),
+      'allTasks': tasks
+          .where(
+            (t) =>
+                !t.isCompleted &&
+                (t.date == null ||
+                    DateFormat('yyyy-MM-dd').format(t.date!) == day),
+          )
+          .map((t) => {'title': t.title, 'activityId': t.activityId})
+          .toList(),
+      'timerActive': timer.isActive,
+      'paused': timer.isPaused,
+      'remainingSeconds': remaining ?? 0,
+      'deadlineMs': remaining == null
+          ? 0
+          : _now.millisecondsSinceEpoch + remaining * 1000,
+      'activities': scheduled
+          .map(
+            (a) => {
+              'id': a.id,
+              'title': a.title,
+              'start': start(a),
+              'end': end(a),
+              'note': a.description,
+            },
+          )
+          .toList(),
+    };
+    if (_nativeVisible) {
+      unawaited(
+        _channel.invokeMethod<void>('update', _snapshot).catchError((
+          Object error,
+        ) {
+          debugPrint('Floating snapshot update: $error');
+        }),
+      );
+    }
+    final enabled = ref.watch(floatingSadarProvider);
+    if (!enabled || _android) {
+      return LayoutBuilder(
+        builder: (context, box) =>
+            Stack(children: [Offstage(offstage: false, child: widget.child)]),
+      );
+    }
+    final scheme = Theme.of(context).colorScheme;
+    Widget panel = Material(
+      color: scheme.surface,
+      elevation: 6,
+      borderRadius: BorderRadius.circular(_compact ? 24 : 18),
+      clipBehavior: Clip.antiAlias,
+      child: _compact
+          ? IconButton(
+              tooltip: 'Buka panel Sadar',
+              onPressed: _collapse,
+              icon: const Icon(Icons.track_changes_rounded),
+            )
+          : Column(
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: (_) {
+                    if (_desktop) unawaited(windowManager.startDragging());
+                  },
+                  onPanUpdate: (event) {
+                    if (!_desktop) setState(() => _position += event.delta);
+                  },
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 16),
+                      const Expanded(
+                        child: Text(
+                          'Sadar',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Ciutkan panel',
+                        onPressed: _collapse,
+                        icon: const Icon(Icons.remove_rounded),
+                      ),
+                      IconButton(
+                        tooltip: 'Kembali ke aplikasi',
+                        onPressed: () =>
+                            ref.read(floatingSadarProvider.notifier).state =
+                                false,
+                        icon: const Icon(Icons.open_in_full_rounded),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    children: [
+                      if (title.isNotEmpty) ...[
+                        Text(
+                          timer.isPaused ? 'Dijeda' : 'Sekarang',
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (remaining != null)
+                          Text(
+                            '${(remaining ~/ 60).toString().padLeft(2, '0')}:${(remaining % 60).toString().padLeft(2, '0')}',
+                            style: const TextStyle(
+                              fontSize: 34,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        if (timer.isActive)
+                          Row(
+                            children: [
+                              FilledButton.tonalIcon(
+                                onPressed: () {
+                                  if (preview != null) {
+                                    preview.togglePause();
+                                    return;
+                                  }
+                                  final engine = ref.read(
+                                    timerEngineProvider.notifier,
+                                  );
+                                  timer.isRunning
+                                      ? engine.pause()
+                                      : engine.resume();
+                                },
+                                icon: Icon(
+                                  timer.isRunning
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                                ),
+                                label: Text(
+                                  timer.isRunning ? 'Jeda' : 'Lanjut',
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                      if (next != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(
+                            'Berikutnya · ${next.title}',
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
+                      for (final task in visibleTasks)
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          title: Text(task.title),
+                          value: false,
+                          onChanged: (_) => ref
+                              .read(taskRepoProvider)
+                              .toggleCompletion(task.id),
+                        ),
+                      if (pendingHabits.isNotEmpty) ...[
+                        const Padding(
+                          padding: EdgeInsets.only(top: 12),
+                          child: Text('Belum dicatat hari ini'),
+                        ),
+                        for (final habit in pendingHabits)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Text(
+                              habit.name,
+                              style: const TextStyle(fontSize: 17),
+                            ),
+                          ),
+                      ],
+                      if (details.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: SelectableText(
+                            details,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
+                      if (title.isEmpty &&
+                          next == null &&
+                          visibleTasks.isEmpty &&
+                          pendingHabits.isEmpty &&
+                          details.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: Text(
+                            'Belum ada kegiatan.',
+                            style: TextStyle(fontSize: 20),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+    panel = Overlay.wrap(child: panel);
+    if (_desktop) {
+      if (_compact) {
+        panel = GestureDetector(
+          onPanStart: (_) => windowManager.startDragging(),
+          child: panel,
+        );
+      }
+      return LayoutBuilder(
+        builder: (context, box) => Stack(
+          children: [
+            Offstage(offstage: true, child: widget.child),
+            Positioned.fill(
+              child: Scaffold(body: SizedBox.expand(child: panel)),
+            ),
+          ],
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = _compact ? 48.0 : (box.maxWidth - 24).clamp(48.0, 320.0);
+        final height = _compact
+            ? 48.0
+            : (box.maxHeight - 24).clamp(48.0, 380.0);
+        final x = _position.dx.clamp(
+          0.0,
+          (box.maxWidth - width).clamp(0.0, double.infinity),
+        );
+        final y = _position.dy.clamp(
+          0.0,
+          (box.maxHeight - height).clamp(0.0, double.infinity),
+        );
+        return Stack(
+          children: [
+            Offstage(offstage: false, child: widget.child),
+            Positioned(
+              left: x,
+              top: y,
+              width: width,
+              height: height,
+              child: GestureDetector(
+                onPanUpdate: _compact
+                    ? (e) => setState(() => _position = Offset(x, y) + e.delta)
+                    : null,
+                child: panel,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

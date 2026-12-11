@@ -19,16 +19,91 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
   final PageController _pageCtrl = PageController();
   int _currentPage = 0;
 
-  final Set<String> _selectedTopics = {'Fokus', 'Olahraga', 'Membaca'};
+  final Set<String> _selectedTopics = {};
+  final Set<int> _selectedInspirations = {};
 
-  static const List<({String title, String icon, int target, int color})> _inspirations = [
-    (title: 'Fokus / Deep Work', icon: '💻', target: 45, color: 0xFF10B981),
-    (title: 'Olahraga / Health', icon: '🏃', target: 30, color: 0xFFF97316),
-    (title: 'Membaca / Reading', icon: '📚', target: 20, color: 0xFF8B5CF6),
-    (title: 'Meditasi / Mindfulness', icon: '🧘', target: 15, color: 0xFF06B6D4),
-    (title: 'Belajar Bahasa', icon: '🌐', target: 20, color: 0xFF3B82F6),
-    (title: 'Menulis / Journaling', icon: '✍️', target: 15, color: 0xFFF59E0B),
+  static const List<
+    ({String title, String topic, IconData icon, int target, int color})
+  >
+  _inspirations = [
+    (
+      title: 'Fokus',
+      topic: 'Belajar',
+      icon: Icons.center_focus_strong_rounded,
+      target: 45,
+      color: 0xFF10B981,
+    ),
+    (
+      title: 'Olahraga',
+      topic: 'Olahraga',
+      icon: Icons.directions_run_rounded,
+      target: 30,
+      color: 0xFFF97316,
+    ),
+    (
+      title: 'Membaca',
+      topic: 'Membaca',
+      icon: Icons.menu_book_rounded,
+      target: 20,
+      color: 0xFF8B5CF6,
+    ),
+    (
+      title: 'Hening sejenak',
+      topic: 'Ibadah & refleksi',
+      icon: Icons.spa_rounded,
+      target: 15,
+      color: 0xFF06B6D4,
+    ),
+    (
+      title: 'Belajar bahasa',
+      topic: 'Belajar',
+      icon: Icons.language_rounded,
+      target: 20,
+      color: 0xFF3B82F6,
+    ),
+    (
+      title: 'Menulis',
+      topic: 'Karya',
+      icon: Icons.edit_note_rounded,
+      target: 15,
+      color: 0xFFF59E0B,
+    ),
+    (
+      title: 'Waktu bersama keluarga',
+      topic: 'Keluarga',
+      icon: Icons.groups_rounded,
+      target: 30,
+      color: 0xFFEC4899,
+    ),
   ];
+
+  static const List<String> _topics = [
+    'Ibadah & refleksi',
+    'Belajar',
+    'Olahraga',
+    'Membaca',
+    'Karya',
+    'Keluarga',
+  ];
+
+  List<int> get _visibleInspirations =>
+      List.generate(_inspirations.length, (i) => i)
+          .where(
+            (i) =>
+                _selectedTopics.isEmpty ||
+                _selectedTopics.contains(_inspirations[i].topic),
+          )
+          .toList();
+
+  String _habitIconKey(int index) => const [
+    'center_focus_strong',
+    'directions_run',
+    'menu_book',
+    'spa',
+    'language',
+    'edit_note',
+    'groups',
+  ][index];
 
   void _nextPage() {
     HapticFeedback.selectionClick();
@@ -48,11 +123,11 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
     final repo = ref.read(sadarRepoProvider);
     final existing = await repo.getHabits();
     if (existing.isEmpty) {
-      for (var i = 0; i < _inspirations.length; i++) {
+      for (final i in _selectedInspirations.toList()..sort()) {
         final item = _inspirations[i];
         final h = Habit()
           ..name = item.title
-          ..iconKey = item.icon
+          ..iconKey = _habitIconKey(i)
           ..target = item.target
           ..unit = HabitUnit.min
           ..colorValue = item.color
@@ -122,7 +197,11 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
             shape: BoxShape.circle,
             border: Border.all(color: AppPalette.accent.withValues(alpha: 0.4)),
           ),
-          child: const Icon(Icons.spa_rounded, size: 54, color: AppPalette.accent),
+          child: const Icon(
+            Icons.spa_rounded,
+            size: 54,
+            color: AppPalette.accent,
+          ),
         ),
         const SizedBox(height: 32),
         const Text(
@@ -136,9 +215,13 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         ),
         const SizedBox(height: 12),
         const Text(
-          'Become conscious of how you live.',
+          'Sadari bagaimana waktumu dijalani.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, color: AppPalette.textDim, height: 1.4),
+          style: TextStyle(
+            fontSize: 15,
+            color: AppPalette.textDim,
+            height: 1.4,
+          ),
         ),
         const Spacer(),
         FilledButton(
@@ -146,10 +229,15 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
             backgroundColor: AppPalette.accent,
             foregroundColor: Colors.black,
             minimumSize: const Size.fromHeight(50),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
           onPressed: _nextPage,
-          child: const Text('Begin', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+          child: const Text(
+            'Mulai',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          ),
         ),
         const SizedBox(height: 24),
       ],
@@ -161,19 +249,27 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
       children: [
         const Spacer(),
         const Text(
-          'What matters to you?',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppPalette.text),
+          'Apa yang ingin kamu jaga?',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: AppPalette.text,
+          ),
         ),
         const SizedBox(height: 12),
         const Text(
-          'Choose a few things you genuinely want to make space for every day.',
-          style: TextStyle(fontSize: 14, color: AppPalette.textDim, height: 1.5),
+          'Pilih hal yang ingin kamu beri ruang. Kamu bisa melewati ini.',
+          style: TextStyle(
+            fontSize: 14,
+            color: AppPalette.textDim,
+            height: 1.5,
+          ),
         ),
         const SizedBox(height: 32),
         Wrap(
           spacing: 10,
           runSpacing: 10,
-          children: ['Quran', 'Learning', 'Exercise', 'Language', 'Creative Work', 'Family', 'Reflection'].map((topic) {
+          children: _topics.map((topic) {
             final isSel = _selectedTopics.contains(topic);
             return FilterChip(
               selected: isSel,
@@ -202,10 +298,15 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
             backgroundColor: AppPalette.accent,
             foregroundColor: Colors.black,
             minimumSize: const Size.fromHeight(50),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
           onPressed: _nextPage,
-          child: const Text('Next', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text(
+            'Lanjut',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         const SizedBox(height: 24),
       ],
@@ -218,42 +319,78 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         const SizedBox(height: 16),
         const Text(
           'Inspirasi Kebiasaan',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppPalette.text),
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: AppPalette.text,
+          ),
         ),
         const SizedBox(height: 8),
         const Text(
-          'Kamu memegang kendali penuh atas waktumu.',
+          'Pilih contoh yang ingin kamu mulai. Tidak ada yang ditambahkan tanpa pilihanmu.',
           style: TextStyle(fontSize: 13, color: AppPalette.textDim),
         ),
         const SizedBox(height: 20),
         Expanded(
           child: ListView.separated(
-            itemCount: _inspirations.length,
+            itemCount: _visibleInspirations.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, i) {
-              final item = _inspirations[i];
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: AppPalette.card,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppPalette.stroke),
-                ),
-                child: Row(
-                  children: [
-                    Text(item.icon, style: const TextStyle(fontSize: 20)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        item.title,
-                        style: const TextStyle(fontWeight: FontWeight.w600, color: AppPalette.text),
+              final sourceIndex = _visibleInspirations[i];
+              final item = _inspirations[sourceIndex];
+              final selected = _selectedInspirations.contains(sourceIndex);
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => setState(() {
+                  if (selected) {
+                    _selectedInspirations.remove(sourceIndex);
+                  } else {
+                    _selectedInspirations.add(sourceIndex);
+                  }
+                }),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? AppPalette.accent.withValues(alpha: 0.12)
+                        : AppPalette.card,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: selected ? AppPalette.accent : AppPalette.stroke,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        item.icon,
+                        size: 22,
+                        color: selected
+                            ? AppPalette.accent
+                            : AppPalette.textDim,
                       ),
-                    ),
-                    Text(
-                      '${item.target} min',
-                      style: const TextStyle(fontSize: 12, color: AppPalette.accent, fontWeight: FontWeight.bold),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AppPalette.text,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${item.target} menit',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppPalette.accent,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -264,10 +401,15 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
             backgroundColor: AppPalette.accent,
             foregroundColor: Colors.black,
             minimumSize: const Size.fromHeight(50),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
           onPressed: _nextPage,
-          child: const Text('Next', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text(
+            'Lanjut',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         const SizedBox(height: 24),
       ],
@@ -279,13 +421,21 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
       children: [
         const Spacer(),
         const Text(
-          'How much is realistic?',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppPalette.text),
+          'Mulai dari yang terasa mungkin.',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: AppPalette.text,
+          ),
         ),
         const SizedBox(height: 12),
         const Text(
-          'Start small. Repetition is more powerful than occasional intensity.\n15 minutes practiced 100 times shapes your life.',
-          style: TextStyle(fontSize: 14, color: AppPalette.textDim, height: 1.5),
+          'Kebiasaan tidak harus dimulai besar. Atur waktunya sesuai keadaanmu.',
+          style: TextStyle(
+            fontSize: 14,
+            color: AppPalette.textDim,
+            height: 1.5,
+          ),
         ),
         const SizedBox(height: 24),
         Container(
@@ -295,30 +445,21 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: AppPalette.stroke),
           ),
-          child: const Column(
+          child: Row(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Fokus / Deep Work', style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text('45 minutes', style: TextStyle(color: AppPalette.accent)),
-                ],
+              const Icon(
+                Icons.checklist_rounded,
+                color: AppPalette.accent,
+                size: 24,
               ),
-              Divider(height: 20, color: AppPalette.stroke),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Olahraga / Exercise', style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text('30 minutes', style: TextStyle(color: AppPalette.accent)),
-                ],
-              ),
-              Divider(height: 20, color: AppPalette.stroke),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Membaca / Reading', style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text('20 minutes', style: TextStyle(color: AppPalette.accent)),
-                ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _selectedInspirations.isEmpty
+                      ? 'Belum memilih contoh. Kamu bisa menambahkan kegiatan kapan saja.'
+                      : '${_selectedInspirations.length} contoh dipilih. Kamu bisa mengubahnya kapan saja.',
+                  style: const TextStyle(color: AppPalette.text, height: 1.4),
+                ),
               ),
             ],
           ),
@@ -329,10 +470,15 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
             backgroundColor: AppPalette.accent,
             foregroundColor: Colors.black,
             minimumSize: const Size.fromHeight(50),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
           onPressed: _nextPage,
-          child: const Text('Next', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text(
+            'Lanjut',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         const SizedBox(height: 24),
       ],
@@ -343,17 +489,29 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
     return _buildContainer(
       children: [
         const Spacer(),
-        const Icon(Icons.check_circle_outline_rounded, size: 64, color: Color(0xFF22C55E)),
+        const Icon(
+          Icons.check_circle_outline_rounded,
+          size: 64,
+          color: Color(0xFF22C55E),
+        ),
         const SizedBox(height: 24),
         const Text(
-          "That's enough.",
-          style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: AppPalette.text),
+          'Cukup sebagai awal.',
+          style: TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w900,
+            color: AppPalette.text,
+          ),
         ),
         const SizedBox(height: 12),
         const Text(
-          'Start living your day intentionally.\none fulfilled action at a time.',
+          'Jalani hari dengan sadar, satu tindakan demi satu tindakan.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, color: AppPalette.textDim, height: 1.5),
+          style: TextStyle(
+            fontSize: 15,
+            color: AppPalette.textDim,
+            height: 1.5,
+          ),
         ),
         const Spacer(),
         FilledButton(
@@ -361,11 +519,13 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
             backgroundColor: AppPalette.accent,
             foregroundColor: Colors.black,
             minimumSize: const Size.fromHeight(52),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
           onPressed: _finishOnboarding,
           child: const Text(
-            'Enter Sadar',
+            'Masuk ke Sadar',
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
           ),
         ),

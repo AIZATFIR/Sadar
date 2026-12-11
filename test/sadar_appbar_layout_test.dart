@@ -10,7 +10,9 @@ class MockSecureStorage extends SecureStorageService {
 }
 
 void main() {
-  testWidgets('SadarHomeScreen mobile screen constraint verification', (tester) async {
+  testWidgets('SadarHomeScreen mobile screen constraint verification', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
@@ -27,9 +29,7 @@ void main() {
         overrides: [
           secureStorageServiceProvider.overrideWithValue(MockSecureStorage()),
         ],
-        child: const MaterialApp(
-          home: SadarHomeScreen(),
-        ),
+        child: const MaterialApp(home: SadarHomeScreen()),
       ),
     );
 
@@ -43,5 +43,15 @@ void main() {
     expect(find.text('Linimasa'), findsOneWidget);
     expect(find.text('Repetisi'), findsOneWidget);
     expect(find.text('Kesadaran'), findsOneWidget);
+    expect(find.byTooltip('Akun & sinkronisasi'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Akun & sinkronisasi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Akun & sinkronisasi'), findsOneWidget);
+    expect(find.text('Sinkronkan kegiatan'), findsOneWidget);
+    expect(find.text('Sinkronkan kebiasaan dan progres'), findsOneWidget);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.text('Sinkronkan refleksi'), findsOneWidget);
   });
 }

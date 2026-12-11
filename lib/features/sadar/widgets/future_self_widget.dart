@@ -4,21 +4,15 @@ import 'package:flutter/material.dart';
 import '../../../core/theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../models/future_self.dart';
 import '../../../models/habit_entry.dart';
 import '../../../providers/sadar_providers.dart';
 import '../../../services/deep_link_service.dart';
-import '../../../services/focus_session_contract.dart';
+import '../../../widgets/habit_icon.dart';
 import 'future_self_visualizer.dart';
 
-enum FutureSelfWidgetSize {
-  small,
-  medium,
-  large,
-  lockscreen,
-}
+enum FutureSelfWidgetSize { small, medium, large, lockscreen }
 
 class FutureSelfWidget extends ConsumerWidget {
   const FutureSelfWidget({
@@ -31,6 +25,11 @@ class FutureSelfWidget extends ConsumerWidget {
   final FutureSelfWidgetSize size;
   final String? dateString;
   final VoidCallback? onOpenFullApp;
+
+  String _goalCue(FutureSelfSnapshot snapshot) =>
+      snapshot.futureSelfGoal.trim().isEmpty
+      ? 'Tulis tujuanmu sendiri'
+      : snapshot.futureSelfGoal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -101,7 +100,7 @@ class FutureSelfWidget extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            snapshot.futureSelfGoal,
+            _goalCue(snapshot),
             maxLines: 2,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
@@ -162,11 +161,15 @@ class FutureSelfWidget extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.auto_awesome_rounded, size: 14, color: AppPalette.accent),
+                    const Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 14,
+                      color: AppPalette.accent,
+                    ),
                     const SizedBox(width: 5),
                     Expanded(
                       child: Text(
-                        snapshot.futureSelfGoal,
+                        _goalCue(snapshot),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -187,7 +190,14 @@ class FutureSelfWidget extends ConsumerWidget {
                     style: TextStyle(fontSize: 12, color: AppPalette.textDim),
                   )
                 else
-                  ...displayActivities.map((act) => _buildCompactActivityRow(context, ref, snapshot.dateString, act)),
+                  ...displayActivities.map(
+                    (act) => _buildCompactActivityRow(
+                      context,
+                      ref,
+                      snapshot.dateString,
+                      act,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -210,12 +220,14 @@ class FutureSelfWidget extends ConsumerWidget {
         child: Row(
           children: [
             Icon(
-              act.isCompleted ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              act.isCompleted
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
               size: 16,
               color: act.isCompleted ? AppPalette.accent : AppPalette.outline,
             ),
             const SizedBox(width: 7),
-            Text(act.iconKey, style: const TextStyle(fontSize: 12)),
+            HabitIcon(iconKey: act.iconKey, size: 12),
             const SizedBox(width: 5),
             Expanded(
               child: Text(
@@ -225,9 +237,13 @@ class FutureSelfWidget extends ConsumerWidget {
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12,
-                  fontWeight: act.isCompleted ? FontWeight.w500 : FontWeight.w600,
+                  fontWeight: act.isCompleted
+                      ? FontWeight.w500
+                      : FontWeight.w600,
                   color: act.isCompleted ? AppPalette.textDim : AppPalette.text,
-                  decoration: act.isCompleted ? TextDecoration.lineThrough : null,
+                  decoration: act.isCompleted
+                      ? TextDecoration.lineThrough
+                      : null,
                 ),
               ),
             ),
@@ -289,7 +305,9 @@ class FutureSelfWidget extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      snapshot.isFulfilled ? 'Hari Ini Terpenuhi' : 'Kehidupan yang Kamu Bangun',
+                      snapshot.isFulfilled
+                          ? 'Hari Ini Terpenuhi'
+                          : 'Kehidupan yang Kamu Bangun',
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 13,
@@ -332,8 +350,11 @@ class FutureSelfWidget extends ConsumerWidget {
           const SizedBox(height: 14),
 
           // 3. Today's Activities List
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               const Text(
                 'KEGIATAN HARI INI',
@@ -360,10 +381,24 @@ class FutureSelfWidget extends ConsumerWidget {
           if (snapshot.activities.isEmpty)
             _buildEmptyActivitiesPrompt()
           else ...[
-            _buildSketchActivityTiles(context, ref, snapshot.dateString, snapshot.activities),
+            _buildSketchActivityTiles(
+              context,
+              ref,
+              snapshot.dateString,
+              snapshot.activities,
+            ),
             if (snapshot.activities.length > 3) ...[
               const SizedBox(height: 12),
-              ...snapshot.activities.skip(3).map((act) => _buildLargeActivityItem(context, ref, snapshot.dateString, act)),
+              ...snapshot.activities
+                  .skip(3)
+                  .map(
+                    (act) => _buildLargeActivityItem(
+                      context,
+                      ref,
+                      snapshot.dateString,
+                      act,
+                    ),
+                  ),
             ],
           ],
 
@@ -397,7 +432,11 @@ class FutureSelfWidget extends ConsumerWidget {
                 color: AppPalette.accent.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.flag_rounded, size: 16, color: AppPalette.accent),
+              child: const Icon(
+                Icons.flag_rounded,
+                size: 16,
+                color: AppPalette.accent,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -416,7 +455,7 @@ class FutureSelfWidget extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    snapshot.futureSelfGoal,
+                    _goalCue(snapshot),
                     style: const TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 14,
@@ -429,7 +468,11 @@ class FutureSelfWidget extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.edit_outlined, size: 16, color: AppPalette.textDim),
+            const Icon(
+              Icons.edit_outlined,
+              size: 16,
+              color: AppPalette.textDim,
+            ),
           ],
         ),
       ),
@@ -463,14 +506,16 @@ class FutureSelfWidget extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.all(4),
               child: Icon(
-                isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                isDone
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
                 size: 20,
                 color: isDone ? AppPalette.accent : const Color(0xFF6B687C),
               ),
             ),
           ),
           const SizedBox(width: 8),
-          Text(act.iconKey, style: const TextStyle(fontSize: 16)),
+          HabitIcon(iconKey: act.iconKey, size: 16),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -482,7 +527,9 @@ class FutureSelfWidget extends ConsumerWidget {
                     fontFamily: 'Inter',
                     fontSize: 13,
                     fontWeight: isDone ? FontWeight.w500 : FontWeight.w700,
-                    color: isDone ? AppPalette.textDim : const Color(0xFFEDEDF2),
+                    color: isDone
+                        ? AppPalette.textDim
+                        : const Color(0xFFEDEDF2),
                     decoration: isDone ? TextDecoration.lineThrough : null,
                   ),
                 ),
@@ -503,16 +550,25 @@ class FutureSelfWidget extends ConsumerWidget {
               onTap: () => _launchFocusSession(context, act),
               borderRadius: BorderRadius.circular(8),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: AppPalette.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppPalette.accent.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: AppPalette.accent.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.play_arrow_rounded, size: 14, color: AppPalette.accent),
+                    Icon(
+                      Icons.play_arrow_rounded,
+                      size: 14,
+                      color: AppPalette.accent,
+                    ),
                     SizedBox(width: 4),
                     Text(
                       'Timer',
@@ -553,10 +609,14 @@ class FutureSelfWidget extends ConsumerWidget {
               margin: const EdgeInsets.symmetric(horizontal: 4),
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
               decoration: BoxDecoration(
-                color: isDone ? const Color(0xFF131219) : const Color(0xFF1F1E29),
+                color: isDone
+                    ? const Color(0xFF131219)
+                    : const Color(0xFF1F1E29),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: isDone ? AppPalette.accent.withValues(alpha: 0.4) : const Color(0xFF2C2B3B),
+                  color: isDone
+                      ? AppPalette.accent.withValues(alpha: 0.4)
+                      : const Color(0xFF2C2B3B),
                   width: 1.2,
                 ),
               ),
@@ -566,12 +626,29 @@ class FutureSelfWidget extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(act.iconKey, style: const TextStyle(fontSize: 16)),
-                      Icon(
-                        isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                        size: 16,
-                        color: isDone ? AppPalette.accent : const Color(0xFF6B687C),
-                      ),
+                      HabitIcon(iconKey: act.iconKey, size: 16),
+                      if (isDone)
+                        const Icon(
+                          Icons.check_circle_rounded,
+                          size: 16,
+                          color: AppPalette.accent,
+                        )
+                      else
+                        IconButton(
+                          tooltip: 'Mulai timer',
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 44,
+                            height: 44,
+                          ),
+                          padding: EdgeInsets.zero,
+                          onPressed: () => _launchFocusSession(context, act),
+                          icon: const Icon(
+                            Icons.play_arrow_rounded,
+                            size: 19,
+                            color: AppPalette.accent,
+                          ),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -583,7 +660,9 @@ class FutureSelfWidget extends ConsumerWidget {
                       fontFamily: 'Inter',
                       fontSize: 11,
                       fontWeight: isDone ? FontWeight.w500 : FontWeight.w700,
-                      color: isDone ? AppPalette.textDim : const Color(0xFFEDEDF2),
+                      color: isDone
+                          ? AppPalette.textDim
+                          : const Color(0xFFEDEDF2),
                       decoration: isDone ? TextDecoration.lineThrough : null,
                     ),
                   ),
@@ -610,7 +689,9 @@ class FutureSelfWidget extends ConsumerWidget {
     WidgetRef ref,
     FutureSelfSnapshot snapshot,
   ) {
-    final hasGratitude = snapshot.gratitudeSnippet != null && snapshot.gratitudeSnippet!.isNotEmpty;
+    final hasGratitude =
+        snapshot.gratitudeSnippet != null &&
+        snapshot.gratitudeSnippet!.isNotEmpty;
 
     return InkWell(
       onTap: () => _openGratitudeModal(context, ref, snapshot.dateString),
@@ -619,7 +700,11 @@ class FutureSelfWidget extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           children: [
-            const Icon(Icons.volunteer_activism_outlined, size: 16, color: AppPalette.accent),
+            const Icon(
+              Icons.volunteer_activism_outlined,
+              size: 16,
+              color: AppPalette.accent,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -645,16 +730,26 @@ class FutureSelfWidget extends ConsumerWidget {
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 12,
-                      fontWeight: hasGratitude ? FontWeight.w600 : FontWeight.w500,
-                      color: hasGratitude ? AppPalette.text : AppPalette.textDim,
-                      fontStyle: hasGratitude ? FontStyle.normal : FontStyle.italic,
+                      fontWeight: hasGratitude
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                      color: hasGratitude
+                          ? AppPalette.text
+                          : AppPalette.textDim,
+                      fontStyle: hasGratitude
+                          ? FontStyle.normal
+                          : FontStyle.italic,
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.chevron_right_rounded, size: 18, color: AppPalette.textDim),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: AppPalette.textDim,
+            ),
           ],
         ),
       ),
@@ -703,7 +798,9 @@ class FutureSelfWidget extends ConsumerWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              next != null ? '${next.iconKey} ${next.title}' : '✨ Semua Selesai',
+              next != null
+                  ? '${next.iconKey} ${next.title}'
+                  : '✨ Semua Selesai',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -739,7 +836,10 @@ class FutureSelfWidget extends ConsumerWidget {
     );
   }
 
-  Future<void> _launchFocusSession(BuildContext context, FutureSelfActivityItem act) async {
+  Future<void> _launchFocusSession(
+    BuildContext context,
+    FutureSelfActivityItem act,
+  ) async {
     HapticFeedback.mediumImpact();
     if (kIsWeb) {
       await DeepLinkService.launchFocusClockWebTimer(
@@ -750,36 +850,34 @@ class FutureSelfWidget extends ConsumerWidget {
       return;
     }
 
-    final uri = FocusSessionContract.buildFocusClockUri(
-      FocusSessionRequest(
+    final launchedNative = await DeepLinkService.launchFocusClockTimer(
+      TimerLaunchParams(
         habitId: act.id,
         title: act.title,
-        targetMinutes: act.target,
-        requestedAt: DateTime.now(),
+        durationMinutes: act.target,
+        callbackUrl: 'sadar://completed',
       ),
     );
+    if (launchedNative) return;
 
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        // Fallback to web deployment with parameters
-        final webUri = Uri.parse(
-          'https://focus-clock-web.vercel.app/?task=${Uri.encodeComponent(act.title)}&duration=${act.target}&autoStart=true',
-        );
-        if (await canLaunchUrl(webUri)) {
-          await launchUrl(webUri, mode: LaunchMode.externalApplication);
-        }
-      }
-    } catch (_) {
-      if (!context.mounted) return;
+    final launchedWeb = await DeepLinkService.launchFocusClockWebTimer(
+      habitId: act.id,
+      title: act.title,
+      durationMinutes: act.target,
+      callbackUri: DeepLinkService.sadarWebCallbackUri,
+    );
+    if (!launchedWeb && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Membuka timer untuk ${act.title}')),
+        const SnackBar(content: Text('Focus Clock tidak dapat dibuka.')),
       );
     }
   }
 
-  void _openGoalEditor(BuildContext context, WidgetRef ref, String currentGoal) {
+  void _openGoalEditor(
+    BuildContext context,
+    WidgetRef ref,
+    String currentGoal,
+  ) {
     final controller = TextEditingController(text: currentGoal);
 
     showModalBottomSheet(
@@ -791,14 +889,23 @@ class FutureSelfWidget extends ConsumerWidget {
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, 16 + MediaQuery.of(ctx).viewInsets.bottom),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            16 + MediaQuery.of(ctx).viewInsets.bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 'Future Self Anchor',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFEDEDF2)),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFFEDEDF2),
+                ),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -812,7 +919,8 @@ class FutureSelfWidget extends ConsumerWidget {
                 maxLength: 120,
                 style: const TextStyle(color: Color(0xFFEDEDF2)),
                 decoration: InputDecoration(
-                  hintText: 'Contoh: Menjadi software engineer andal & berdisiplin',
+                  hintText:
+                      'Contoh: Menjadi software engineer andal & berdisiplin',
                   hintStyle: const TextStyle(color: Color(0xFF6B687C)),
                   filled: true,
                   fillColor: const Color(0xFF131219),
@@ -828,19 +936,32 @@ class FutureSelfWidget extends ConsumerWidget {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Batal', style: TextStyle(color: AppPalette.textDim)),
+                    child: const Text(
+                      'Batal',
+                      style: TextStyle(color: AppPalette.textDim),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: AppPalette.accent),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppPalette.accent,
+                    ),
                     onPressed: () async {
                       final newGoal = controller.text.trim();
                       if (newGoal.isNotEmpty) {
-                        await ref.read(sadarRepoProvider).setFutureSelfGoal(newGoal);
+                        await ref
+                            .read(sadarRepoProvider)
+                            .setFutureSelfGoal(newGoal);
                       }
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
-                    child: const Text('Simpan', style: TextStyle(color: Color(0xFF12100E), fontWeight: FontWeight.w700)),
+                    child: const Text(
+                      'Simpan',
+                      style: TextStyle(
+                        color: Color(0xFF12100E),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -851,7 +972,11 @@ class FutureSelfWidget extends ConsumerWidget {
     );
   }
 
-  void _openGratitudeModal(BuildContext context, WidgetRef ref, String dateString) {
+  void _openGratitudeModal(
+    BuildContext context,
+    WidgetRef ref,
+    String dateString,
+  ) {
     final controller = TextEditingController();
 
     showModalBottomSheet(
@@ -863,18 +988,31 @@ class FutureSelfWidget extends ConsumerWidget {
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, 16 + MediaQuery.of(ctx).viewInsets.bottom),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            16 + MediaQuery.of(ctx).viewInsets.bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Row(
                 children: [
-                  Icon(Icons.volunteer_activism_outlined, size: 20, color: AppPalette.accent),
+                  Icon(
+                    Icons.volunteer_activism_outlined,
+                    size: 20,
+                    color: AppPalette.accent,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Ruang Syukur Hari Ini',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFEDEDF2)),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFFEDEDF2),
+                    ),
                   ),
                 ],
               ),
@@ -907,19 +1045,32 @@ class FutureSelfWidget extends ConsumerWidget {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Tutup', style: TextStyle(color: AppPalette.textDim)),
+                    child: const Text(
+                      'Tutup',
+                      style: TextStyle(color: AppPalette.textDim),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: AppPalette.accent),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppPalette.accent,
+                    ),
                     onPressed: () async {
                       final text = controller.text.trim();
                       if (text.isNotEmpty) {
-                        await ref.read(sadarRepoProvider).addGratitudeEntry(text, dateString);
+                        await ref
+                            .read(sadarRepoProvider)
+                            .addGratitudeEntry(text, dateString);
                       }
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
-                    child: const Text('Simpan Syukur', style: TextStyle(color: Color(0xFF0F0E13), fontWeight: FontWeight.w700)),
+                    child: const Text(
+                      'Simpan Syukur',
+                      style: TextStyle(
+                        color: Color(0xFF0F0E13),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -957,13 +1108,20 @@ class FutureSelfWidget extends ConsumerWidget {
         child: SizedBox(
           width: 24,
           height: 24,
-          child: CircularProgressIndicator(strokeWidth: 2, color: AppPalette.accent),
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: AppPalette.accent,
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildErrorState(BuildContext context, WidgetRef ref, String todayStr) {
+  Widget _buildErrorState(
+    BuildContext context,
+    WidgetRef ref,
+    String todayStr,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -982,8 +1140,12 @@ class FutureSelfWidget extends ConsumerWidget {
             ),
           ),
           TextButton(
-            onPressed: () => ref.refresh(futureSelfSnapshotStreamProvider(todayStr)),
-            child: const Text('Muat Ulang', style: TextStyle(fontSize: 12, color: AppPalette.accent)),
+            onPressed: () =>
+                ref.refresh(futureSelfSnapshotStreamProvider(todayStr)),
+            child: const Text(
+              'Muat Ulang',
+              style: TextStyle(fontSize: 12, color: AppPalette.accent),
+            ),
           ),
         ],
       ),

@@ -19,11 +19,13 @@ import '../../services/sadar_web_callback_url_stub.dart'
 import 'widgets/awareness_view.dart';
 import 'widgets/daily_fulfillment_banner.dart';
 import 'widgets/desktop_floating_timer.dart';
+import 'floating/floating_sadar.dart';
 import 'widgets/habit_editor_sheet.dart';
 import 'widgets/horizontal_timeline_grid.dart';
 import 'widgets/onboarding_view.dart';
 import 'widgets/today_view.dart';
 import 'widgets/what_i_repeat_view.dart';
+import '../settings/settings_screen.dart';
 
 class SadarHomeScreen extends ConsumerStatefulWidget {
   const SadarHomeScreen({super.key, this.onBack});
@@ -42,6 +44,7 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) unawaited(_handleExternalResult(Uri.base));
     _linkSubscription = AppLinks().uriLinkStream.listen((uri) {
       unawaited(_handleExternalResult(uri));
     }, onError: (Object error) => debugPrint('Sadar deep link error: $error'));
@@ -315,6 +318,22 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Panel mengambang',
+            icon: const Icon(Icons.picture_in_picture_alt_rounded),
+            onPressed: () => ref.read(floatingSadarProvider.notifier).state =
+                !ref.read(floatingSadarProvider),
+          ),
+          IconButton(
+            icon: const Icon(Icons.cloud_sync_outlined, size: 20),
+            color: AppPalette.textDim,
+            tooltip: 'Akun & sinkronisasi',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const SettingsScreen(syncOnly: true),
+              ),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.info_outline_rounded, size: 20),
             color: AppPalette.textDim,

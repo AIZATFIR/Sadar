@@ -1,16 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:sadar/data/repositories/sadar_repository.dart';
+import 'package:sadar/models/habit.dart';
 import 'package:sadar/models/habit_entry.dart';
 import 'package:sadar/services/focus_clock_callback_handler.dart';
 import 'package:sadar/services/focus_session_contract.dart';
+
+Future<(SadarRepository, Habit)> _repositoryWithHabit() async {
+  final repository = SadarRepository(null);
+  final habit = Habit()
+    ..name = 'LKS'
+    ..target = 60;
+  await repository.upsertHabit(habit);
+  return (repository, habit);
+}
 
 void main() {
   test(
     'records a completed Focus Clock session against its Sadar habit',
     () async {
-      final repository = SadarRepository(null);
-      final habit = (await repository.getHabits()).first;
+      final (repository, habit) = await _repositoryWithHabit();
       final endedAt = DateTime(2026, 11, 11, 16, 30);
       final uri = FocusSessionContract.buildSadarCompletedUri(
         FocusSessionResult(
@@ -39,8 +48,7 @@ void main() {
   );
 
   test('records a completed Focus Clock web callback', () async {
-    final repository = SadarRepository(null);
-    final habit = (await repository.getHabits()).first;
+    final (repository, habit) = await _repositoryWithHabit();
     final startedAt = DateTime(2026, 11, 11, 16, 5);
     final endedAt = startedAt.add(const Duration(minutes: 25));
     final uri = Uri.https('sadar-web.vercel.app', '/', {
@@ -65,8 +73,7 @@ void main() {
   });
 
   test('attributes a session crossing midnight to its start date', () async {
-    final repository = SadarRepository(null);
-    final habit = (await repository.getHabits()).first;
+    final (repository, habit) = await _repositoryWithHabit();
     final startedAt = DateTime(2026, 11, 11, 23, 55);
     final endedAt = DateTime(2026, 11, 12, 0, 25);
     final uri = FocusSessionContract.buildSadarCompletedUri(
@@ -98,8 +105,7 @@ void main() {
   test(
     'sums separate focus sessions and ignores a duplicate callback',
     () async {
-      final repository = SadarRepository(null);
-      final habit = (await repository.getHabits()).first;
+      final (repository, habit) = await _repositoryWithHabit();
       final endedAt = DateTime(2026, 11, 11, 16, 30);
 
       Uri callback(String sessionId, int minutes, DateTime end) =>
@@ -160,8 +166,7 @@ void main() {
   );
 
   test('does not mark a cancelled external session complete', () async {
-    final repository = SadarRepository(null);
-    final habit = (await repository.getHabits()).first;
+    final (repository, habit) = await _repositoryWithHabit();
     final now = DateTime(2026, 11, 11, 16, 30);
     final uri = FocusSessionContract.buildSadarCompletedUri(
       FocusSessionResult(

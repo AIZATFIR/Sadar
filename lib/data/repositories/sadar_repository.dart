@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:isar/isar.dart';
 
+import '../browser_persistence.dart';
 import '../../models/habit.dart';
 import '../../models/habit_entry.dart';
 import '../../models/daily_reflection.dart';
@@ -31,7 +32,8 @@ class DailyFulfillmentSummary {
     required this.totalCount,
   });
 
-  double get ratio => totalCount > 0 ? (completedCount / totalCount).clamp(0.0, 1.0) : 0.0;
+  double get ratio =>
+      totalCount > 0 ? (completedCount / totalCount).clamp(0.0, 1.0) : 0.0;
   bool get isFulfilled => completedCount > 0 && completedCount >= totalCount;
 }
 
@@ -50,11 +52,49 @@ class AwarenessStats {
 }
 
 class SadarRepository {
-  SadarRepository(this._isar, {bool seedSampleEntries = false}) {
-    if (_isar == null) {
+  SadarRepository(
+    this._isar, {
+    BrowserPersistence? browserPersistence,
+    bool seedSampleEntries = false,
+    bool seedTestFixtures = false,
+  }) : _browserPersistence = browserPersistence {
+    if (_isar == null && _browserPersistence != null) {
+      for (final habit in _browserPersistence.load(HabitSchema)) {
+        _memHabits[habit.id] = habit;
+      }
+      for (final entry in _browserPersistence.load(HabitEntrySchema)) {
+        _memEntries['${entry.habitId}-${entry.dateString}'] = entry;
+      }
+      for (final session in _browserPersistence.load(FocusClockSessionSchema)) {
+        _memFocusClockSessions[session.sessionId] = session;
+      }
+      for (final reflection in _browserPersistence.load(
+        DailyReflectionSchema,
+      )) {
+        _memReflections[reflection.dateString] = reflection;
+      }
+      _memTimerSession = _browserPersistence
+          .load(TimerSessionSchema)
+          .firstOrNull;
+      _futureSelfGoal = _browserPersistence.loadRaw('future_self_goal') ?? '';
+      if (_memHabits.isNotEmpty) {
+        _memHabitIdCounter =
+            _memHabits.keys.reduce((a, b) => a > b ? a : b) + 1;
+      }
+      if (_memEntries.isNotEmpty) {
+        _memEntryIdCounter =
+            _memEntries.values
+                .map((entry) => entry.id)
+                .reduce((a, b) => a > b ? a : b) +
+            1;
+      }
+    }
+    if (_isar == null && seedTestFixtures) {
       for (final h in _defaultHabits()) {
         _memHabits[h.id] = h;
       }
+    }
+    if (_isar == null) {
       if (seedSampleEntries) {
         _seedSampleEntries();
       }
@@ -62,6 +102,7 @@ class SadarRepository {
   }
 
   final Isar? _isar;
+  final BrowserPersistence? _browserPersistence;
 
   // In-Memory storage for tests / fallback
   final Map<int, Habit> _memHabits = {};
@@ -71,10 +112,36 @@ class SadarRepository {
   int _memHabitIdCounter = 100;
   int _memEntryIdCounter = 1000;
 
-  final StreamController<void> _habitsStreamCtrl = StreamController<void>.broadcast();
-  final StreamController<void> _entriesStreamCtrl = StreamController<void>.broadcast();
-  final StreamController<void> _futureSelfStreamCtrl = StreamController<void>.broadcast();
-  String _futureSelfGoal = 'Membangun kehidupan bermakna dengan disiplin & kesadaran.';
+  final StreamController<void> _habitsStreamCtrl =
+      StreamController<void>.broadcast();
+  final StreamController<void> _entriesStreamCtrl =
+      StreamController<void>.broadcast();
+  final StreamController<void> _futureSelfStreamCtrl =
+      StreamController<void>.broadcast();
+  String _futureSelfGoal = '';
+
+  Future<void> _persistMemory() async {
+    final storage = _browserPersistence;
+    if (_isar != null || storage == null) return;
+    await storage.saveBatch(
+      collections: [
+        (schema: HabitSchema, values: _memHabits.values),
+        (schema: HabitEntrySchema, values: _memEntries.values),
+        (
+          schema: FocusClockSessionSchema,
+          values: _memFocusClockSessions.values,
+        ),
+        (schema: DailyReflectionSchema, values: _memReflections.values),
+        (
+          schema: TimerSessionSchema,
+          values: _memTimerSession == null
+              ? const <TimerSession>[]
+              : [_memTimerSession!],
+        ),
+      ],
+      rawRecords: {'future_self_goal': _futureSelfGoal},
+    );
+  }
 
   // ──────────────────────────────────────────────────────────────────────────
   // Habits
@@ -124,7 +191,10 @@ class SadarRepository {
   Future<List<Habit>> getArchivedHabits() async {
     if (_isar == null) {
       final list = _memHabits.values.where((h) => h.isArchived).toList();
-      list.sort((a, b) => (b.updatedAt ?? b.createdAt).compareTo(a.updatedAt ?? a.createdAt));
+      list.sort(
+        (a, b) =>
+            (b.updatedAt ?? b.createdAt).compareTo(a.updatedAt ?? a.createdAt),
+      );
       return list;
     }
     return _isar.habits
@@ -143,6 +213,7 @@ class SadarRepository {
         }
       }
       _habitsStreamCtrl.add(null);
+      await _persistMemory();
       return;
     }
     await _isar.writeTxn(() async {
@@ -165,10 +236,12 @@ class SadarRepository {
       _memHabits[habit.id] = habit;
       _habitsStreamCtrl.add(null);
       _futureSelfStreamCtrl.add(null);
+      await _persistMemory();
       return habit.id;
     }
     final id = await _isar.writeTxn(() => _isar.habits.put(habit));
     _futureSelfStreamCtrl.add(null);
+    await _persistMemory();
     return id;
   }
 
@@ -182,12 +255,14 @@ class SadarRepository {
       }
       _habitsStreamCtrl.add(null);
       _futureSelfStreamCtrl.add(null);
+      await _persistMemory();
       return true;
     }
 
     if (hardDelete) {
       final res = await _isar.writeTxn(() => _isar.habits.delete(id));
       _futureSelfStreamCtrl.add(null);
+      await _persistMemory();
       return res;
     } else {
       final h = await _isar.habits.get(id);
@@ -196,6 +271,7 @@ class SadarRepository {
         h.updatedAt = DateTime.now();
         await _isar.writeTxn(() => _isar.habits.put(h));
         _futureSelfStreamCtrl.add(null);
+        await _persistMemory();
         return true;
       }
       return false;
@@ -206,7 +282,10 @@ class SadarRepository {
   // Habit Entries
   // ──────────────────────────────────────────────────────────────────────────
 
-  Stream<List<HabitEntry>> watchEntriesForDateRange(String startDate, String endDate) {
+  Stream<List<HabitEntry>> watchEntriesForDateRange(
+    String startDate,
+    String endDate,
+  ) {
     if (_isar == null) {
       return _watchMemEntries(startDate, endDate);
     }
@@ -216,7 +295,10 @@ class SadarRepository {
         .watch(fireImmediately: true);
   }
 
-  Stream<List<HabitEntry>> _watchMemEntries(String startDate, String endDate) async* {
+  Stream<List<HabitEntry>> _watchMemEntries(
+    String startDate,
+    String endDate,
+  ) async* {
     yield _getMemEntriesList(startDate, endDate);
     await for (final _ in _entriesStreamCtrl.stream) {
       yield _getMemEntriesList(startDate, endDate);
@@ -225,11 +307,18 @@ class SadarRepository {
 
   List<HabitEntry> _getMemEntriesList(String startDate, String endDate) {
     return _memEntries.values
-        .where((e) => e.dateString.compareTo(startDate) >= 0 && e.dateString.compareTo(endDate) <= 0)
+        .where(
+          (e) =>
+              e.dateString.compareTo(startDate) >= 0 &&
+              e.dateString.compareTo(endDate) <= 0,
+        )
         .toList();
   }
 
-  Future<List<HabitEntry>> getEntriesForDateRange(String startDate, String endDate) async {
+  Future<List<HabitEntry>> getEntriesForDateRange(
+    String startDate,
+    String endDate,
+  ) async {
     if (_isar == null) {
       return _getMemEntriesList(startDate, endDate);
     }
@@ -251,6 +340,7 @@ class SadarRepository {
     int? valueCompleted,
     int? targetSnapshot,
     int? actualDurationMinutes,
+    int? actualDurationSeconds,
     String? source,
     DateTime? completedAt,
     String? note,
@@ -258,23 +348,34 @@ class SadarRepository {
     final now = DateTime.now();
     final habit = await getHabitById(habitId);
     final resolvedTargetSnapshot = targetSnapshot ?? habit?.target ?? 0;
-    final resolvedActualDuration = actualDurationMinutes ?? valueCompleted ?? (status == HabitStatus.yes ? resolvedTargetSnapshot : 0);
+    final resolvedActualDuration =
+        actualDurationMinutes ??
+        valueCompleted ??
+        (status == HabitStatus.yes ? resolvedTargetSnapshot : 0);
     final resolvedSource = source ?? 'manual';
-    final resolvedCompletedAt = completedAt ?? (status == HabitStatus.yes ? now : null);
+    final resolvedCompletedAt =
+        completedAt ?? (status == HabitStatus.yes ? now : null);
 
     if (_isar == null) {
       final key = '$habitId-$dateString';
       final existing = _memEntries[key];
-      final entry = existing ?? (HabitEntry()
-        ..id = _memEntryIdCounter++
-        ..habitId = habitId
-        ..dateString = dateString
-        ..createdAt = now);
+      final entry =
+          existing ??
+          (HabitEntry()
+            ..id = _memEntryIdCounter++
+            ..habitId = habitId
+            ..dateString = dateString
+            ..createdAt = now);
 
       entry.status = status;
       if (valueCompleted != null) entry.valueCompleted = valueCompleted;
-      entry.targetSnapshot = entry.targetSnapshot > 0 ? entry.targetSnapshot : resolvedTargetSnapshot;
+      entry.targetSnapshot = entry.targetSnapshot > 0
+          ? entry.targetSnapshot
+          : resolvedTargetSnapshot;
       entry.actualDurationMinutes = resolvedActualDuration;
+      if (actualDurationSeconds != null) {
+        entry.actualDurationSeconds = actualDurationSeconds;
+      }
       entry.completedAt = resolvedCompletedAt;
       entry.source = resolvedSource;
       if (note != null) entry.note = note;
@@ -283,6 +384,7 @@ class SadarRepository {
       _memEntries[key] = entry;
       _entriesStreamCtrl.add(null);
       _futureSelfStreamCtrl.add(null);
+      await _persistMemory();
       return entry;
     }
 
@@ -293,15 +395,22 @@ class SadarRepository {
           .dateStringEqualTo(dateString)
           .findFirst();
 
-      final entry = existing ?? (HabitEntry()
-        ..habitId = habitId
-        ..dateString = dateString
-        ..createdAt = now);
+      final entry =
+          existing ??
+          (HabitEntry()
+            ..habitId = habitId
+            ..dateString = dateString
+            ..createdAt = now);
 
       entry.status = status;
       if (valueCompleted != null) entry.valueCompleted = valueCompleted;
-      entry.targetSnapshot = entry.targetSnapshot > 0 ? entry.targetSnapshot : resolvedTargetSnapshot;
+      entry.targetSnapshot = entry.targetSnapshot > 0
+          ? entry.targetSnapshot
+          : resolvedTargetSnapshot;
       entry.actualDurationMinutes = resolvedActualDuration;
+      if (actualDurationSeconds != null) {
+        entry.actualDurationSeconds = actualDurationSeconds;
+      }
       entry.completedAt = resolvedCompletedAt;
       entry.source = resolvedSource;
       if (note != null) entry.note = note;
@@ -311,6 +420,7 @@ class SadarRepository {
       return entry;
     });
     _futureSelfStreamCtrl.add(null);
+    await _persistMemory();
     return res;
   }
 
@@ -333,15 +443,24 @@ class SadarRepository {
       ..completedAt = completedAt
       ..durationMinutes = durationMinutes;
 
-    Future<void> applyTo(HabitEntry? existing, Future<void> Function(HabitEntry) save) async {
-      final entry = existing ?? (HabitEntry()
-        ..habitId = habitId
-        ..dateString = dateString
-        ..createdAt = now);
-      final previousDuration = entry.source == 'focus_clock' ? entry.actualDurationMinutes : 0;
+    Future<void> applyTo(
+      HabitEntry? existing,
+      Future<void> Function(HabitEntry) save,
+    ) async {
+      final entry =
+          existing ??
+          (HabitEntry()
+            ..habitId = habitId
+            ..dateString = dateString
+            ..createdAt = now);
+      final previousDuration = entry.source == 'focus_clock'
+          ? entry.actualDurationMinutes
+          : 0;
       entry.status = HabitStatus.yes;
       entry.valueCompleted = previousDuration + durationMinutes;
-      entry.targetSnapshot = entry.targetSnapshot > 0 ? entry.targetSnapshot : targetSnapshot;
+      entry.targetSnapshot = entry.targetSnapshot > 0
+          ? entry.targetSnapshot
+          : targetSnapshot;
       entry.actualDurationMinutes = previousDuration + durationMinutes;
       entry.completedAt = completedAt;
       entry.source = 'focus_clock';
@@ -360,6 +479,7 @@ class SadarRepository {
       _memFocusClockSessions[sessionId] = session;
       _entriesStreamCtrl.add(null);
       _futureSelfStreamCtrl.add(null);
+      await _persistMemory();
       return true;
     }
 
@@ -381,7 +501,10 @@ class SadarRepository {
       await _isar.focusClockSessions.put(session);
       return true;
     });
-    if (recorded) _futureSelfStreamCtrl.add(null);
+    if (recorded) {
+      _futureSelfStreamCtrl.add(null);
+      await _persistMemory();
+    }
     return recorded;
   }
 
@@ -391,9 +514,11 @@ class SadarRepository {
   ) async {
     if (_isar == null) {
       return _memFocusClockSessions.values
-          .where((session) =>
-              session.dateString.compareTo(startDate) >= 0 &&
-              session.dateString.compareTo(endDate) <= 0)
+          .where(
+            (session) =>
+                session.dateString.compareTo(startDate) >= 0 &&
+                session.dateString.compareTo(endDate) <= 0,
+          )
           .toList();
     }
     return _isar.focusClockSessions
@@ -407,7 +532,8 @@ class SadarRepository {
     if (habit == null) return;
     final totalSteps = habit.progressionSteps.length;
     if (totalSteps <= 0) return;
-    habit.currentProgressionIndex = (habit.currentProgressionIndex + 1) % totalSteps;
+    habit.currentProgressionIndex =
+        (habit.currentProgressionIndex + 1) % totalSteps;
     await upsertHabit(habit);
   }
 
@@ -419,10 +545,14 @@ class SadarRepository {
     final habit = await getHabitById(habitId);
     final target = habit?.target ?? 1;
     final currentEntries = await getEntriesForDateRange(dateString, dateString);
-    final existing = currentEntries.where((e) => e.habitId == habitId).firstOrNull;
+    final existing = currentEntries
+        .where((e) => e.habitId == habitId)
+        .firstOrNull;
     final currentVal = existing?.valueCompleted ?? 0;
     final newVal = (currentVal + delta).clamp(0, 9999);
-    final newStatus = newVal >= target ? HabitStatus.yes : (newVal > 0 ? HabitStatus.unmarked : HabitStatus.unmarked);
+    final newStatus = newVal >= target
+        ? HabitStatus.yes
+        : (newVal > 0 ? HabitStatus.unmarked : HabitStatus.unmarked);
 
     return recordEntryStatus(
       habitId: habitId,
@@ -468,7 +598,10 @@ class SadarRepository {
     if (_isar == null) {
       return _memReflections[dateString];
     }
-    return _isar.dailyReflections.filter().dateStringEqualTo(dateString).findFirst();
+    return _isar.dailyReflections
+        .filter()
+        .dateStringEqualTo(dateString)
+        .findFirst();
   }
 
   Future<void> saveDailyReflection(DailyReflection reflection) async {
@@ -476,10 +609,12 @@ class SadarRepository {
     if (_isar == null) {
       _memReflections[reflection.dateString] = reflection;
       _futureSelfStreamCtrl.add(null);
+      await _persistMemory();
       return;
     }
     await _isar.writeTxn(() => _isar.dailyReflections.put(reflection));
     _futureSelfStreamCtrl.add(null);
+    await _persistMemory();
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -491,6 +626,7 @@ class SadarRepository {
   Future<void> setFutureSelfGoal(String goal) async {
     _futureSelfGoal = goal.trim();
     _futureSelfStreamCtrl.add(null);
+    await _persistMemory();
   }
 
   Future<void> addGratitudeEntry(String gratitude, [String? dateString]) async {
@@ -499,10 +635,12 @@ class SadarRepository {
     if (trimmed.isEmpty) return;
 
     final existing = await getDailyReflection(ds);
-    final reflection = existing ?? (DailyReflection()
-      ..dateString = ds
-      ..feeling = ReflectionFeeling.good
-      ..updatedAt = DateTime.now());
+    final reflection =
+        existing ??
+        (DailyReflection()
+          ..dateString = ds
+          ..feeling = ReflectionFeeling.good
+          ..updatedAt = DateTime.now());
 
     if (reflection.proudOfToday.isEmpty) {
       reflection.proudOfToday = trimmed;
@@ -549,8 +687,12 @@ class SadarRepository {
         final lines = reflection.note.split('\n');
         for (final l in lines) {
           final trimmed = l.trim();
-          if (trimmed.startsWith('• ') || trimmed.startsWith('- ') || trimmed.startsWith('🙏 ')) {
-            final cleaned = trimmed.replaceFirst(RegExp(r'^[•\-\s🙏]+'), '').trim();
+          if (trimmed.startsWith('• ') ||
+              trimmed.startsWith('- ') ||
+              trimmed.startsWith('🙏 ')) {
+            final cleaned = trimmed
+                .replaceFirst(RegExp(r'^[•\-\s🙏]+'), '')
+                .trim();
             if (cleaned.isNotEmpty && !gratitudeList.contains(cleaned)) {
               gratitudeList.add(cleaned);
             }
@@ -569,7 +711,9 @@ class SadarRepository {
     );
   }
 
-  Stream<FutureSelfSnapshot> watchFutureSelfSnapshot([String? dateString]) async* {
+  Stream<FutureSelfSnapshot> watchFutureSelfSnapshot([
+    String? dateString,
+  ]) async* {
     final ds = dateString ?? _formatDate(DateTime.now());
     yield await getFutureSelfSnapshot(ds);
     await for (final _ in _futureSelfStreamCtrl.stream) {
@@ -588,7 +732,9 @@ class SadarRepository {
         for (final entry in _memEntries.values) {
           if (entry.habitId == h.id && entry.status == HabitStatus.yes) {
             days++;
-            minutes += entry.valueCompleted > 0 ? entry.valueCompleted : h.target;
+            minutes += entry.valueCompleted > 0
+                ? entry.valueCompleted
+                : h.target;
           }
         }
       } else {
@@ -602,11 +748,9 @@ class SadarRepository {
           minutes += e.valueCompleted > 0 ? e.valueCompleted : h.target;
         }
       }
-      stats.add(RepetitionStat(
-        habit: h,
-        totalDays: days,
-        totalMinutes: minutes,
-      ));
+      stats.add(
+        RepetitionStat(habit: h, totalDays: days, totalMinutes: minutes),
+      );
     }
 
     stats.sort((a, b) => b.totalDays.compareTo(a.totalDays));
@@ -627,7 +771,8 @@ class SadarRepository {
 
     for (final e in entries) {
       if (e.status == HabitStatus.yes) {
-        habitCompletedCounts[e.habitId] = (habitCompletedCounts[e.habitId] ?? 0) + 1;
+        habitCompletedCounts[e.habitId] =
+            (habitCompletedCounts[e.habitId] ?? 0) + 1;
       } else if (e.status == HabitStatus.no) {
         habitMissedCounts[e.habitId] = (habitMissedCounts[e.habitId] ?? 0) + 1;
       }
@@ -668,6 +813,7 @@ class SadarRepository {
     session.updatedAt = DateTime.now();
     if (_isar == null) {
       _memTimerSession = session;
+      await _persistMemory();
       return;
     }
     await _isar.writeTxn(() => _isar.timerSessions.put(session));
@@ -676,6 +822,7 @@ class SadarRepository {
   Future<void> clearTimerSession() async {
     if (_isar == null) {
       _memTimerSession = null;
+      await _persistMemory();
       return;
     }
     await _isar.writeTxn(() => _isar.timerSessions.delete(1));
@@ -697,7 +844,8 @@ class SadarRepository {
       ..unit = HabitUnit.min
       ..habitType = 'timed'
       ..timerEnabled = true
-      ..colorValue = 0xFF10B981 // Emerald
+      ..colorValue =
+          0xFF10B981 // Emerald
       ..orderIndex = 0
       ..createdAt = DateTime.now(),
     Habit()
@@ -708,7 +856,8 @@ class SadarRepository {
       ..unit = HabitUnit.count
       ..habitType = 'count'
       ..timerEnabled = false
-      ..colorValue = 0xFF8B5CF6 // Purple
+      ..colorValue =
+          0xFF8B5CF6 // Purple
       ..orderIndex = 1
       ..createdAt = DateTime.now(),
     Habit()
@@ -719,7 +868,8 @@ class SadarRepository {
       ..unit = HabitUnit.count
       ..habitType = 'progression'
       ..timerEnabled = false
-      ..colorValue = 0xFFEAB308 // Amber
+      ..colorValue =
+          0xFFEAB308 // Amber
       ..orderIndex = 2
       ..createdAt = DateTime.now(),
     Habit()
@@ -733,7 +883,8 @@ class SadarRepository {
       ..hybridDurationSeconds = 60
       ..hybridRestSeconds = 30
       ..timerEnabled = true
-      ..colorValue = 0xFFEC4899 // Pink
+      ..colorValue =
+          0xFFEC4899 // Pink
       ..orderIndex = 3
       ..createdAt = DateTime.now(),
     Habit()
@@ -744,7 +895,8 @@ class SadarRepository {
       ..unit = HabitUnit.count
       ..habitType = 'count'
       ..timerEnabled = false
-      ..colorValue = 0xFF06B6D4 // Cyan
+      ..colorValue =
+          0xFF06B6D4 // Cyan
       ..orderIndex = 4
       ..createdAt = DateTime.now(),
   ];
@@ -755,12 +907,16 @@ class SadarRepository {
       final date = now.add(Duration(days: dayOffset));
       final ds = _formatDate(date);
       for (final h in _memHabits.values) {
-        final isCompleted = ((h.id + dayOffset).abs() % 2 == 0) || (dayOffset == 0 && h.id <= 2);
+        final isCompleted =
+            ((h.id + dayOffset).abs() % 2 == 0) ||
+            (dayOffset == 0 && h.id <= 2);
         final entry = HabitEntry()
           ..id = _memEntryIdCounter++
           ..habitId = h.id
           ..dateString = ds
-          ..status = isCompleted ? HabitStatus.yes : (dayOffset == 0 ? HabitStatus.unmarked : HabitStatus.skip)
+          ..status = isCompleted
+              ? HabitStatus.yes
+              : (dayOffset == 0 ? HabitStatus.unmarked : HabitStatus.skip)
           ..valueCompleted = isCompleted ? h.target : 0
           ..targetSnapshot = h.target
           ..actualDurationMinutes = isCompleted ? h.target : 0

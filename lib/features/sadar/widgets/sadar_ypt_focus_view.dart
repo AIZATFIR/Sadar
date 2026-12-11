@@ -1,3 +1,7 @@
+import '../floating/floating_sadar.dart';
+import '../../../services/visible_focus_session.dart';
+import '../../../services/sadar_timer_engine.dart';
+import '../../../models/timer_session.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +14,7 @@ import '../../../providers/providers.dart';
 import '../../../providers/sadar_providers.dart';
 import '../../launcher/services/app_launcher_service.dart';
 import '../../../services/chime_service.dart';
+import '../../../widgets/habit_icon.dart';
 
 class SadarYptFocusView extends ConsumerStatefulWidget {
   const SadarYptFocusView({
@@ -33,6 +38,8 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
   bool _isOverdue = false;
   bool _hasChimed = false;
 
+  final Object _previewOwner = Object();
+  late StateController<VisibleFocusSession?> _preview;
   Timer? _ticker;
   Timer? _appGuardTimer;
   late int _totalSeconds;
@@ -50,9 +57,12 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
   @override
   void initState() {
     super.initState();
+    _preview = ref.read(visibleFocusSessionProvider.notifier);
     // Enable sticky immersive fullscreen and lockscreen display
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    _channel.invokeMethod('setLockscreenFocus', {'enabled': true}).catchError((_) => null);
+    _channel
+        .invokeMethod('setLockscreenFocus', {'enabled': true})
+        .catchError((_) => null);
 
     _pulseCtrl = AnimationController(
       vsync: this,
@@ -66,17 +76,46 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
 
     _startTimer();
     _startAppGuard();
+    scheduleMicrotask(_publishPreview);
   }
 
   @override
   void dispose() {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    _channel.invokeMethod('setLockscreenFocus', {'enabled': false}).catchError((_) => null);
+    _channel
+        .invokeMethod('setLockscreenFocus', {'enabled': false})
+        .catchError((_) => null);
     _ticker?.cancel();
     _appGuardTimer?.cancel();
     _holdTimer?.cancel();
+    final preview = _preview;
+    final owner = _previewOwner;
+    scheduleMicrotask(() {
+      if (preview.mounted && preview.state?.owner == owner) {
+        preview.state = null;
+      }
+    });
     _pulseCtrl.dispose();
     super.dispose();
+  }
+
+  void _publishPreview() {
+    if (!mounted || !_preview.mounted) return;
+    _preview.state = _isCompleted
+        ? null
+        : VisibleFocusSession(
+            owner: _previewOwner,
+            timer: TimerState(
+              habitId: widget.habit.id,
+              habitName: widget.habit.name,
+              targetSeconds: _totalSeconds,
+              remainingSeconds: _remainingSeconds,
+              status: _isPaused
+                  ? TimerStateStatus.paused
+                  : TimerStateStatus.running,
+            ),
+            togglePause: _togglePause,
+          );
   }
 
   void _startTimer() {
@@ -96,11 +135,13 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
               ChimeService().playTwingChime();
               HapticFeedback.heavyImpact();
               try {
-                ref.read(notificationServiceProvider).showNotification(
-                  id: widget.habit.id,
-                  title: 'Waktu Selesai! 🎯',
-                  body: 'Target "${widget.habit.name}" telah tercapai!',
-                );
+                ref
+                    .read(notificationServiceProvider)
+                    .showNotification(
+                      id: widget.habit.id,
+                      title: 'Waktu Selesai! 🎯',
+                      body: 'Target "${widget.habit.name}" telah tercapai!',
+                    );
               } catch (_) {}
             }
           } else {
@@ -108,6 +149,7 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
           }
         });
       }
+      _publishPreview();
     });
   }
 
@@ -117,11 +159,14 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
     _appGuardTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
       if (!mounted || _isPaused || _isCompleted) return;
       try {
-        final currentFgApp = await _channel.invokeMethod<String>('getForegroundApp');
+        final currentFgApp = await _channel.invokeMethod<String>(
+          'getForegroundApp',
+        );
         if (currentFgApp != null && currentFgApp.isNotEmpty) {
           // Check if foreground app is allowed
           final allowed = widget.habit.allowedPackages;
-          final isAllowed = allowed.contains(currentFgApp) ||
+          final isAllowed =
+              allowed.contains(currentFgApp) ||
               currentFgApp == 'com.aizatfir.sadar' ||
               currentFgApp == 'com.aizatfir.focus_clock' ||
               currentFgApp.contains('launcher');
@@ -162,6 +207,7 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
         _isPaused = true;
       }
     });
+    _publishPreview();
   }
 
   Future<void> _finish() async {
@@ -171,23 +217,28 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
     });
     _ticker?.cancel();
     _appGuardTimer?.cancel();
+    _publishPreview();
     await _autoRecordCompletion();
   }
 
   Future<void> _autoRecordCompletion() async {
     final now = DateTime.now();
-    final dateStr = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    final totalElapsedSecs = _totalSeconds - _remainingSeconds + _overdueSeconds;
+    final dateStr =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final totalElapsedSecs =
+        _totalSeconds - _remainingSeconds + _overdueSeconds;
     final elapsedMinutes = (totalElapsedSecs / 60).ceil().clamp(1, 999);
 
-    await ref.read(sadarRepoProvider).recordEntryStatus(
-      habitId: widget.habit.id,
-      dateString: dateStr,
-      status: HabitStatus.yes,
-      valueCompleted: elapsedMinutes,
-      completedAt: now,
-      source: 'ypt_timer',
-    );
+    await ref
+        .read(sadarRepoProvider)
+        .recordEntryStatus(
+          habitId: widget.habit.id,
+          dateString: dateStr,
+          status: HabitStatus.yes,
+          valueCompleted: elapsedMinutes,
+          completedAt: now,
+          source: 'ypt_timer',
+        );
 
     ref.invalidate(habitsStreamProvider);
     ref.invalidate(dailyFulfillmentProvider);
@@ -230,6 +281,13 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
     final installedAppsAsync = ref.watch(installedAppsFutureProvider);
 
     return Scaffold(
+      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
+      floatingActionButton: IconButton.filledTonal(
+        tooltip: 'Panel mengambang',
+        onPressed: () => ref.read(floatingSadarProvider.notifier).state = !ref
+            .read(floatingSadarProvider),
+        icon: const Icon(Icons.picture_in_picture_alt_rounded),
+      ),
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Stack(
@@ -264,7 +322,10 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
+                  ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -274,16 +335,24 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                         children: [
                           // Habit badge
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF141416),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: habitColor.withValues(alpha: 0.4)),
+                              border: Border.all(
+                                color: habitColor.withValues(alpha: 0.4),
+                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(widget.habit.iconKey, style: const TextStyle(fontSize: 16)),
+                                HabitIcon(
+                                  iconKey: widget.habit.iconKey,
+                                  size: 16,
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
                                   widget.habit.name,
@@ -299,14 +368,21 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
 
                           // YPT Tag
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF27272A),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Row(
                               children: [
-                                Icon(Icons.lock_clock_rounded, color: Color(0xFFF59E0B), size: 14),
+                                Icon(
+                                  Icons.lock_clock_rounded,
+                                  color: Color(0xFFF59E0B),
+                                  size: 14,
+                                ),
                                 SizedBox(width: 5),
                                 Text(
                                   'YPT LOCK',
@@ -327,12 +403,18 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                       Column(
                         children: [
                           Text(
-                            _isOverdue ? '+${_formatTime(_overdueSeconds)}' : _formatTime(_remainingSeconds),
+                            _isOverdue
+                                ? '+${_formatTime(_overdueSeconds)}'
+                                : _formatTime(_remainingSeconds),
                             style: TextStyle(
                               fontSize: 76,
                               fontWeight: FontWeight.w800,
-                              color: _isOverdue ? const Color(0xFFF59E0B) : Colors.white,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                              color: _isOverdue
+                                  ? const Color(0xFFF59E0B)
+                                  : Colors.white,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                               letterSpacing: -2.0,
                             ),
                           ),
@@ -340,10 +422,16 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                           Text(
                             _isCompleted
                                 ? '🎉 Target Tercapai! Alhamdulillah'
-                                : (_isPaused ? '⏸️ Sesi Dijeda' : (_isOverdue ? '🔥 Waktu Tambahan Ekstra Fokus' : 'Tetap fokus & sadar')),
+                                : (_isPaused
+                                      ? '⏸️ Sesi Dijeda'
+                                      : (_isOverdue
+                                            ? '🔥 Waktu Tambahan Ekstra Fokus'
+                                            : 'Tetap fokus & sadar')),
                             style: TextStyle(
                               fontSize: 14,
-                              color: _isOverdue ? const Color(0xFFFBBF24) : Colors.white54,
+                              color: _isOverdue
+                                  ? const Color(0xFFFBBF24)
+                                  : Colors.white54,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -370,7 +458,10 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                             installedAppsAsync.when(
                               data: (apps) {
                                 final allowed = apps
-                                    .where((a) => widget.habit.allowedPackages.contains(a.packageName))
+                                    .where(
+                                      (a) => widget.habit.allowedPackages
+                                          .contains(a.packageName),
+                                    )
                                     .toList();
                                 if (allowed.isEmpty) {
                                   return const SizedBox.shrink();
@@ -380,29 +471,46 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                                   child: ListView.separated(
                                     scrollDirection: Axis.horizontal,
                                     itemCount: allowed.length,
-                                    separatorBuilder: (_, __) => const SizedBox(width: 10),
+                                    separatorBuilder: (_, __) =>
+                                        const SizedBox(width: 10),
                                     itemBuilder: (ctx, idx) {
                                       final app = allowed[idx];
                                       return InkWell(
                                         onTap: () {
                                           HapticFeedback.lightImpact();
-                                          ref.read(appLauncherServiceProvider).launchApp(app.packageName);
+                                          ref
+                                              .read(appLauncherServiceProvider)
+                                              .launchApp(app.packageName);
                                         },
                                         borderRadius: BorderRadius.circular(14),
                                         child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 8,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFF1C1C20),
-                                            borderRadius: BorderRadius.circular(14),
-                                            border: Border.all(color: Colors.white24),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
+                                            border: Border.all(
+                                              color: Colors.white24,
+                                            ),
                                           ),
                                           child: Row(
                                             children: [
-                                              const Icon(Icons.open_in_new_rounded, size: 14, color: Colors.white70),
+                                              const Icon(
+                                                Icons.open_in_new_rounded,
+                                                size: 14,
+                                                color: Colors.white70,
+                                              ),
                                               const SizedBox(width: 8),
                                               Text(
                                                 app.appName,
-                                                style: const TextStyle(fontSize: 13, color: Colors.white),
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  color: Colors.white,
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -438,17 +546,24 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                                     ),
                                     child: Center(
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Icon(
-                                            _isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                                            _isPaused
+                                                ? Icons.play_arrow_rounded
+                                                : Icons.pause_rounded,
                                             color: Colors.white,
                                             size: 22,
                                           ),
                                           const SizedBox(width: 8),
                                           Text(
                                             _isPaused ? 'Lanjutkan' : 'Jeda',
-                                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white),
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -464,7 +579,11 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                                   onTap: () {
                                     _finish();
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Sesi fokus selesai & tercatat!')),
+                                      const SnackBar(
+                                        content: Text(
+                                          'Sesi fokus selesai & tercatat!',
+                                        ),
+                                      ),
                                     );
                                     widget.onClose();
                                   },
@@ -473,19 +592,31 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                                     height: 52,
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
-                                        colors: [habitColor, habitColor.withValues(alpha: 0.8)],
+                                        colors: [
+                                          habitColor,
+                                          habitColor.withValues(alpha: 0.8),
+                                        ],
                                       ),
                                       borderRadius: BorderRadius.circular(16),
                                     ),
                                     child: const Center(
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
-                                          Icon(Icons.check_rounded, color: Colors.black, size: 22),
+                                          Icon(
+                                            Icons.check_rounded,
+                                            color: Colors.black,
+                                            size: 22,
+                                          ),
                                           SizedBox(width: 8),
                                           Text(
                                             'Selesai',
-                                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.black),
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.black,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -507,7 +638,9 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                               decoration: BoxDecoration(
                                 color: Colors.transparent,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.red.withValues(alpha: 0.35)),
+                                border: Border.all(
+                                  color: Colors.red.withValues(alpha: 0.35),
+                                ),
                               ),
                               child: Stack(
                                 children: [
@@ -517,16 +650,25 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                                       widthFactor: _holdProgress,
                                       child: Container(
                                         decoration: BoxDecoration(
-                                          color: Colors.red.withValues(alpha: 0.3),
-                                          borderRadius: BorderRadius.circular(12),
+                                          color: Colors.red.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   Center(
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        const Icon(Icons.shield_outlined, size: 16, color: Color(0xFFEF4444)),
+                                        const Icon(
+                                          Icons.shield_outlined,
+                                          size: 16,
+                                          color: Color(0xFFEF4444),
+                                        ),
                                         const SizedBox(width: 8),
                                         Text(
                                           _holdProgress > 0
