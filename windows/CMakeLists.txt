@@ -60,6 +60,13 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# firebase_auth 5.7.0 emits MSVC C4238 for temporary wrapper values. Keep
+# /WX enabled for the app and all other plugins, but don't fail this target on
+# that third-party warning.
+if(MSVC AND TARGET firebase_auth_plugin)
+  target_compile_options(firebase_auth_plugin PRIVATE /wd4238)
+endif()
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can

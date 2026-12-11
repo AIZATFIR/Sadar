@@ -77,7 +77,9 @@ jobs:
           CMAKE_POLICY_VERSION_MINIMUM: "3.5"
         run: |
           flutter build windows --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath Sadar-Windows-x64.zip
+          if (-not (Test-Path Sadar-Windows-x64.zip)) { throw "Windows archive was not created" }
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
