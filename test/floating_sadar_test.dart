@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:sadar/features/sadar/floating/floating_sadar.dart';
 import 'package:sadar/models/task.dart';
+import 'package:sadar/models/habit.dart';
+import 'package:sadar/services/visible_focus_session.dart';
+import 'package:sadar/features/sadar/widgets/sadar_timer_view.dart';
 import 'package:sadar/providers/providers.dart';
 import 'package:sadar/providers/sadar_providers.dart';
 
@@ -95,6 +98,38 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       debugDefaultTargetPlatformOverride = null;
+    },
+  );
+  testWidgets(
+    'fallback focus timer publishes remaining time and clears on close',
+    (tester) async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final habit = Habit()
+        ..id = 73
+        ..name = 'Current focus'
+        ..colorValue = 0xff64756c
+        ..iconKey = 'focus'
+        ..target = 20;
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: SadarTimerView(habit: habit, onClose: () {}),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      final session = container.read(visibleFocusSessionProvider);
+      expect(session?.timer.habitName, 'Current focus');
+      expect(session?.timer.isRunning, true);
+      expect(session!.timer.remainingSeconds, lessThanOrEqualTo(1200));
+      session.togglePause();
+      await tester.pump();
+      expect(container.read(visibleFocusSessionProvider)?.timer.isPaused, true);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      expect(container.read(visibleFocusSessionProvider), isNull);
     },
   );
 }

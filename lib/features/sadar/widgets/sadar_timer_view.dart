@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +11,9 @@ import '../../../providers/sadar_providers.dart';
 import '../../../widgets/habit_icon.dart';
 import '../../../services/chime_service.dart';
 import '../../../services/sadar_timer_engine.dart';
+import '../../../services/visible_focus_session.dart';
+import '../../../models/timer_session.dart';
+import '../floating/floating_sadar.dart';
 
 class SadarTimerView extends ConsumerStatefulWidget {
   const SadarTimerView({super.key, required this.habit, required this.onClose});
@@ -32,6 +33,8 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
   bool _isOverdue = false;
   bool _hasChimed = false;
 
+  final Object _previewOwner = Object();
+  late StateController<VisibleFocusSession?> _preview;
   Timer? _ticker;
   late int _totalSeconds;
   late int _remainingSeconds;
@@ -42,6 +45,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
   @override
   void initState() {
     super.initState();
+    _preview = ref.read(visibleFocusSessionProvider.notifier);
     // Enable immersive fullscreen on mobile for total focus
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
@@ -56,6 +60,26 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
     _targetEndTime = DateTime.now().add(Duration(seconds: _totalSeconds));
 
     _startTimer();
+    scheduleMicrotask(_publishPreview);
+  }
+
+  void _publishPreview() {
+    if (!mounted || !_preview.mounted) return;
+    _preview.state = _isCompleted
+        ? null
+        : VisibleFocusSession(
+            owner: _previewOwner,
+            timer: TimerState(
+              habitId: widget.habit.id,
+              habitName: widget.habit.name,
+              targetSeconds: _totalSeconds,
+              remainingSeconds: _remainingSeconds,
+              status: _isPaused
+                  ? TimerStateStatus.paused
+                  : TimerStateStatus.running,
+            ),
+            togglePause: _togglePause,
+          );
   }
 
   void _startTimer() {
@@ -89,6 +113,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
           }
         });
       }
+      _publishPreview();
     });
   }
 
@@ -108,6 +133,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
         _isPaused = true;
       }
     });
+    _publishPreview();
   }
 
   void _finish() {
@@ -116,6 +142,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
       _isCompleted = true;
     });
     _ticker?.cancel();
+    _publishPreview();
     _autoRecordCompletion();
   }
 
@@ -147,6 +174,12 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
   @override
   void dispose() {
     _ticker?.cancel();
+    final preview = _preview;
+    final owner = _previewOwner;
+    scheduleMicrotask(() {
+      if (preview.mounted && preview.state?.owner == owner)
+        preview.state = null;
+    });
     _pulseCtrl.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
@@ -186,9 +219,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
             ),
 
             // Desktop Floating Pip Top Right
-            if (!kIsWeb &&
-                (Platform.isWindows || Platform.isLinux || Platform.isMacOS) &&
-                !_isCompleted)
+            if (!_isCompleted)
               Positioned(
                 top: 16,
                 right: 20,
@@ -198,13 +229,12 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                     color: AppPalette.textDim,
                     size: 22,
                   ),
-                  tooltip: 'Floating Timer',
-                  onPressed: () async {
+                  tooltip: 'Panel mengambang',
+                  onPressed: () {
                     HapticFeedback.selectionClick();
-                    final engine = ref.read(timerEngineProvider.notifier);
-                    engine.start(widget.habit);
-                    await engine.makeFloatingWindow();
-                    widget.onClose();
+                    ref.read(floatingSadarProvider.notifier).state = !ref.read(
+                      floatingSadarProvider,
+                    );
                   },
                 ),
               ),

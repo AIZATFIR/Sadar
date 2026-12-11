@@ -281,11 +281,19 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
       );
     }
     final enabled = ref.watch(floatingSadarProvider);
+    final app = Offstage(
+      offstage: _desktop && enabled,
+      child: OverflowBox(
+        alignment: Alignment.topLeft,
+        minWidth: _desktop && enabled ? (_savedBounds?.width ?? 820) : null,
+        maxWidth: _desktop && enabled ? (_savedBounds?.width ?? 820) : null,
+        minHeight: _desktop && enabled ? (_savedBounds?.height ?? 720) : null,
+        maxHeight: _desktop && enabled ? (_savedBounds?.height ?? 720) : null,
+        child: widget.child,
+      ),
+    );
     if (!enabled || _android) {
-      return LayoutBuilder(
-        builder: (context, box) =>
-            Stack(children: [Offstage(offstage: false, child: widget.child)]),
-      );
+      return LayoutBuilder(builder: (context, box) => Stack(children: [app]));
     }
     final scheme = Theme.of(context).colorScheme;
     Widget panel = Material(
@@ -457,7 +465,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
       return LayoutBuilder(
         builder: (context, box) => Stack(
           children: [
-            Offstage(offstage: true, child: widget.child),
+            app,
             Positioned.fill(
               child: Scaffold(body: SizedBox.expand(child: panel)),
             ),
@@ -481,7 +489,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
         );
         return Stack(
           children: [
-            Offstage(offstage: false, child: widget.child),
+            app,
             Positioned(
               left: x,
               top: y,
