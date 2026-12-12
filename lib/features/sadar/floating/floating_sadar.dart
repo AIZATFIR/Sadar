@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:window_manager/window_manager.dart';
+
+import 'sadar_floating_pip_stub.dart'
+    if (dart.library.js_interop) 'sadar_floating_pip_web.dart';
 
 import '../../../core/time_math.dart';
 import '../../../models/activity.dart';
@@ -44,6 +48,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
   bool _busy = false;
   bool _pendingPermission = false;
   bool _nativeVisible = false;
+  bool _webPiPOpen = false;
   Offset _position = const Offset(16, 16);
   Rect? _savedBounds;
   Timer? _tick;
@@ -56,6 +61,10 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
     WidgetsBinding.instance.addObserver(this);
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted && ref.read(floatingSadarProvider)) {
+        if (kIsWeb && _webPiPOpen && !sadarFloatingPipIsOpen) {
+          _webPiPOpen = false;
+          ref.read(floatingSadarProvider.notifier).state = false;
+        }
         setState(() => _now = DateTime.now());
       }
     });
@@ -125,6 +134,35 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
         } else {
           _pendingPermission = true;
           await _channel.invokeMethod<void>('requestPermission');
+        }
+      } else if (kIsWeb) {
+        if (enabled && sadarFloatingPipSupported) {
+          final opened = await openSadarFloatingPip(jsonEncode(_snapshot));
+          if (!opened) {
+            ref.read(floatingSadarProvider.notifier).state = false;
+            if (mounted) {
+              ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                const SnackBar(
+                  content: Text('Jendela mengambang tidak dapat dibuka.'),
+                ),
+              );
+            }
+          } else {
+            _webPiPOpen = true;
+            if (mounted) setState(() {});
+          }
+        } else {
+          closeSadarFloatingPip();
+          _webPiPOpen = false;
+          if (enabled && mounted) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Panel mengambang tersedia di halaman ini; browser belum mendukung jendela PiP lintas aplikasi.',
+                ),
+              ),
+            );
+          }
         }
       } else if (_desktop) {
         if (enabled) {
@@ -284,6 +322,9 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
         }),
       );
     }
+    if (kIsWeb && _webPiPOpen) {
+      updateSadarFloatingPip(jsonEncode(_snapshot));
+    }
     final enabled = ref.watch(floatingSadarProvider);
     final app = Offstage(
       offstage: _desktop && enabled,
@@ -296,7 +337,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
         child: widget.child,
       ),
     );
-    if (!enabled || _android) {
+    if (!enabled || _android || (kIsWeb && _webPiPOpen)) {
       return LayoutBuilder(builder: (context, box) => Stack(children: [app]));
     }
     final scheme = Theme.of(context).colorScheme;
