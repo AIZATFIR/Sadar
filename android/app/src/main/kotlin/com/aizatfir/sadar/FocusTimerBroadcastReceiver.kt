@@ -16,6 +16,7 @@ class FocusTimerBroadcastReceiver : BroadcastReceiver() {
             put("remainingSeconds", intent.getIntExtra("remainingSeconds", 0).coerceIn(0, 43200))
             put("paused", intent.getBooleanExtra("paused", false))
             put("sessionId", sessionId)
+            put("place", intent.getStringExtra("place")?.take(120) ?: "")
             put("sentAtMs", intent.getLongExtra("sentAtMs", System.currentTimeMillis()))
         } else JSONObject().put("sessionId", sessionId)
         FloatingSadarService.updateExternalTimer(active, snapshot)

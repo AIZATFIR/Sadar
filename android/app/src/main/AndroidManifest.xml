@@ -2,7 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <permission
         android:name="com.aizatfir.sadar.permission.UPDATE_FLOATING"
-        android:protectionLevel="signature" />
+        android:protectionLevel="normal" />
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>

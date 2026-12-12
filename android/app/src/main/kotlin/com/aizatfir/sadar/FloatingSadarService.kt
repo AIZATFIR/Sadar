@@ -156,6 +156,9 @@ class FloatingSadarService : Service() {
             list.addView(label(if (paused) "Dijeda" else if (timerActive && seconds <= 0) "Sesi selesai" else "Sekarang", 13f))
             list.addView(label(title, 23f).apply { typeface = Typeface.DEFAULT_BOLD })
             list.addView(label("%02d:%02d".format(seconds / 60, seconds % 60), 32f))
+            external?.optString("place")?.takeIf { it.isNotBlank() }?.let {
+                list.addView(label(it, 16f))
+            }
         }
         next?.let { list.addView(label("Berikutnya · ${it.optString("title")}")) }
         if (sameDay) {
