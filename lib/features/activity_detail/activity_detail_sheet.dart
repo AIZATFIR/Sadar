@@ -55,37 +55,19 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
   late DetailMode _mode;
   late TextEditingController _titleCtrl;
   late TextEditingController _descCtrl;
+  late TextEditingController _symbolCtrl;
 
   /// Span as absolute datetimes — may cross noon/midnight.
   late DateTime _startDt;
   late DateTime _endDt;
 
   late int _color;
-  late String _iconKey;
+  late String? _iconKey;
   late String _recurrence;
   late int _importance;
   late bool _isLocked;
   DateTime? _deadline;
   final _focusNode = FocusNode();
-
-  static const List<String> _availableIcons = [
-    '🎯',
-    '💻',
-    '📖',
-    '🏃',
-    '🎨',
-    '🎵',
-    '✍️',
-    '🧠',
-    '☕',
-    '🧘',
-    '🔥',
-    '🚀',
-    '💡',
-    '📌',
-    '⚡',
-    '🏋️',
-  ];
 
   @override
   void initState() {
@@ -112,7 +94,8 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
     _startDt = toDateTime(a.date, a.ampmHalf, a.startMinute);
     _endDt = toDateTime(a.date, a.ampmHalf, a.endMinute);
     _color = a.colorValue;
-    _iconKey = (a.iconKey != null && a.iconKey!.isNotEmpty) ? a.iconKey! : '🎯';
+    _iconKey = (a.iconKey != null && a.iconKey!.isNotEmpty) ? a.iconKey : null;
+    _symbolCtrl = TextEditingController(text: _iconKey ?? '');
     _recurrence = a.recurrence;
     _importance = a.importance;
     _isLocked = a.isLocked;
@@ -152,6 +135,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
     _focusNode.dispose();
     _titleCtrl.dispose();
     _descCtrl.dispose();
+    _symbolCtrl.dispose();
     super.dispose();
   }
 
@@ -230,7 +214,6 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
             const SizedBox(height: 14),
 
             if (!readOnly) ...[
-              // ⚡ QUICK FOCUS PRESET BAR (LARGE BUTTONS & DYNAMIC CUSTOM MINUTES)
               Container(
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(14),
@@ -261,7 +244,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                         ),
                         const SizedBox(width: 6),
                         const Text(
-                          'Preset',
+                          'Durasi cepat',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -324,11 +307,10 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                     ),
                     const SizedBox(height: 12),
 
-                    // Large Preset Buttons (5m, 10m, 14m, 15m, 30m, 45m, 60m, 90m)
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        children: [5, 10, 14, 15, 30, 45, 60, 90].map((mins) {
+                        children: [15, 30, 45, 60, 90].map((mins) {
                           final durMins = _endDt.difference(_startDt).inMinutes;
                           final isSelected = durMins == mins;
                           return Padding(
@@ -374,11 +356,8 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                                           ]
                                         : null,
                                   ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '${mins}m',
+                                  child: Text(
+                                        '$mins mnt',
                                         style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w900,
@@ -387,23 +366,6 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                                               : AppPalette.text,
                                         ),
                                       ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        mins == 14
-                                            ? 'Detail 14m'
-                                            : (mins <= 15
-                                                  ? 'Quick'
-                                                  : 'Deep Work'),
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.bold,
-                                          color: isSelected
-                                              ? Colors.black87
-                                              : AppPalette.textDim,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
                                 ),
                               ),
                             ),
@@ -560,7 +522,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Overnight',
+                    'Lewat tengah malam',
                     style: const TextStyle(
                       color: AppPalette.accent,
                       fontSize: 12,
@@ -590,51 +552,25 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
             ),
             if (!readOnly) ...[
               const SizedBox(height: 12),
-              const Text(
-                'Icon',
-                style: TextStyle(
-                  color: AppPalette.textDim,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
+              TextField(
+                controller: _symbolCtrl,
+                readOnly: readOnly,
+                decoration: InputDecoration(
+                  labelText: 'Simbol bebas',
+                  suffixIcon: _symbolCtrl.text.isEmpty || readOnly
+                      ? null
+                      : IconButton(
+                          tooltip: 'Hapus simbol',
+                          onPressed: () {
+                            _symbolCtrl.clear();
+                            setState(() => _iconKey = null);
+                          },
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                  border: const OutlineInputBorder(),
                 ),
-              ),
-              const SizedBox(height: 6),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: _availableIcons.map((emoji) {
-                    final isSelected = _iconKey == emoji;
-                    return GestureDetector(
-                      onTap: () {
-                        SystemSound.play(SystemSoundType.click);
-                        HapticFeedback.selectionClick();
-                        setState(() => _iconKey = emoji);
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppPalette.accent.withValues(alpha: 0.2)
-                              : AppPalette.bg,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: isSelected
-                                ? AppPalette.accent
-                                : AppPalette.stroke,
-                            width: isSelected ? 2 : 1,
-                          ),
-                        ),
-                        child: Text(
-                          emoji,
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                onChanged: (value) => setState(
+                  () => _iconKey = value.trim().isEmpty ? null : value.trim(),
                 ),
               ),
               const SizedBox(height: 14),
@@ -662,7 +598,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                 child: Row(
                   children: [
                     ChoiceChip(
-                      label: const Text('Once'),
+                      label: const Text('Sekali'),
                       selected: _recurrence == 'none',
                       onSelected: (b) {
                         if (b) setState(() => _recurrence = 'none');
@@ -670,7 +606,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                     ),
                     const SizedBox(width: 8),
                     ChoiceChip(
-                      label: const Text('Daily'),
+                      label: const Text('Harian'),
                       selected: _recurrence == 'daily',
                       onSelected: (b) {
                         if (b) setState(() => _recurrence = 'daily');
@@ -678,7 +614,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                     ),
                     const SizedBox(width: 8),
                     ChoiceChip(
-                      label: const Text('Weekday'),
+                      label: const Text('Hari kerja'),
                       selected: _recurrence == 'weekday',
                       onSelected: (b) {
                         if (b) setState(() => _recurrence = 'weekday');
@@ -686,7 +622,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                     ),
                     const SizedBox(width: 8),
                     ChoiceChip(
-                      label: const Text('Weekly'),
+                      label: const Text('Mingguan'),
                       selected: _recurrence == 'weekly',
                       onSelected: (b) {
                         if (b) setState(() => _recurrence = 'weekly');
@@ -707,7 +643,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                     ),
                     SizedBox(width: 6),
                     Text(
-                      'Terkunci 🔒 (Protected)',
+                      'Terkunci',
                       style: TextStyle(color: AppPalette.accent, fontSize: 12),
                     ),
                   ],
@@ -725,7 +661,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancel'),
+                      child: const Text('Batal'),
                     ),
                     const Spacer(),
                     FilledButton(
@@ -734,7 +670,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                         foregroundColor: Colors.black,
                       ),
                       onPressed: _save,
-                      child: const Text('Save'),
+                      child: const Text('Simpan'),
                     ),
                   ],
                 ),
@@ -747,9 +683,9 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
 
   String _modeTitle() => switch (_mode) {
     DetailMode.view =>
-      widget.initial.title.isEmpty ? 'Activity' : widget.initial.title,
-    DetailMode.edit => 'Edit Activity',
-    DetailMode.create => 'New Activity',
+      widget.initial.title.isEmpty ? 'Kegiatan' : widget.initial.title,
+    DetailMode.edit => 'Ubah kegiatan',
+    DetailMode.create => 'Kegiatan baru',
   };
 
   Activity _segmentActivity(SpanSegment seg, String? groupId) {
@@ -781,7 +717,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
     if (title.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Activity name required')));
+      ).showSnackBar(const SnackBar(content: Text('Nama kegiatan perlu diisi.')));
       return;
     }
 
@@ -816,16 +752,16 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
       final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Time conflict'),
+          title: const Text('Waktu bentrok'),
           content: Text(
-            'Overlaps with "${c.title}" '
+            'Bertabrakan dengan "${c.title}" '
             '(${formatMinuteOfHalf(c.startMinute, clashHalf, is24h: false)}–'
             '${formatMinuteOfHalf(c.endMinute, clashHalf, is24h: false)}).',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: const Text('Batal'),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -833,7 +769,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Save anyway'),
+              child: const Text('Tetap simpan'),
             ),
           ],
         ),

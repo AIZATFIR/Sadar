@@ -6,7 +6,6 @@ import '../../core/theme.dart';
 import '../../core/time_math.dart';
 import '../../models/activity.dart';
 import '../../providers/providers.dart';
-import '../../widgets/floating_quick_ai_bar.dart';
 import '../../widgets/quick_timer_hub.dart';
 import '../activity_detail/activity_detail_sheet.dart';
 import '../ai_chat/storytelling_sheet.dart';
@@ -24,24 +23,22 @@ class SimpleModeView extends ConsumerWidget {
     final half = halfOfNow(now);
 
     final startMinute = now.hour * 60 + now.minute;
-    final endMinute = (startMinute + initialMinutes).clamp(0, 1440);
-
     final start24 = is24h ? startMinute : (startMinute + (half == AmPmHalf.pm ? 720 : 0));
-    final end24 = is24h ? endMinute : (endMinute + (half == AmPmHalf.pm ? 720 : 0));
+    final end24 = start24 + initialMinutes;
 
     final dbHalf = toDbHalf(start24);
     final dbStart = toDbMinute(start24);
     final dbEnd = toDbEndMinute(end24, dbHalf);
 
     final activity = Activity()
-      ..title = '$initialMinutes Min Focused Work'
-      ..iconKey = '🎯'
+      ..title = ''
+      ..iconKey = null
       ..startMinute = dbStart
       ..endMinute = dbEnd
       ..ampmHalf = dbHalf
       ..date = date
       ..colorValue = AppPalette.accent.toARGB32()
-      ..description = 'Quick Focus Session created via Simple Mode.'
+      ..description = ''
       ..recurrence = 'none'
       ..createdAt = now
       ..updatedAt = now;
@@ -88,7 +85,7 @@ class SimpleModeView extends ConsumerWidget {
                                   Icon(Icons.arrow_back_rounded, size: 16, color: AppPalette.accent),
                                   SizedBox(width: 6),
                                   Text(
-                                    'Desk',
+                                    'Kembali',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
@@ -99,23 +96,13 @@ class SimpleModeView extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          const Spacer(),
-                          const Text(
-                            '⚡ SIMPLE MODE',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: AppPalette.accent,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 24),
 
                       // Title & Intro
                       const Text(
-                        'Simple Mode',
+                        'Timer cepat',
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w900,
@@ -124,7 +111,7 @@ class SimpleModeView extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       const Text(
-                        'Aktivitas fokus cepat dan praktis.',
+                        'Pilih durasi. Isi kegiatanmu.',
                         style: TextStyle(
                           fontSize: 13,
                           color: AppPalette.textDim,
@@ -172,7 +159,7 @@ class SimpleModeView extends ConsumerWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '⚡ BUAT AKTIVITAS FOKUS',
+                                        'Buat kegiatan',
                                         style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w900,
@@ -182,7 +169,7 @@ class SimpleModeView extends ConsumerWidget {
                                       ),
                                       SizedBox(height: 2),
                                       Text(
-                                        'Pop-Up Waktu Lain, Icon, Warna, & Detail',
+                                        'Pilih waktu dan detail',
                                         style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold,
@@ -202,7 +189,7 @@ class SimpleModeView extends ConsumerWidget {
 
                       // Large Quick Presets Grid (Memenuhi Layar di Android)
                       const Text(
-                        'PILIH DURASI / WAKTU LAIN DARI SEKARANG:',
+                        'Durasi',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -220,41 +207,29 @@ class SimpleModeView extends ConsumerWidget {
                         physics: const NeverScrollableScrollPhysics(),
                         children: [
                           _QuickPresetCard(
-                            title: '15 Menit',
-                            subtitle: 'Quick Focus',
-                            icon: '⚡',
+                            title: '15 menit',
                             onTap: () => _openCreateSheet(context, ref, initialMinutes: 15),
                           ),
                           _QuickPresetCard(
-                            title: '30 Menit',
-                            subtitle: 'Standard Focus',
-                            icon: '🎯',
+                            title: '30 menit',
                             onTap: () => _openCreateSheet(context, ref, initialMinutes: 30),
                           ),
                           _QuickPresetCard(
-                            title: '45 Menit',
-                            subtitle: 'Deep Work',
-                            icon: '💻',
+                            title: '45 menit',
                             onTap: () => _openCreateSheet(context, ref, initialMinutes: 45),
                           ),
                           _QuickPresetCard(
-                            title: '60 Menit (1j)',
-                            subtitle: 'Full Session',
-                            icon: '🚀',
+                            title: '60 menit',
                             onTap: () => _openCreateSheet(context, ref, initialMinutes: 60),
                           ),
                           _QuickPresetCard(
-                            title: '90 Menit (1.5j)',
-                            subtitle: 'Extended Work',
-                            icon: '🔥',
+                            title: '90 menit',
                             onTap: () => _openCreateSheet(context, ref, initialMinutes: 90),
                           ),
                           _QuickPresetCard(
-                            title: '+ Waktu Lain...',
-                            subtitle: 'Custom Detail',
-                            icon: '⏱️',
+                            title: 'Waktu lain',
                             highlight: true,
-                            onTap: () => _openCreateSheet(context, ref, initialMinutes: 14),
+                            onTap: () => _openCreateSheet(context, ref, initialMinutes: 30),
                           ),
                         ],
                       ),
@@ -296,7 +271,7 @@ class SimpleModeView extends ConsumerWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '📖 Talking About Your Day',
+                                      'Bercerita',
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.bold,
@@ -305,7 +280,7 @@ class SimpleModeView extends ConsumerWidget {
                                     ),
                                     SizedBox(height: 2),
                                     Text(
-                                      'Refleksi malam & niat hari esok bersama Asisten Sekretaris.',
+                                      'Ruang berpikir. Percakapan tidak disimpan.',
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: AppPalette.textDim,
@@ -319,7 +294,6 @@ class SimpleModeView extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 80), // bottom clearance for floating AI bar
                     ],
                   ),
                 ),
@@ -327,12 +301,6 @@ class SimpleModeView extends ConsumerWidget {
             ),
           ),
 
-          // Floating Quick AI Command Bar ("P info...")
-          const Positioned(
-            bottom: 20,
-            right: 16,
-            child: FloatingQuickAiBar(),
-          ),
         ],
       ),
     );
@@ -342,15 +310,11 @@ class SimpleModeView extends ConsumerWidget {
 class _QuickPresetCard extends StatelessWidget {
   const _QuickPresetCard({
     required this.title,
-    required this.subtitle,
-    required this.icon,
     required this.onTap,
     this.highlight = false,
   });
 
   final String title;
-  final String subtitle;
-  final String icon;
   final VoidCallback onTap;
   final bool highlight;
 
@@ -371,39 +335,17 @@ class _QuickPresetCard extends StatelessWidget {
               width: highlight ? 1.5 : 1,
             ),
           ),
-          child: Row(
-            children: [
-              Text(icon, style: const TextStyle(fontSize: 20)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: highlight ? AppPalette.accent : AppPalette.text,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: AppPalette.textDim,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
+          child: Center(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: highlight ? AppPalette.accent : AppPalette.text,
               ),
-            ],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
       ),

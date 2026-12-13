@@ -135,8 +135,8 @@ class _TodayViewState extends ConsumerState<TodayView> {
             SnackBar(
               content: Text(
                 step.isRest
-                    ? '💤 Rest Day tercatat! Lanjut ke jadwal berikutnya.'
-                    : '🔥 ${step.title} selesai! Lanjut ke jadwal berikutnya.',
+                    ? 'Waktu istirahat tercatat. Lanjut ke jadwal.'
+                    : '${step.title} selesai. Lanjut ke jadwal berikutnya.',
               ),
               duration: const Duration(seconds: 2),
               behavior: SnackBarBehavior.floating,
@@ -520,13 +520,13 @@ class _TodayViewState extends ConsumerState<TodayView> {
   String _feelingLabel(ReflectionFeeling feeling) {
     switch (feeling) {
       case ReflectionFeeling.proud:
-        return 'Puas 🌟';
+        return 'Puas';
       case ReflectionFeeling.good:
-        return 'Baik 🌿';
+        return 'Baik';
       case ReflectionFeeling.okay:
-        return 'Cukup ☁️';
+        return 'Cukup';
       case ReflectionFeeling.notSatisfied:
-        return 'Evaluasi 🌧️';
+        return 'Evaluasi';
     }
   }
 

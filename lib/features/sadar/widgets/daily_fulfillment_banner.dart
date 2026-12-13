@@ -141,7 +141,7 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                       ),
                       Text(
                         summary.isFulfilled
-                            ? 'Hari Terpenuhi 🌿'
+                            ? 'Hari terpenuhi'
                             : (completed > 0 ? 'Membangun Hari' : 'Mulai dari satu aksi'),
                         style: TextStyle(
                           fontSize: 12,
