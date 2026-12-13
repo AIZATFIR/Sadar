@@ -38,7 +38,7 @@ class SadarHomeScreen extends ConsumerStatefulWidget {
 
 class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
   int _currentTabIndex = 0;
-  bool? _isOnboardingDone = kIsWeb ? true : null;
+  bool? _isOnboardingDone;
   StreamSubscription<Uri>? _linkSubscription;
 
   @override
@@ -48,9 +48,7 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
     _linkSubscription = AppLinks().uriLinkStream.listen((uri) {
       unawaited(_handleExternalResult(uri));
     }, onError: (Object error) => debugPrint('Sadar deep link error: $error'));
-    if (!kIsWeb) {
-      _checkOnboardingStatus();
-    }
+    _checkOnboardingStatus();
   }
 
   Future<void> _handleExternalResult(Uri uri) async {
