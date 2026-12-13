@@ -25,8 +25,41 @@ jobs:
         with:
           flutter-version: '3.41.9'
           channel: 'stable'
+      - name: Restore stable owner-preview Android signing key
+        env:
+          ANDROID_PREVIEW_KEYSTORE_B64: ${{ secrets.ANDROID_PREVIEW_KEYSTORE_B64 }}
+        run: |
+          if [[ -z "$ANDROID_PREVIEW_KEYSTORE_B64" ]]; then
+            echo 'ANDROID_PREVIEW_KEYSTORE_B64 repository secret is required.' >&2
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          printf '%s' "$ANDROID_PREVIEW_KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
+          chmod 600 "$HOME/.android/debug.keystore"
+      - name: Verify owner-preview signing key
+        run: |
+          fingerprint="$(keytool -list -v -alias androiddebugkey -keystore "$HOME/.android/debug.keystore" -storepass android | awk -F ': ' '/SHA256:/{gsub(":", "", $2); print tolower($2)}')"
+          if [[ "$fingerprint" != "b8af9d95bd72793e817c2bec78f3e1360d96456ef47db5260ed0d5a19934fe3e" ]]; then
+            echo "Owner-preview keystore fingerprint mismatch: $fingerprint" >&2
+            exit 1
+          fi
       - name: Build Android APK
         run: flutter build apk --release --android-skip-build-dependency-validation
+      - name: Verify owner-preview APK signature
+        run: |
+          set -euo pipefail
+          sdk_dir="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$sdk_dir" || ! -d "$sdk_dir/build-tools" ]]; then
+            sdk_dir="$(sed -n 's/^sdk\.dir=//p' android/local.properties)"
+          fi
+          apksigner="$(find "$sdk_dir/build-tools" -maxdepth 2 -type f -name apksigner -print | sort -V | tail -n 1)"
+          apk='build/app/outputs/flutter-apk/app-release.apk'
+          "$apksigner" verify --verbose "$apk"
+          fingerprint="$(keytool -printcert -jarfile "$apk" | awk -F ': ' '/SHA256:/{gsub(":", "", $2); print tolower($2); exit}')"
+          if [[ "$fingerprint" != "b8af9d95bd72793e817c2bec78f3e1360d96456ef47db5260ed0d5a19934fe3e" ]]; then
+            echo "Owner-preview APK fingerprint mismatch: $fingerprint" >&2
+            exit 1
+          fi
       - name: Upload Android Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -125,9 +158,24 @@ jobs:
           mv release-assets/Sadar-Linux-x64/Sadar-Linux-x64.tar.gz release-assets/Sadar-Linux-x64.tar.gz
           mv release-assets/Sadar-Windows-x64/Sadar-Windows-x64.zip release-assets/Sadar-Windows-x64.zip
           mv release-assets/Sadar-Web/Sadar-Web.zip release-assets/Sadar-Web.zip
+          cd release-assets
+          sha256sum Sadar-Android-APK.apk Sadar-Linux-x64.tar.gz Sadar-Windows-x64.zip Sadar-Web.zip > SHA256SUMS.txt
+          cat > INSTALL.txt <<'EOF'
+          Sadar owner preview
+
+          Android: install Sadar-Android-APK.apk. It uses the established owner-preview signing key for upgrades.
+          Linux: extract Sadar-Linux-x64.tar.gz and run sadar.
+          Windows: extract Sadar-Windows-x64.zip and run sadar.exe.
+          Web: extract Sadar-Web.zip to a static HTTPS host.
+
+          Verify release files with sha256sum --check SHA256SUMS.txt.
+          EOF
+          cd ..
           gh release create "$TAG_NAME" \
             release-assets/Sadar-Android-APK.apk \
             release-assets/Sadar-Linux-x64.tar.gz \
             release-assets/Sadar-Windows-x64.zip \
             release-assets/Sadar-Web.zip \
+            release-assets/INSTALL.txt \
+            release-assets/SHA256SUMS.txt \
             --verify-tag --title "Sadar $TAG_NAME — Ecosystem Preview" --generate-notes --prerelease
