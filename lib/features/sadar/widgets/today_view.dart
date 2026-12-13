@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/theme.dart';
 import '../../../models/daily_reflection.dart';
@@ -31,7 +30,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
   void initState() {
     super.initState();
     _currentTime = DateTime.now();
-    _clockTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+    _clockTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) {
         setState(() => _currentTime = DateTime.now());
       }
@@ -185,8 +184,6 @@ class _TodayViewState extends ConsumerState<TodayView> {
       }
     });
 
-    final timeFormatted = DateFormat('h:mm a').format(_currentTime);
-
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Center(
@@ -195,56 +192,14 @@ class _TodayViewState extends ConsumerState<TodayView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Salutation & Low-Cortisol Strategic Prompt
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _greeting(),
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: AppPalette.text,
-                            letterSpacing: -0.5,
-                            height: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Alokasi energi · Tenang · Bermakna',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppPalette.textDim,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppPalette.card,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppPalette.stroke),
-                    ),
-                    child: Text(
-                      timeFormatted,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.5,
-                        color: AppPalette.textDim,
-                      ),
-                    ),
-                  ),
-                ],
+              Text(
+                _greeting(),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: AppPalette.text,
+                  height: 1.1,
+                ),
               ),
 
               const SizedBox(height: 20),

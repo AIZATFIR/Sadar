@@ -289,63 +289,46 @@ class FutureSelfWidget extends ConsumerWidget {
           _buildFutureSelfHeader(context, ref, snapshot),
           const SizedBox(height: 16),
 
-          // 2. Center Dial & Overview metrics
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              FutureSelfVisualizer(
-                snapshot: snapshot,
-                size: 104,
-                strokeWidth: 10,
-                showCenterText: true,
-              ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      snapshot.isFulfilled
-                          ? 'Hari Ini Terpenuhi'
-                          : 'Kehidupan yang Kamu Bangun',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: snapshot.isFulfilled
-                            ? AppPalette.accent
-                            : AppPalette.accent,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${snapshot.completedActivities} selesai dari ${snapshot.totalActivities} kegiatan nyata hari ini.',
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 12,
-                        color: AppPalette.textDim,
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(
-                      value: snapshot.completionRatio,
-                      backgroundColor: AppPalette.stroke,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        snapshot.isFulfilled
-                            ? AppPalette.accent
-                            : AppPalette.accent,
-                      ),
-                      minHeight: 5,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ],
+          if (snapshot.totalActivities > 0) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                FutureSelfVisualizer(
+                  snapshot: snapshot,
+                  size: 104,
+                  strokeWidth: 10,
+                  showCenterText: true,
                 ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 18),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        snapshot.isFulfilled ? 'Selesai hari ini' : 'Hari ini',
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppPalette.accent,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${snapshot.completedActivities} dari ${snapshot.totalActivities} kegiatan',
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          color: AppPalette.textDim,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+          ],
           const Divider(height: 1, color: AppPalette.stroke),
           const SizedBox(height: 14),
 
@@ -356,24 +339,22 @@ class FutureSelfWidget extends ConsumerWidget {
             spacing: 8,
             runSpacing: 4,
             children: [
-              const Text(
-                'KEGIATAN HARI INI',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
-                  color: AppPalette.textDim,
-                ),
-              ),
               Text(
-                '${snapshot.pendingActivities} tersisa',
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 11,
-                  color: AppPalette.textDim,
+                'Kegiatan hari ini',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppPalette.text,
                 ),
               ),
+              if (snapshot.pendingActivities > 0)
+                Text(
+                  '${snapshot.pendingActivities} tersisa',
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13,
+                    color: AppPalette.textDim,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 10),
@@ -1089,7 +1070,7 @@ class FutureSelfWidget extends ConsumerWidget {
       ),
       child: const Center(
         child: Text(
-          'Belum ada kegiatan yang dijadwalkan hari ini.',
+          'Belum ada kegiatan hari ini.',
           style: TextStyle(fontSize: 12, color: AppPalette.textDim),
         ),
       ),
