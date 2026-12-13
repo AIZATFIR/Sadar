@@ -442,6 +442,9 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
       },
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final largeText = MediaQuery.textScalerOf(context).scale(14) >= 19;
+          final compactHeader = constraints.maxWidth < 640 || largeText;
+          final hideDateLabel = constraints.maxWidth < 520 || largeText;
           return Stack(
             children: [
               Positioned.fill(
@@ -967,101 +970,118 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: AppPalette.stroke),
                         ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'FOCUS',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 2,
+                        child: compactHeader
+                            ? const Icon(
+                                Icons.more_horiz_rounded,
                                 color: AppPalette.text,
+                              )
+                            : const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'FOCUS',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 2,
+                                      color: AppPalette.text,
+                                    ),
+                                  ),
+                                  Text(
+                                    'CLOCK',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 2,
+                                      color: AppPalette.accent,
+                                    ),
+                                  ),
+                                  SizedBox(width: 4),
+                                  Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: 14,
+                                    color: AppPalette.textDim,
+                                  ),
+                                ],
                               ),
-                            ),
-                            Text(
-                              'CLOCK',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 2,
-                                color: AppPalette.accent,
-                              ),
-                            ),
-                            SizedBox(width: 4),
-                            Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: 14,
-                              color: AppPalette.textDim,
-                            ),
-                          ],
-                        ),
                       ),
                     ),
 
-                    const Spacer(),
+                    const SizedBox(width: 8),
 
                     // Current Date & Time Display
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            HapticFeedback.mediumImpact();
-                            _showLargeCalendarBatchPicker(context, date);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppPalette.card,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: AppPalette.accent.withValues(alpha: 0.4),
+                    Flexible(
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.mediumImpact();
+                              _showLargeCalendarBatchPicker(context, date);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
                               ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.calendar_month_rounded,
-                                  size: 13,
-                                  color: AppPalette.accent,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '${date.day} ${_monthName(date.month)} ${date.year}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppPalette.text,
+                              decoration: BoxDecoration(
+                                color: AppPalette.card,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: AppPalette.accent.withValues(
+                                    alpha: 0.4,
                                   ),
                                 ),
-                              ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.calendar_month_rounded,
+                                    size: 18,
+                                    color: AppPalette.accent,
+                                  ),
+                                  if (!hideDateLabel) ...[
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '${date.day} ${_monthName(date.month)} ${date.year}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppPalette.text,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        _AmPmMini(
-                          half: half,
-                          onChanged: (h) {
-                            HapticFeedback.selectionClick();
-                            ref.read(ampmHalfProvider.notifier).state = h;
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          formatTimeOfDay(now, is24h: is24h),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppPalette.accent,
-                            letterSpacing: 0.5,
+                          if (!is24h)
+                            _AmPmMini(
+                              half: half,
+                              compact: compactHeader,
+                              onChanged: (h) {
+                                HapticFeedback.selectionClick();
+                                ref.read(ampmHalfProvider.notifier).state = h;
+                              },
+                            ),
+                          Text(
+                            formatTimeOfDay(
+                              now,
+                              is24h: is24h || compactHeader,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: AppPalette.accent,
+                              letterSpacing: 0.5,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -1922,12 +1942,47 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
 }
 
 class _AmPmMini extends StatelessWidget {
-  const _AmPmMini({required this.half, required this.onChanged});
+  const _AmPmMini({
+    required this.half,
+    required this.onChanged,
+    this.compact = false,
+  });
   final AmPmHalf half;
   final ValueChanged<AmPmHalf> onChanged;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
+    if (compact) {
+      return PopupMenuButton<AmPmHalf>(
+        tooltip: 'AM / PM',
+        initialValue: half,
+        onSelected: onChanged,
+        itemBuilder: (context) => [
+          for (final value in AmPmHalf.values)
+            PopupMenuItem(value: value, child: Text(value.label)),
+        ],
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppPalette.card,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppPalette.accent.withValues(alpha: 0.4)),
+          ),
+          child: Text(
+            half.label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: AppPalette.text,
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
