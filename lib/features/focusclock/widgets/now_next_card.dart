@@ -6,11 +6,10 @@ import '../../../core/theme.dart';
 import '../../../core/time_math.dart';
 import '../../../models/activity.dart';
 import '../../../providers/providers.dart';
-import '../../../services/natural_intent_parser.dart';
-import '../../ai_chat/voice_assistant_sheet.dart';
+import '../../activity_detail/activity_detail_sheet.dart';
 import 'focus_session_view.dart';
 
-class NowNextCard extends ConsumerStatefulWidget {
+class NowNextCard extends ConsumerWidget {
   const NowNextCard({
     super.key,
     required this.activities,
@@ -23,101 +22,46 @@ class NowNextCard extends ConsumerStatefulWidget {
   final DateTime date;
 
   @override
-  ConsumerState<NowNextCard> createState() => _NowNextCardState();
-}
-
-class _NowNextCardState extends ConsumerState<NowNextCard> {
-  final TextEditingController _intentCtrl = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
-
-  @override
-  void dispose() {
-    _intentCtrl.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  void _submitIntent(String text) async {
-    final trimmed = text.trim();
-    if (trimmed.isEmpty) return;
-
-    final parsed = NaturalIntentParser.parse(
-      trimmed,
-      referenceTime: widget.now,
-      targetDate: widget.date,
-    );
-    final activity = parsed.toActivity();
-
-    final lead = ref.read(settingsProvider).valueOrNull?.notifLeadMinutes ?? 1;
-    await ref
-        .read(activityRepoProvider)
-        .upsert(activity, notifLeadMinutes: lead);
-
-    _intentCtrl.clear();
-    _focusNode.unfocus();
-    HapticFeedback.mediumImpact();
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Text(
-                activity.iconKey ?? '🎯',
-                style: const TextStyle(fontSize: 16),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Jadwal "${activity.title}" (${activity.startMinute ~/ 60}:${(activity.startMinute % 60).toString().padLeft(2, '0')}) ditambahkan.',
-                ),
-              ),
-            ],
-          ),
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final is24h = ref.watch(
       settingsProvider.select((s) => s.valueOrNull?.is24hTime ?? false),
     );
-    final half = halfOfNow(widget.now);
-    final nowMinOfHalf = minuteOfHalf(widget.now);
-    final isToday = dateOnly(widget.date) == dateOnly(widget.now);
+    final half = halfOfNow(now);
+    final nowMinute = minuteOfHalf(now);
+    final isToday = dateOnly(date) == dateOnly(now);
+    final isFutureDate = dateOnly(date).isAfter(dateOnly(now));
 
-    Activity? currentActivity;
-    Activity? nextActivity;
+    Activity? current;
+    Activity? next;
 
     if (isToday) {
-      for (final a in widget.activities) {
-        if (a.ampmHalf == half &&
-            nowMinOfHalf >= a.startMinute &&
-            nowMinOfHalf < a.endMinute) {
-          currentActivity = a;
+      for (final activity in activities) {
+        if (!activity.isCompleted &&
+            activity.ampmHalf == half &&
+            nowMinute >= activity.startMinute &&
+            nowMinute < activity.endMinute) {
+          current = activity;
           break;
         }
       }
+    }
 
-      final upcoming = widget.activities.where((a) {
-        if (a.ampmHalf == half) {
-          return a.startMinute > nowMinOfHalf;
-        }
-        return half == AmPmHalf.am && a.ampmHalf == AmPmHalf.pm;
-      }).toList();
-
-      upcoming.sort((a, b) {
-        final hc = a.ampmHalf.index.compareTo(b.ampmHalf.index);
-        return hc != 0 ? hc : a.startMinute.compareTo(b.startMinute);
-      });
-
-      if (upcoming.isNotEmpty) {
-        nextActivity = upcoming.first;
-      }
+    if (isToday || isFutureDate) {
+      final upcoming =
+          activities.where((activity) {
+            if (activity.isCompleted || identical(activity, current))
+              return false;
+            if (isFutureDate) return true;
+            if (activity.ampmHalf == half)
+              return activity.startMinute > nowMinute;
+            return half == AmPmHalf.am && activity.ampmHalf == AmPmHalf.pm;
+          }).toList()..sort((a, b) {
+            final halfOrder = a.ampmHalf.index.compareTo(b.ampmHalf.index);
+            return halfOrder != 0
+                ? halfOrder
+                : a.startMinute.compareTo(b.startMinute);
+          });
+      if (upcoming.isNotEmpty) next = upcoming.first;
     }
 
     return Container(
@@ -126,213 +70,86 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppPalette.card.withValues(alpha: 0.92),
+        color: AppPalette.card.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppPalette.stroke.withValues(alpha: 0.7)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          // Row 1: Current Focus & Next Item
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Left: Current State
-              Expanded(
-                child: currentActivity != null
-                    ? _buildCurrentFocusPill(currentActivity, nowMinOfHalf)
-                    : _buildFreeTimePill(nextActivity),
-              ),
-
-              const SizedBox(width: 12),
-
-              // Action: Focus Button (if current active) or Natural Mic
-              if (currentActivity != null)
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Color(
-                      currentActivity.colorValue,
-                    ).withValues(alpha: 0.2),
-                    foregroundColor: Color(currentActivity.colorValue),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(
-                        color: Color(
-                          currentActivity.colorValue,
-                        ).withValues(alpha: 0.5),
-                      ),
-                    ),
-                  ),
-                  icon: const Icon(Icons.play_circle_fill_rounded, size: 18),
-                  label: const Text(
-                    'Mulai Fokus',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                  ),
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
-                    Navigator.of(context).push(
-                      PageRouteBuilder(
-                        pageBuilder: (_, __, ___) => FocusSessionView(
-                          activity: currentActivity!,
-                          onClose: () => Navigator.of(context).pop(),
-                        ),
-                        transitionsBuilder: (_, a, __, c) =>
-                            FadeTransition(opacity: a, child: c),
-                      ),
-                    );
-                  },
-                )
-              else
-                IconButton(
-                  icon: const Icon(
-                    Icons.mic_rounded,
-                    color: AppPalette.accent,
-                    size: 22,
-                  ),
-                  tooltip: 'Ucapkan Niat',
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
-                    showModalBottomSheet(
-                      context: context,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) => const VoiceAssistantSheet(),
-                    );
-                  },
-                ),
-            ],
+          Expanded(
+            child: current == null
+                ? _AgendaSummary(next: next, is24h: is24h)
+                : _CurrentSummary(activity: current, nowMinute: nowMinute),
           ),
-
-          // Row 2: What's Next (Subtle indicator)
-          if (nextActivity != null && currentActivity != null) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                const Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 12,
-                  color: AppPalette.textDim,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Berikutnya: ${nextActivity.iconKey ?? ''} ${nextActivity.title} (${formatMinuteOfHalf(nextActivity.startMinute, nextActivity.ampmHalf, is24h: is24h)})',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppPalette.textDim,
-                    fontWeight: FontWeight.w500,
+          const SizedBox(width: 12),
+          if (current != null)
+            FilledButton.icon(
+              onPressed: () {
+                HapticFeedback.mediumImpact();
+                Navigator.of(context).push(
+                  PageRouteBuilder<void>(
+                    pageBuilder: (_, __, ___) => FocusSessionView(
+                      activity: current!,
+                      onClose: () => Navigator.of(context).pop(),
+                    ),
+                    transitionsBuilder: (_, animation, __, child) =>
+                        FadeTransition(opacity: animation, child: child),
                   ),
-                ),
-              ],
+                );
+              },
+              icon: const Icon(Icons.play_arrow_rounded, size: 18),
+              label: const Text('Mulai'),
+            )
+          else
+            FilledButton.icon(
+              onPressed: () => _addActivity(context, now, date),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('Tambah'),
             ),
-          ],
-
-          const SizedBox(height: 12),
-          const Divider(height: 1, color: AppPalette.stroke),
-          const SizedBox(height: 12),
-
-          // Row 3: Frictionless Natural Intent Bar
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _intentCtrl,
-                  focusNode: _focusNode,
-                  style: const TextStyle(fontSize: 13, color: AppPalette.text),
-                  onSubmitted: _submitIntent,
-                  decoration: InputDecoration(
-                    hintText:
-                        'Tulis niat (misal: "Belajar coding 1 jam jam 8 malam")',
-                    hintStyle: const TextStyle(
-                      fontSize: 12,
-                      color: AppPalette.textDim,
-                    ),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    filled: true,
-                    fillColor: AppPalette.bg,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppPalette.stroke),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppPalette.stroke),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppPalette.accent),
-                    ),
-                    suffixIcon: IconButton(
-                      icon: const Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 16,
-                        color: AppPalette.accent,
-                      ),
-                      onPressed: () => _submitIntent(_intentCtrl.text),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          // Row 4: Quick Intent Chips (Intelligent Suggestions)
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _suggestionChip('💻 Deep Work 45m', 'Deep Work 45m'),
-                const SizedBox(width: 6),
-                _suggestionChip('📖 Belajar 30m', 'Belajar 30m'),
-                const SizedBox(width: 6),
-                _suggestionChip('🧘 Istirahat 15m', 'Istirahat 15m'),
-                const SizedBox(width: 6),
-                _suggestionChip('🏃 Olahraga 30m', 'Olahraga 30m'),
-                const SizedBox(width: 6),
-                _suggestionChip('✍️ Menulis 30m', 'Menulis 30m'),
-              ],
-            ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildCurrentFocusPill(Activity a, int nowMin) {
-    final remainingMins = (a.endMinute - nowMin).clamp(0, 720);
-    final color = Color(a.colorValue);
+  Future<void> _addActivity(
+    BuildContext context,
+    DateTime now,
+    DateTime date,
+  ) async {
+    HapticFeedback.selectionClick();
+    final start = snap5(minuteOfHalf(now)).clamp(0, 715);
+    final createdAt = DateTime.now();
+    final activity = Activity()
+      ..title = ''
+      ..startMinute = start
+      ..endMinute = (start + 30).clamp(start + 5, 720)
+      ..ampmHalf = halfOfNow(now)
+      ..date = dateOnly(date)
+      ..colorValue = AppPalette.accent.toARGB32()
+      ..description = ''
+      ..recurrence = 'none'
+      ..createdAt = createdAt
+      ..updatedAt = createdAt;
+    await showActivityDetailSheet(
+      context,
+      activity: activity,
+      mode: DetailMode.create,
+    );
+  }
+}
 
+class _CurrentSummary extends StatelessWidget {
+  const _CurrentSummary({required this.activity, required this.nowMinute});
+
+  final Activity activity;
+  final int nowMinute;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Color(activity.colorValue);
+    final remaining = (activity.endMinute - nowMinute).clamp(0, 720);
     return Row(
       children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.18),
-            shape: BoxShape.circle,
-            border: Border.all(color: color.withValues(alpha: 0.4)),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            a.iconKey?.isNotEmpty == true ? a.iconKey! : '🎯',
-            style: const TextStyle(fontSize: 18),
-          ),
-        ),
+        Icon(Icons.track_changes_rounded, color: color, size: 22),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -340,23 +157,17 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                a.title,
+                activity.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppPalette.text,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 2),
               Text(
-                'Fokus Sekarang • ${remainingMins}m tersisa',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
+                'Sekarang · $remaining mnt tersisa',
+                style: TextStyle(fontSize: 13, color: color),
               ),
             ],
           ),
@@ -364,75 +175,32 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
       ],
     );
   }
+}
 
-  Widget _buildFreeTimePill(Activity? next) {
+class _AgendaSummary extends StatelessWidget {
+  const _AgendaSummary({required this.next, required this.is24h});
+
+  final Activity? next;
+  final bool is24h;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = next == null
+        ? 'Belum ada kegiatan terjadwal'
+        : 'Berikutnya ${formatMinuteOfHalf(next!.startMinute, next!.ampmHalf, is24h: is24h)} · ${next!.title}';
     return Row(
       children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: AppPalette.accent.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
-            border: Border.all(color: AppPalette.accent.withValues(alpha: 0.3)),
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.wb_sunny_outlined,
-            size: 18,
-            color: AppPalette.accent,
-          ),
-        ),
+        const Icon(Icons.schedule_rounded, color: AppPalette.accent, size: 22),
         const SizedBox(width: 10),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Waktu Luang',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppPalette.text,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                next != null
-                    ? 'Berikutnya: ${next.title}'
-                    : 'Tidak ada jadwal tersisa',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11, color: AppPalette.textDim),
-              ),
-            ],
+          child: Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 15, color: AppPalette.text),
           ),
         ),
       ],
-    );
-  }
-
-  Widget _suggestionChip(String label, String intent) {
-    return InkWell(
-      onTap: () => _submitIntent(intent),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(
-          color: AppPalette.bg,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppPalette.stroke),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            fontSize: 10,
-            color: AppPalette.textDim,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
     );
   }
 }
