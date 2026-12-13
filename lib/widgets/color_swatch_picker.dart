@@ -160,7 +160,13 @@ class _ColorChoice extends StatelessWidget {
             ),
           ),
           child: selected
-              ? const Icon(Icons.check_rounded, size: 20, color: Colors.white)
+              ? Icon(
+                  Icons.check_rounded,
+                  size: 20,
+                  color: (color?.computeLuminance() ?? 0) > 0.42
+                      ? AppPalette.lightText
+                      : Colors.white,
+                )
               : custom
               ? const Icon(
                   Icons.colorize_rounded,
