@@ -331,9 +331,6 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                   onSubmitted: (_) => _send(),
                   maxLines: null,
                   decoration: InputDecoration(
-                    hintText: 'Tanya Aura atau jadwalkan sesuatu...',
-                    hintStyle: const TextStyle(
-                        color: AppPalette.textDim, fontSize: 14),
                     filled: true,
                     fillColor: AppPalette.bg,
                     contentPadding: const EdgeInsets.symmetric(
