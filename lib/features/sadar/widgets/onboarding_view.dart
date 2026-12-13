@@ -216,7 +216,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         ),
         const SizedBox(height: 12),
         const Text(
-          'Tandai kebiasaan yang dijalani. Refleksi boleh ditulis bila perlu; contoh awal bisa dilewati.',
+          'Pilih kebiasaan yang ingin dicatat. Refleksi bisa ditambahkan kapan saja.',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 15,
