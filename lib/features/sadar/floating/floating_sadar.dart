@@ -139,11 +139,14 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
         if (enabled && sadarFloatingPipSupported) {
           final opened = await openSadarFloatingPip(jsonEncode(_snapshot));
           if (!opened) {
-            ref.read(floatingSadarProvider.notifier).state = false;
+            _webPiPOpen = false;
             if (mounted) {
+              setState(() {});
               ScaffoldMessenger.maybeOf(context)?.showSnackBar(
                 const SnackBar(
-                  content: Text('Jendela mengambang tidak dapat dibuka.'),
+                  content: Text(
+                    'Jendela PiP tidak tersedia. Panel tetap bisa dipakai di Sadar.',
+                  ),
                 ),
               );
             }
@@ -155,10 +158,11 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
           closeSadarFloatingPip();
           _webPiPOpen = false;
           if (enabled && mounted) {
+            setState(() {});
             ScaffoldMessenger.maybeOf(context)?.showSnackBar(
               const SnackBar(
                 content: Text(
-                  'Panel mengambang tersedia di halaman ini; browser belum mendukung jendela PiP lintas aplikasi.',
+                  'Browser ini tidak mendukung panel di atas aplikasi lain. Panel tetap tampil di Sadar.',
                 ),
               ),
             );
