@@ -2,48 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// M3 Seed — Sage Green + Warm Sand
+// M3 Seed — Warm Bookpaper
 // ─────────────────────────────────────────────────────────────────────────────
-const _seedGreen    = Color(0xFF4E9A7A);
-const _seedTertiary = Color(0xFFD4956A);
+const _seedBookpaperInk = Color(0xFF9A8664);
+const _seedTertiary = Color(0xFFC8A882);
 
-/// AppPalette — Sage Green + Warm Sand Dark Aesthetic (M3 aligned)
+/// Shared warm Bookpaper palette used across the Focus Clock ecosystem.
 class AppPalette {
-  static const bg         = Color(0xFF0F1410);
-  static const card       = Color(0xFF1A2018);
-  static const cardHigh   = Color(0xFF222B20);
-  static const accent     = Color(0xFF7FCFAA); // M3 primary on dark — sage mint
-  static const accentDim  = Color(0xFF4E9A7A);
-  static const sand       = Color(0xFFE8C89A); // tertiary — warm sand
-  static const sandDim    = Color(0xFFD4956A);
+  static const bg = Color(0xFF1B1916);
+  static const card = Color(0xFF24221E);
+  static const cardHigh = Color(0xFF302D26);
+  static const accent = Color(0xFF9A8664);
+  static const accentDim = Color(0xFF7C6C51);
+  static const sand = Color(0xFFC8A882);
+  static const sandDim = Color(0xFFA47F54);
 
-  static const text       = Color(0xFFE8F0EB);
-  static const textDim    = Color(0xFF8FAF9A);
-  static const stroke     = Color(0xFF2E3E30);
-  static const outline    = Color(0xFF4A6050);
-  static const danger     = Color(0xFFFF8A80);
+  static const text = Color(0xFFA49B8B);
+  static const textDim = Color(0xFF948A7B);
+  static const stroke = Color(0xFF34312A);
+  static const outline = Color(0xFF4A4438);
+  static const danger = Color(0xFFE5484D);
 
-  // Legacy aliases (keep old names compiling)
-  static const bookpaperFieldBg  = Color(0xFF1C2A1E);
-  static const bookpaperBorder   = Color(0xFF324535);
-  static const bookpaperText     = Color(0xFFD8EAD8);
-  static const glassSurface      = Color(0xF21A2018);
-  static const geminiGlassBg    = Color(0xE61A2018);
-  static const geminiGlassBorder = Color(0x337FCFAA);
-  static const geminiGlow        = Color(0x407FCFAA);
+  static const bookpaperFieldBg = Color(0xFF211F1B);
+  static const bookpaperBorder = Color(0xFF38342D);
+  static const bookpaperText = Color(0xFFA49B8B);
+  static const glassSurface = Color(0xF224221E);
+  static const geminiGlassBg = Color(0xE624221E);
+  static const geminiGlassBorder = Color(0x33C8A882);
+  static const geminiGlow = Color(0x40C8A882);
 
   static const double mobileBreakpoint = 600.0;
   static const double tabletBreakpoint = 1024.0;
 
-  static const blackBg   = Color(0xFF080D09);
-  static const blackCard = Color(0xFF0F1810);
+  static const blackBg = Color(0xFF090908);
+  static const blackCard = Color(0xFF171613);
 
-  static const lightBg      = Color(0xFFF3F8F2);
-  static const lightCard    = Color(0xFFFFFFFF);
-  static const lightText    = Color(0xFF1A2A1C);
-  static const lightTextDim = Color(0xFF5A7A60);
-  static const lightStroke  = Color(0xFFCBE0CC);
-  static const lightAccent  = Color(0xFF2E7D55);
+  static const lightBg = Color(0xFFF7F3EB);
+  static const lightCard = Color(0xFFFBF8F1);
+  static const lightText = Color(0xFF2B2823);
+  static const lightTextDim = Color(0xFF7A746B);
+  static const lightStroke = Color(0xFFE6DFC9);
+  static const lightAccent = Color(0xFF8A621F);
 }
 
 class GeminiMotion {
@@ -55,9 +54,9 @@ class GeminiMotion {
   static const Curve emphasisIn  = Curves.fastEaseInToSlowEaseOut;
 }
 
-ThemeData buildDarkTheme([String palette = 'sage']) {
+ThemeData buildDarkTheme() {
   final m3scheme = ColorScheme.fromSeed(
-    seedColor: _seedGreen,
+    seedColor: _seedBookpaperInk,
     brightness: Brightness.dark,
   ).copyWith(
     surface:                 AppPalette.bg,
@@ -65,27 +64,27 @@ ThemeData buildDarkTheme([String palette = 'sage']) {
     surfaceContainerLow:     AppPalette.bg,
     surfaceContainer:        AppPalette.card,
     surfaceContainerHigh:    AppPalette.cardHigh,
-    surfaceContainerHighest: const Color(0xFF2C3A2A),
+    surfaceContainerHighest: const Color(0xFF302D26),
 
     primary:            AppPalette.accent,
-    onPrimary:          const Color(0xFF0A2518),
-    primaryContainer:   const Color(0xFF1D4535),
-    onPrimaryContainer: const Color(0xFFA8E6C8),
+    onPrimary:          const Color(0xFF171612),
+    primaryContainer:   const Color(0xFF38342D),
+    onPrimaryContainer: const Color(0xFFF9F5EB),
 
-    secondary:            const Color(0xFF8FAF9A),
-    onSecondary:          const Color(0xFF162820),
-    secondaryContainer:   const Color(0xFF243D2A),
-    onSecondaryContainer: const Color(0xFFBDD8C6),
+    secondary:            const Color(0xFF948A7B),
+    onSecondary:          const Color(0xFF171612),
+    secondaryContainer:   const Color(0xFF38342D),
+    onSecondaryContainer: const Color(0xFFF9F5EB),
 
     tertiary:            AppPalette.sand,
-    onTertiary:          const Color(0xFF2E1800),
-    tertiaryContainer:   const Color(0xFF4A2D10),
-    onTertiaryContainer: const Color(0xFFF5D8B5),
+    onTertiary:          const Color(0xFF171612),
+    tertiaryContainer:   const Color(0xFF47392C),
+    onTertiaryContainer: const Color(0xFFF5E8D6),
 
     error:            AppPalette.danger,
-    onError:          const Color(0xFF690012),
-    errorContainer:   const Color(0xFF5C0010),
-    onErrorContainer: const Color(0xFFFFB3B0),
+    onError:          const Color(0xFF171612),
+    errorContainer:   const Color(0xFF5C2927),
+    onErrorContainer: const Color(0xFFFFDAD6),
 
     onSurface:        AppPalette.text,
     onSurfaceVariant: AppPalette.textDim,
@@ -160,7 +159,7 @@ ThemeData buildDarkTheme([String palette = 'sage']) {
 
     inputDecorationTheme: InputDecorationTheme(
       filled:          true,
-      fillColor:       AppPalette.bookpaperFieldBg,
+    fillColor:       AppPalette.bookpaperFieldBg,
       contentPadding:  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -261,7 +260,7 @@ ThemeData buildBlackTheme() {
 
 ThemeData buildLightTheme() {
   final m3scheme = ColorScheme.fromSeed(
-    seedColor: _seedGreen,
+    seedColor: _seedBookpaperInk,
     brightness: Brightness.light,
   ).copyWith(
     surface:   AppPalette.lightBg,
@@ -317,7 +316,7 @@ ThemeData buildLightTheme() {
   );
 }
 
-ThemeData buildFullBookTheme() => buildDarkTheme('sage');
+ThemeData buildFullBookTheme() => buildDarkTheme();
 
 const pastelBookColors = <int>[
   0xFF7AAFA0, 0xFFC8A882, 0xFF9CAAC6, 0xFFB8C88A,

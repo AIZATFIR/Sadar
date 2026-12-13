@@ -85,34 +85,6 @@ class _CommandPaletteModalState extends ConsumerState<CommandPaletteModal> {
         },
       ),
       _CommandItem(
-        icon: Icons.palette_outlined,
-        title: 'Eye-Friendly Theme: OLED Executive Gold',
-        subtitle: 'Muted Gold & Obsidian Midnight',
-        category: 'Appearance',
-        onExecute: (context, ref) => _setPalette(context, ref, 'executive'),
-      ),
-      _CommandItem(
-        icon: Icons.palette_outlined,
-        title: 'Eye-Friendly Theme: Soft Sage & Emerald',
-        subtitle: 'Soothing Green Tones for reduced strain',
-        category: 'Appearance',
-        onExecute: (context, ref) => _setPalette(context, ref, 'sage'),
-      ),
-      _CommandItem(
-        icon: Icons.palette_outlined,
-        title: 'Eye-Friendly Theme: Warm Sunset Sepia',
-        subtitle: 'Blue-light reduction warm sepia tones',
-        category: 'Appearance',
-        onExecute: (context, ref) => _setPalette(context, ref, 'sepia'),
-      ),
-      _CommandItem(
-        icon: Icons.palette_outlined,
-        title: 'Eye-Friendly Theme: Soft Cream Dark',
-        subtitle: 'Gentle Indigo & Soft Cream Slate',
-        category: 'Appearance',
-        onExecute: (context, ref) => _setPalette(context, ref, 'cream'),
-      ),
-      _CommandItem(
         icon: Icons.my_location_rounded,
         title: 'Toggle Precision Mode (1-min Snap)',
         subtitle: 'Switch between 1-minute and 5-minute clock snapping',
@@ -167,15 +139,6 @@ class _CommandPaletteModalState extends ConsumerState<CommandPaletteModal> {
     ref.read(activeTimerIsPausedProvider.notifier).state = false;
     ref.read(activeTimerEndTimeProvider.notifier).state = now.add(Duration(minutes: minutes));
     HapticFeedback.mediumImpact();
-  }
-
-  void _setPalette(BuildContext context, WidgetRef ref, String palette) async {
-    Navigator.pop(context);
-    final repo = ref.read(settingsRepoProvider);
-    final current = await repo.get();
-    current.themePalette = palette;
-    await repo.update(current);
-    HapticFeedback.selectionClick();
   }
 
   @override
