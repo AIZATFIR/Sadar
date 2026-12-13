@@ -293,6 +293,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                         FutureSelfWidget(
                           size: FutureSelfWidgetSize.large,
                           dateString: _todayStr,
+                          hideGoalCue: sharedGoal != null,
                         ),
                         const SizedBox(height: 20),
                         OutlinedButton.icon(
@@ -314,6 +315,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                       FutureSelfWidget(
                         size: FutureSelfWidgetSize.large,
                         dateString: _todayStr,
+                        hideGoalCue: sharedGoal != null,
                       ),
 
                       const SizedBox(height: 28),

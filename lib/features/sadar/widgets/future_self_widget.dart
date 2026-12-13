@@ -20,11 +20,13 @@ class FutureSelfWidget extends ConsumerWidget {
     this.size = FutureSelfWidgetSize.large,
     this.dateString,
     this.onOpenFullApp,
+    this.hideGoalCue = false,
   });
 
   final FutureSelfWidgetSize size;
   final String? dateString;
   final VoidCallback? onOpenFullApp;
+  final bool hideGoalCue;
 
   String _goalCue(FutureSelfSnapshot snapshot) =>
       snapshot.futureSelfGoal.trim().isEmpty
@@ -159,31 +161,33 @@ class FutureSelfWidget extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.auto_awesome_rounded,
-                      size: 14,
-                      color: AppPalette.accent,
-                    ),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        _goalCue(snapshot),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppPalette.accent,
-                          letterSpacing: 0.2,
+                if (!hideGoalCue) ...[
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 14,
+                        color: AppPalette.accent,
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          _goalCue(snapshot),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.accent,
+                            letterSpacing: 0.2,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 if (displayActivities.isEmpty)
                   const Text(
                     'Belum ada kegiatan hari ini.',
