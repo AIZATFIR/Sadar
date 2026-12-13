@@ -119,6 +119,8 @@ class DailyFulfillmentBanner extends ConsumerWidget {
           // Fulfillment Progress Track
           fulfillmentAsync.when(
             data: (summary) {
+              if (summary.totalCount == 0) return const SizedBox.shrink();
+
               final ratio = summary.ratio;
               final completed = summary.completedCount;
               final total = summary.totalCount;
@@ -130,9 +132,7 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        total > 0
-                            ? '$completed / $total tindakan bermakna terlaksana'
-                            : 'Belum ada habit yang terdaftar',
+                        '$completed / $total terlaksana',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -155,12 +155,10 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: LinearProgressIndicator(
-                      value: total > 0 ? ratio : 0.0,
+                      value: ratio,
                       minHeight: 6,
                       backgroundColor: AppPalette.bg,
-                      valueColor: AlwaysStoppedAnimation(
-                        summary.isFulfilled ? const Color(0xFF22C55E) : AppPalette.accent,
-                      ),
+                        valueColor: AlwaysStoppedAnimation(summary.isFulfilled ? const Color(0xFF22C55E) : AppPalette.accent),
                     ),
                   ),
                 ],
