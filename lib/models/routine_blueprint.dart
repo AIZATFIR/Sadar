@@ -37,7 +37,7 @@ class BlueprintBlock {
     startMinute: json['startMinute'] as int? ?? 0,
     endMinute: json['endMinute'] as int? ?? 60,
     ampmHalf: json['ampmHalf'] == 'pm' ? AmPmHalf.pm : AmPmHalf.am,
-    iconKey: json['iconKey'] as String? ?? '⚡',
+        iconKey: json['iconKey'] as String? ?? '',
     colorValue: json['colorValue'] as int? ?? 0xFF3B82F6,
     philosophy: json['philosophy'] as String? ?? '',
     category: json['category'] as String? ?? 'General',
@@ -111,7 +111,7 @@ class RoutineBlueprint {
         description: json['description'] as String? ?? '',
         author: json['author'] as String? ?? 'Custom',
         category: json['category'] as String? ?? 'General',
-        iconKey: json['iconKey'] as String? ?? '📋',
+        iconKey: json['iconKey'] as String? ?? '',
         blocks:
             (json['blocks'] as List<dynamic>?)
                 ?.map((b) => BlueprintBlock.fromJson(b as Map<String, dynamic>))
