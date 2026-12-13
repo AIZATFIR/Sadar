@@ -56,7 +56,7 @@ class _GoogleAuthModalState extends ConsumerState<_GoogleAuthModal> {
           backgroundColor: AppPalette.card,
           title: const Text('Izinkan tujuan dari Fitrah?'),
           content: const Text(
-            'Sadar akan membaca tujuan utama yang disematkan di Fitrah '
+            'Sadar akan membaca tujuan yang kamu sematkan di Fitrah '
             '(judul, alasan, dan tanggal target) agar tampil pada cue tujuan. '
             'Jadwal, aktivitas, dan sesi fokus tetap di perangkat ini. '
             'Pengambilan hanya berjalan saat kamu menekan tombol sinkronkan.',
@@ -87,7 +87,9 @@ class _GoogleAuthModalState extends ConsumerState<_GoogleAuthModal> {
       if (!mounted) return;
       if (goal == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Belum ada tujuan utama di Fitrah.')),
+          const SnackBar(
+            content: Text('Belum ada tujuan yang disematkan di Fitrah.'),
+          ),
         );
         return;
       }
@@ -448,7 +450,7 @@ class _GoogleAuthModalState extends ConsumerState<_GoogleAuthModal> {
                       ),
                       const SizedBox(height: 16),
                       const Text(
-                        'Kebiasaan dan refleksi tetap lokal. Tujuan utama dari Fitrah hanya dibaca setelah kamu mengizinkan.',
+                        'Kebiasaan dan refleksi tetap lokal. Tujuan dari Fitrah hanya dibaca setelah kamu mengizinkan.',
                         style: TextStyle(
                           fontSize: 12,
                           color: AppPalette.textDim,

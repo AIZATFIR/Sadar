@@ -444,7 +444,7 @@ class FutureSelfWidget extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Tujuan utama',
+                    'Tujuan',
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 12,
@@ -899,7 +899,7 @@ class FutureSelfWidget extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Tujuan utama',
+                'Tujuan',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,

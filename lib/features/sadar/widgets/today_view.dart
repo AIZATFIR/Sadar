@@ -295,7 +295,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Tujuan utama · Fitrah',
+                                'Tujuan · Fitrah',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
