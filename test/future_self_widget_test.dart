@@ -332,7 +332,7 @@ void main() {
       await tester.tap(goalFinder);
       await tester.pumpAndSettle();
 
-      expect(find.text('Future Self Anchor'), findsOneWidget);
+      expect(find.text('Tujuan utama'), findsAtLeastNWidgets(1));
       expect(find.text('Simpan'), findsOneWidget);
     });
 

@@ -444,12 +444,11 @@ class FutureSelfWidget extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'FUTURE SELF ANCHOR',
+                    'Tujuan utama',
                     style: TextStyle(
                       fontFamily: 'Inter',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.7,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                       color: AppPalette.textDim,
                     ),
                   ),
@@ -900,7 +899,7 @@ class FutureSelfWidget extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Future Self Anchor',
+                'Tujuan utama',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -909,7 +908,7 @@ class FutureSelfWidget extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Tuliskan satu kalimat gambaran hidup yang sedang kamu bangun.',
+                'Satu tujuan yang ingin kamu ingat.',
                 style: TextStyle(fontSize: 13, color: AppPalette.textDim),
               ),
               const SizedBox(height: 16),

@@ -255,7 +255,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                     context: context,
                     builder: (ctx) => AlertDialog(
                       backgroundColor: AppPalette.card,
-                      title: const Text('Tujuan utama dari Fitrah'),
+                      title: const Text('Tujuan dari Fitrah'),
                       content: Text(
                         [
                           if (sharedGoal.why?.trim().isNotEmpty == true)
@@ -295,11 +295,10 @@ class _TodayViewState extends ConsumerState<TodayView> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'TUJUAN UTAMA · FITRAH',
+                                'Tujuan utama · Fitrah',
                                 style: TextStyle(
-                                  fontSize: 10,
-                                  letterSpacing: 0.7,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                   color: AppPalette.textDim,
                                 ),
                               ),
@@ -344,7 +343,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                         OutlinedButton.icon(
                           onPressed: () => _openHabitEditor(),
                           icon: const Icon(Icons.add_rounded, size: 18),
-                          label: const Text('Pilih yang Bermakna Hari Ini'),
+                          label: const Text('Tambah kebiasaan'),
                         ),
                       ],
                     );
@@ -374,11 +373,10 @@ class _TodayViewState extends ConsumerState<TodayView> {
                           ),
                           const SizedBox(width: 6),
                           const Text(
-                            'KEBIASAAN HARI INI',
+                            'Kebiasaan hari ini',
                             style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.0,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
                               color: AppPalette.accentDim,
                             ),
                           ),
