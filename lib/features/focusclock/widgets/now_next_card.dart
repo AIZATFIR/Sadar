@@ -6,7 +6,6 @@ import '../../../core/theme.dart';
 import '../../../core/time_math.dart';
 import '../../../models/activity.dart';
 import '../../../providers/providers.dart';
-import '../../activity_detail/activity_detail_sheet.dart';
 import 'focus_session_view.dart';
 
 class NowNextCard extends ConsumerWidget {
@@ -101,40 +100,18 @@ class NowNextCard extends ConsumerWidget {
             )
           else
             FilledButton.icon(
-              onPressed: () => _addActivity(context, now, date),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Tambah'),
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                ref.read(dayPlannerOpenProvider.notifier).state = true;
+              },
+              icon: const Icon(Icons.schedule_rounded, size: 18),
+              label: const Text('Susun hari'),
             ),
         ],
       ),
     );
   }
 
-  Future<void> _addActivity(
-    BuildContext context,
-    DateTime now,
-    DateTime date,
-  ) async {
-    HapticFeedback.selectionClick();
-    final start = snap5(minuteOfHalf(now)).clamp(0, 715);
-    final createdAt = DateTime.now();
-    final activity = Activity()
-      ..title = ''
-      ..startMinute = start
-      ..endMinute = (start + 30).clamp(start + 5, 720)
-      ..ampmHalf = halfOfNow(now)
-      ..date = dateOnly(date)
-      ..colorValue = AppPalette.accent.toARGB32()
-      ..description = ''
-      ..recurrence = 'none'
-      ..createdAt = createdAt
-      ..updatedAt = createdAt;
-    await showActivityDetailSheet(
-      context,
-      activity: activity,
-      mode: DetailMode.create,
-    );
-  }
 }
 
 class _CurrentSummary extends StatelessWidget {
