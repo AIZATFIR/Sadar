@@ -385,6 +385,10 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
     final half = ref.watch(ampmHalfProvider);
     final nowAsync = ref.watch(currentTimeProvider);
     final now = nowAsync.valueOrNull ?? DateTime.now();
+    final digitalTime = formatTimeOfDay(now, is24h: is24hTime);
+    final headerTime = !is24hDial && !is24hTime && half == halfOfNow(now)
+        ? digitalTime.split(' ').first
+        : digitalTime;
     final date = ref.watch(currentDateProvider);
     final isToday = date == dateOnly(DateTime.now());
     final activities = activitiesAsync.valueOrNull ?? const <Activity>[];
@@ -1069,10 +1073,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                               },
                             ),
                           Text(
-                            formatTimeOfDay(
-                              now,
-                              is24h: is24h || compactHeader,
-                            ),
+                            headerTime,
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
