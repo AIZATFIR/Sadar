@@ -18,7 +18,9 @@ class BlueprintRepository {
             (value) => RoutineBlueprint.fromJson(value as Map<String, dynamic>),
           ),
         );
+        _ensureOfficialTemplates();
       } catch (_) {
+        _blueprints.clear();
         _seedOfficial();
       }
     } else {
@@ -27,10 +29,51 @@ class BlueprintRepository {
   }
 
   void _seedOfficial() {
-    _blueprints.addAll([
-      RoutineBlueprint.muslimFivePillars(),
-      RoutineBlueprint.balancedHighPerformer(),
-    ]);
+    _blueprints.addAll(RoutineBlueprint.officialTemplates());
+  }
+
+  void _ensureOfficialTemplates() {
+    final legacyMuslim = _blueprints.any(
+      (blueprint) =>
+          blueprint.id == 101 &&
+          blueprint.author == 'Official Dev' &&
+          blueprint.name == '5 Pillars of Muslim Time Management' &&
+          blueprint.category == 'Spiritual & Focus' &&
+          blueprint.blocks.length == 6 &&
+          blueprint.blocks.first.title == 'Subuh & Barakah Deep Work',
+    );
+    final legacyHighPerformer = _blueprints.any(
+      (blueprint) =>
+          blueprint.id == 102 &&
+          blueprint.author == 'Official Dev' &&
+          blueprint.name == 'The Balanced High-Performer' &&
+          blueprint.category == 'High Performance' &&
+          blueprint.blocks.length == 7 &&
+          blueprint.blocks.first.title == 'Morning Ritual & Mindful Movement',
+    );
+
+    if (legacyMuslim && legacyHighPerformer) {
+      _blueprints.removeWhere(
+        (blueprint) =>
+            blueprint.author == 'Official Dev' &&
+            (blueprint.id == 101 || blueprint.id == 102),
+      );
+      _blueprints.insertAll(0, RoutineBlueprint.officialTemplates());
+      _schedulePersist();
+      return;
+    }
+
+    final savedIds = _blueprints
+        .where((blueprint) => blueprint.author == 'Official Dev')
+        .map((blueprint) => blueprint.id)
+        .toSet();
+    final missing = RoutineBlueprint.officialTemplates()
+        .where((blueprint) => !savedIds.contains(blueprint.id))
+        .toList();
+    if (missing.isNotEmpty) {
+      _blueprints.insertAll(0, missing);
+      _schedulePersist();
+    }
   }
 
   void _schedulePersist() {
