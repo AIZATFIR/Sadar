@@ -14,6 +14,7 @@ import 'sadar_floating_pip_stub.dart'
 import '../../../core/time_math.dart';
 import '../../../models/activity.dart';
 import '../../../models/habit_entry.dart';
+import '../../../models/task.dart';
 import '../../../providers/providers.dart';
 import '../../../providers/sadar_providers.dart';
 import '../../../services/sadar_timer_engine.dart';
@@ -251,16 +252,42 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
     int start(Activity a) =>
         a.startMinute + (a.ampmHalf == AmPmHalf.pm ? 720 : 0);
     int end(Activity a) => a.endMinute + (a.ampmHalf == AmPmHalf.pm ? 720 : 0);
+    int taskStart(Task task) =>
+        task.startMinute! + (task.ampmHalf == AmPmHalf.pm ? 720 : 0);
+    int taskEnd(Task task) =>
+        task.endMinute! + (task.ampmHalf == AmPmHalf.pm ? 720 : 0);
+    bool isTodayTask(Task task) =>
+        task.date == null || DateFormat('yyyy-MM-dd').format(task.date!) == day;
     final scheduled = activities.where((a) => !a.isCompleted).toList()
       ..sort((a, b) => start(a).compareTo(start(b)));
     final current = scheduled
         .where((a) => start(a) <= minute && end(a) > minute)
         .firstOrNull;
     final next = scheduled.where((a) => start(a) > minute).firstOrNull;
+    final currentTask = current == null
+        ? null
+        : tasks
+              .where(
+                (task) =>
+                    !task.isCompleted &&
+                    isTodayTask(task) &&
+                    task.activityId == current.id &&
+                    task.startMinute != null &&
+                    task.endMinute != null &&
+                    taskStart(task) <= minute &&
+                    taskEnd(task) > minute,
+              )
+              .firstOrNull;
+    final displayedTask =
+        !timer.isActive || timer.habitName == currentTask?.title
+        ? currentTask
+        : null;
     final visibleTasks = tasks
         .where(
           (t) =>
               !t.isCompleted &&
+              isTodayTask(t) &&
+              t.id != displayedTask?.id &&
               ((current != null && t.activityId == current.id) ||
                   (t.activityId == null &&
                       (t.date == null ||
@@ -268,17 +295,26 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
         )
         .take(5)
         .toList();
-    final title = timer.isActive ? timer.habitName : current?.title ?? '';
+    final title = timer.isActive
+        ? timer.habitName
+        : displayedTask?.title ?? current?.title ?? '';
+    final currentEndMinute = displayedTask != null
+        ? taskEnd(displayedTask)
+        : current == null
+        ? null
+        : end(current);
     final remaining = timer.isActive
         ? timer.remainingSeconds
-        : current == null
+        : currentEndMinute == null
         ? null
         : DateTime(
             _now.year,
             _now.month,
             _now.day,
-          ).add(Duration(minutes: end(current))).difference(_now).inSeconds;
+          ).add(Duration(minutes: currentEndMinute)).difference(_now).inSeconds;
     final details = [
+      if (displayedTask?.description?.trim().isNotEmpty == true)
+        displayedTask!.description!.trim(),
       if (current?.description.trim().isNotEmpty == true) current!.description,
       if (note.trim().isNotEmpty) note,
     ].join('\n');
@@ -291,13 +327,17 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
       'note': details,
       'tasks': visibleTasks.map((t) => t.title).toList(),
       'allTasks': tasks
-          .where(
-            (t) =>
-                !t.isCompleted &&
-                (t.date == null ||
-                    DateFormat('yyyy-MM-dd').format(t.date!) == day),
+          .where((t) => !t.isCompleted && isTodayTask(t))
+          .map(
+            (t) => {
+              'id': t.id,
+              'title': t.title,
+              'activityId': t.activityId,
+              'start': t.startMinute == null ? null : taskStart(t),
+              'end': t.endMinute == null ? null : taskEnd(t),
+              'note': t.description ?? '',
+            },
           )
-          .map((t) => {'title': t.title, 'activityId': t.activityId})
           .toList(),
       'timerActive': timer.isActive,
       'paused': timer.isPaused,

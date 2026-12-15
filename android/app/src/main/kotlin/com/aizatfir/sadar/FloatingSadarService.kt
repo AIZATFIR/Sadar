@@ -140,18 +140,33 @@ class FloatingSadarService : Service() {
             if (row.optInt("start") <= minute && row.optInt("end") > minute && current == null) current = row
             if (row.optInt("start") > minute && next == null) next = row
         }
+        val allTasks = snapshot.optJSONArray("allTasks")
+        var currentTask: JSONObject? = null
+        if (sameDay && current != null && allTasks != null) {
+            for (i in 0 until allTasks.length()) {
+                val task = allTasks.getJSONObject(i)
+                if (!task.isNull("activityId") &&
+                    task.optLong("activityId") == current!!.optLong("id") &&
+                    !task.isNull("start") && !task.isNull("end") &&
+                    task.optInt("start") <= minute && task.optInt("end") > minute) {
+                    currentTask = task
+                    break
+                }
+            }
+        }
         val external = externalTimer
         val timerActive = external?.optBoolean("active") ?: snapshot.optBoolean("timerActive")
         val paused = external?.optBoolean("paused") ?: snapshot.optBoolean("paused")
         val title = if (external != null) external.optString("title")
-            else if (timerActive) snapshot.optString("title") else current?.optString("title") ?: ""
+            else if (timerActive) snapshot.optString("title") else currentTask?.optString("title") ?: current?.optString("title") ?: ""
+        val displayedTask = currentTask?.takeIf { it.optString("title") == title }
         if (title.isNotBlank()) {
             val seconds = when {
                 external != null && paused -> external.optInt("remainingSeconds")
                 external != null -> max(0L, (external.optLong("sentAtMs") + external.optInt("remainingSeconds") * 1000L - now) / 1000).toInt()
                 timerActive && paused -> snapshot.optInt("remainingSeconds")
                 timerActive -> max(0L, (snapshot.optLong("deadlineMs") - now) / 1000).toInt()
-                else -> max(0, (current!!.optInt("end") - minute) * 60 - SimpleDateFormat("s", Locale.US).format(Date(now)).toInt())
+                else -> max(0, ((currentTask?.optInt("end") ?: current!!.optInt("end")) - minute) * 60 - SimpleDateFormat("s", Locale.US).format(Date(now)).toInt())
             }
             list.addView(label(if (paused) "Dijeda" else if (timerActive && seconds <= 0) "Sesi selesai" else "Sekarang", 13f))
             list.addView(label(title, 23f).apply { typeface = Typeface.DEFAULT_BOLD })
@@ -162,10 +177,10 @@ class FloatingSadarService : Service() {
         }
         next?.let { list.addView(label("Berikutnya · ${it.optString("title")}")) }
         if (sameDay) {
-            val tasks = snapshot.optJSONArray("allTasks")
-            if (tasks != null) for (i in 0 until tasks.length()) {
-                val task = tasks.getJSONObject(i)
-                if (task.isNull("activityId") || task.optLong("activityId") == current?.optLong("id"))
+            if (allTasks != null) for (i in 0 until allTasks.length()) {
+                val task = allTasks.getJSONObject(i)
+                if (task.optLong("id", -1L) != displayedTask?.optLong("id", -2L) &&
+                    (task.isNull("activityId") || task.optLong("activityId") == current?.optLong("id")))
                     list.addView(label("· ${task.optString("title")}"))
             }
             val habits = snapshot.optJSONArray("habits")
@@ -173,7 +188,7 @@ class FloatingSadarService : Service() {
                 list.addView(label("Belum dicatat hari ini", 13f))
                 for (i in 0 until habits.length()) list.addView(label(habits.getString(i)))
             }
-            val note = listOf(current?.optString("note") ?: "", snapshot.optString("reflectionNote")).filter { it.isNotBlank() }.joinToString("\n")
+            val note = listOf(displayedTask?.optString("note") ?: "", current?.optString("note") ?: "", snapshot.optString("reflectionNote")).filter { it.isNotBlank() }.joinToString("\n")
             if (note.isNotBlank()) list.addView(label(note))
         }
         if (list.childCount == 0) list.addView(label("Belum ada kegiatan.", 20f))
