@@ -256,6 +256,8 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
         task.startMinute! + (task.ampmHalf == AmPmHalf.pm ? 720 : 0);
     int taskEnd(Task task) =>
         task.endMinute! + (task.ampmHalf == AmPmHalf.pm ? 720 : 0);
+    String formatMinute(int minute) =>
+        '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
     bool isTodayTask(Task task) =>
         task.date == null || DateFormat('yyyy-MM-dd').format(task.date!) == day;
     final scheduled = activities.where((a) => !a.isCompleted).toList()
@@ -278,6 +280,26 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                     taskEnd(task) > minute,
               )
               .firstOrNull;
+    final nextTasks =
+        next == null
+              ? <Task>[]
+              : tasks.where((task) {
+                  return !task.isCompleted &&
+                      isTodayTask(task) &&
+                      task.activityId == next.id &&
+                      task.startMinute != null &&
+                      task.endMinute != null;
+                }).toList()
+          ..sort((a, b) => taskStart(a).compareTo(taskStart(b)));
+    final nextTitle = nextTasks.firstOrNull?.title ?? next?.title ?? '';
+    final nextStart = nextTasks.firstOrNull != null
+        ? taskStart(nextTasks.first)
+        : next == null
+        ? null
+        : start(next);
+    final nextLabel = nextStart == null
+        ? nextTitle
+        : '${formatMinute(nextStart)} · $nextTitle';
     final displayedTask =
         !timer.isActive || timer.habitName == currentTask?.title
         ? currentTask
@@ -323,7 +345,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
       'reflectionNote': note,
       'habits': pendingHabits.map((h) => h.name).toList(),
       'title': title,
-      'next': next?.title ?? '',
+      'next': nextLabel,
       'note': details,
       'tasks': visibleTasks.map((t) => t.title).toList(),
       'allTasks': tasks
@@ -489,7 +511,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                         Padding(
                           padding: const EdgeInsets.only(top: 12),
                           child: Text(
-                            'Berikutnya · ${next.title}',
+                            'Berikutnya · $nextLabel',
                             style: const TextStyle(fontSize: 16),
                           ),
                         ),
