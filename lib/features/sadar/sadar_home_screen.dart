@@ -18,7 +18,6 @@ import '../../services/sadar_web_callback_url_stub.dart'
     as web_callback_url;
 import 'widgets/awareness_view.dart';
 import 'widgets/daily_fulfillment_banner.dart';
-import 'widgets/desktop_floating_timer.dart';
 import 'floating/floating_sadar.dart';
 import 'widgets/habit_editor_sheet.dart';
 import 'widgets/horizontal_timeline_grid.dart';
@@ -243,15 +242,7 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Desktop Floating Timer Mode check
-    final isFloating = ref.watch(
-      timerEngineProvider.select((s) => s.isFloating),
-    );
-    if (isFloating) {
-      return const DesktopFloatingTimer();
-    }
-
-    // 2. First Launch Onboarding Check
+    // 1. First Launch Onboarding Check
     if (_isOnboardingDone == false) {
       return OnboardingView(
         onComplete: () async {
@@ -272,7 +263,7 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
       );
     }
 
-    // 3. Main Multi-Screen Tab Interface
+    // 2. Main Multi-Screen Tab Interface
     return Scaffold(
       backgroundColor: AppPalette.bg,
       appBar: AppBar(

@@ -1,10 +1,7 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../data/repositories/sadar_repository.dart';
 import '../models/habit.dart';
@@ -20,7 +17,6 @@ class TimerState {
   final int targetSeconds;
   final int remainingSeconds;
   final TimerStateStatus status;
-  final bool isFloating;
 
   const TimerState({
     this.habitId = 0,
@@ -28,7 +24,6 @@ class TimerState {
     this.targetSeconds = 0,
     this.remainingSeconds = 0,
     this.status = TimerStateStatus.idle,
-    this.isFloating = false,
   });
 
   bool get isRunning => status == TimerStateStatus.running;
@@ -52,7 +47,6 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
 
   DateTime? _startedAt;
   int _accumulatedSeconds = 0;
-  Size? _savedWindowSize;
 
   Future<void> _restoreSavedSession() async {
     final saved = await _repo.getActiveTimerSession();
@@ -143,7 +137,6 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
             targetSeconds: state.targetSeconds,
             remainingSeconds: 0,
             status: TimerStateStatus.completed,
-            isFloating: state.isFloating,
           );
           _completeSession(autoRecord: true);
         } else {
@@ -153,7 +146,6 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
             targetSeconds: state.targetSeconds,
             remainingSeconds: remaining,
             status: TimerStateStatus.running,
-            isFloating: state.isFloating,
           );
         }
       }
@@ -178,7 +170,6 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
         state.targetSeconds,
       ),
       status: TimerStateStatus.paused,
-      isFloating: state.isFloating,
     );
 
     _persistState();
@@ -194,7 +185,6 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
       targetSeconds: state.targetSeconds,
       remainingSeconds: state.remainingSeconds,
       status: TimerStateStatus.running,
-      isFloating: state.isFloating,
     );
 
     _persistState();
@@ -210,7 +200,6 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
       targetSeconds: state.targetSeconds,
       remainingSeconds: 0,
       status: TimerStateStatus.completed,
-      isFloating: state.isFloating,
     );
     await _completeSession(autoRecord: true);
   }
@@ -221,10 +210,6 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
     _accumulatedSeconds = 0;
     state = const TimerState();
     _repo.clearTimerSession();
-
-    if (state.isFloating) {
-      restoreNormalWindow();
-    }
   }
 
   bool _isCompleting = false;
@@ -287,67 +272,6 @@ class SadarTimerEngine extends StateNotifier<TimerState> {
       ..status = state.status;
 
     _repo.saveTimerSession(session);
-  }
-
-  // ──────────────────────────────────────────────────────────────────────────
-  // Desktop Floating Always-on-Top Timer (Windows / Desktop)
-  // ──────────────────────────────────────────────────────────────────────────
-
-  Future<void> toggleFloatingWindow() async {
-    if (kIsWeb || !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
-      return;
-    }
-
-    if (state.isFloating) {
-      await restoreNormalWindow();
-    } else {
-      await makeFloatingWindow();
-    }
-  }
-
-  Future<void> makeFloatingWindow() async {
-    if (kIsWeb || !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
-      return;
-    }
-
-    try {
-      _savedWindowSize = await windowManager.getSize();
-      await windowManager.setAlwaysOnTop(true);
-      await windowManager.setSize(const Size(280, 150));
-      await windowManager.setResizable(false);
-      state = TimerState(
-        habitId: state.habitId,
-        habitName: state.habitName,
-        targetSeconds: state.targetSeconds,
-        remainingSeconds: state.remainingSeconds,
-        status: state.status,
-        isFloating: true,
-      );
-    } catch (e) {
-      debugPrint('makeFloatingWindow error: $e');
-    }
-  }
-
-  Future<void> restoreNormalWindow() async {
-    if (kIsWeb || !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
-      return;
-    }
-
-    try {
-      await windowManager.setAlwaysOnTop(false);
-      await windowManager.setSize(_savedWindowSize ?? const Size(820, 720));
-      await windowManager.setResizable(true);
-      state = TimerState(
-        habitId: state.habitId,
-        habitName: state.habitName,
-        targetSeconds: state.targetSeconds,
-        remainingSeconds: state.remainingSeconds,
-        status: state.status,
-        isFloating: false,
-      );
-    } catch (e) {
-      debugPrint('restoreNormalWindow error: $e');
-    }
   }
 
   @override
