@@ -474,7 +474,7 @@ class _HorizontalTimelineGridState
                           HabitIcon(
                             iconKey: habit.iconKey.isNotEmpty
                                 ? habit.iconKey
-                                : '🎯',
+                                : 'center_focus_strong',
                             size: 16,
                           ),
                           const SizedBox(width: 8),

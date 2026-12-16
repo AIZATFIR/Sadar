@@ -7,6 +7,7 @@ import '../../../core/theme.dart';
 import '../../../core/time_math.dart';
 import '../../../models/activity.dart';
 import '../../../providers/providers.dart';
+import '../../../widgets/habit_icon.dart';
 
 class FocusSessionView extends ConsumerStatefulWidget {
   const FocusSessionView({
@@ -150,11 +151,12 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                widget.activity.iconKey?.isNotEmpty == true
+              HabitIcon(
+                iconKey: widget.activity.iconKey?.isNotEmpty == true
                     ? widget.activity.iconKey!
-                    : '🎯',
-                style: const TextStyle(fontSize: 18),
+                    : 'center_focus_strong',
+                size: 18,
+                color: color,
               ),
               const SizedBox(width: 8),
               Text(
@@ -343,9 +345,9 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _reflectionOption('🌿 Tenang & Lancar', 'smooth'),
-              _reflectionOption('⚡ Sangat Fokus', 'deep'),
-              _reflectionOption('💨 Terdistraksi', 'distracted'),
+              _reflectionOption('Tenang & lancar', 'smooth'),
+              _reflectionOption('Sangat fokus', 'deep'),
+              _reflectionOption('Terdistraksi', 'distracted'),
             ],
           ),
 

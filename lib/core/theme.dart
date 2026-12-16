@@ -46,55 +46,56 @@ class AppPalette {
 }
 
 class GeminiMotion {
-  static const Duration fast   = Duration(milliseconds: 180);
+  static const Duration fast = Duration(milliseconds: 180);
   static const Duration medium = Duration(milliseconds: 280);
-  static const Duration slow   = Duration(milliseconds: 420);
+  static const Duration slow = Duration(milliseconds: 420);
   static const Curve springCurve = Curves.easeOutCubic;
   static const Curve bouncyCurve = Curves.elasticOut;
-  static const Curve emphasisIn  = Curves.fastEaseInToSlowEaseOut;
+  static const Curve emphasisIn = Curves.fastEaseInToSlowEaseOut;
 }
 
 ThemeData buildDarkTheme() {
-  final m3scheme = ColorScheme.fromSeed(
-    seedColor: _seedBookpaperInk,
-    brightness: Brightness.dark,
-  ).copyWith(
-    surface:                 AppPalette.bg,
-    surfaceContainerLowest:  AppPalette.blackBg,
-    surfaceContainerLow:     AppPalette.bg,
-    surfaceContainer:        AppPalette.card,
-    surfaceContainerHigh:    AppPalette.cardHigh,
-    surfaceContainerHighest: const Color(0xFF302D26),
+  final m3scheme =
+      ColorScheme.fromSeed(
+        seedColor: _seedBookpaperInk,
+        brightness: Brightness.dark,
+      ).copyWith(
+        surface: AppPalette.bg,
+        surfaceContainerLowest: AppPalette.blackBg,
+        surfaceContainerLow: AppPalette.bg,
+        surfaceContainer: AppPalette.card,
+        surfaceContainerHigh: AppPalette.cardHigh,
+        surfaceContainerHighest: const Color(0xFF302D26),
 
-    primary:            AppPalette.accent,
-    onPrimary:          const Color(0xFF171612),
-    primaryContainer:   const Color(0xFF38342D),
-    onPrimaryContainer: const Color(0xFFF9F5EB),
+        primary: AppPalette.accent,
+        onPrimary: const Color(0xFF171612),
+        primaryContainer: const Color(0xFF38342D),
+        onPrimaryContainer: const Color(0xFFF9F5EB),
 
-    secondary:            const Color(0xFF948A7B),
-    onSecondary:          const Color(0xFF171612),
-    secondaryContainer:   const Color(0xFF38342D),
-    onSecondaryContainer: const Color(0xFFF9F5EB),
+        secondary: const Color(0xFF948A7B),
+        onSecondary: const Color(0xFF171612),
+        secondaryContainer: const Color(0xFF38342D),
+        onSecondaryContainer: const Color(0xFFF9F5EB),
 
-    tertiary:            AppPalette.sand,
-    onTertiary:          const Color(0xFF171612),
-    tertiaryContainer:   const Color(0xFF47392C),
-    onTertiaryContainer: const Color(0xFFF5E8D6),
+        tertiary: AppPalette.sand,
+        onTertiary: const Color(0xFF171612),
+        tertiaryContainer: const Color(0xFF47392C),
+        onTertiaryContainer: const Color(0xFFF5E8D6),
 
-    error:            AppPalette.danger,
-    onError:          const Color(0xFF171612),
-    errorContainer:   const Color(0xFF5C2927),
-    onErrorContainer: const Color(0xFFFFDAD6),
+        error: AppPalette.danger,
+        onError: const Color(0xFF171612),
+        errorContainer: const Color(0xFF5C2927),
+        onErrorContainer: const Color(0xFFFFDAD6),
 
-    onSurface:        AppPalette.text,
-    onSurfaceVariant: AppPalette.textDim,
-    outline:          AppPalette.outline,
-    outlineVariant:   AppPalette.stroke,
+        onSurface: AppPalette.text,
+        onSurfaceVariant: AppPalette.textDim,
+        outline: AppPalette.outline,
+        outlineVariant: AppPalette.stroke,
 
-    inverseSurface:   AppPalette.lightCard,
-    onInverseSurface: AppPalette.lightText,
-    inversePrimary:   AppPalette.lightAccent,
-  );
+        inverseSurface: AppPalette.lightCard,
+        onInverseSurface: AppPalette.lightText,
+        inversePrimary: AppPalette.lightAccent,
+      );
 
   final base = ThemeData(
     useMaterial3: true,
@@ -106,12 +107,12 @@ ThemeData buildDarkTheme() {
     scaffoldBackgroundColor: AppPalette.bg,
 
     appBarTheme: AppBarTheme(
-      backgroundColor:          AppPalette.bg,
-      foregroundColor:          AppPalette.text,
-      surfaceTintColor:         Colors.transparent,
-      shadowColor:              Colors.transparent,
-      elevation:                0,
-      scrolledUnderElevation:   1,
+      backgroundColor: AppPalette.bg,
+      foregroundColor: AppPalette.text,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 1,
       titleTextStyle: GoogleFonts.inter(
         fontSize: 18,
         fontWeight: FontWeight.w700,
@@ -122,7 +123,7 @@ ThemeData buildDarkTheme() {
     ),
 
     cardTheme: CardThemeData(
-      color:     AppPalette.card,
+      color: AppPalette.card,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -132,11 +133,11 @@ ThemeData buildDarkTheme() {
     ),
 
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor:  AppPalette.card,
+      backgroundColor: AppPalette.card,
       surfaceTintColor: Colors.transparent,
-      shadowColor:      Colors.transparent,
-      elevation:        0,
-      height:           64,
+      shadowColor: Colors.transparent,
+      elevation: 0,
+      height: 64,
       indicatorColor: AppPalette.accent.withValues(alpha: 0.18),
       indicatorShape: const StadiumBorder(),
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -158,9 +159,9 @@ ThemeData buildDarkTheme() {
     ),
 
     inputDecorationTheme: InputDecorationTheme(
-      filled:          true,
-    fillColor:       AppPalette.bookpaperFieldBg,
-      contentPadding:  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      filled: true,
+      fillColor: AppPalette.bookpaperFieldBg,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: AppPalette.bookpaperBorder),
@@ -177,7 +178,7 @@ ThemeData buildDarkTheme() {
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: AppPalette.danger),
       ),
-      hintStyle:  const TextStyle(color: AppPalette.textDim, fontSize: 14),
+      hintStyle: const TextStyle(color: AppPalette.textDim, fontSize: 14),
       labelStyle: const TextStyle(color: AppPalette.textDim, fontSize: 13),
     ),
 
@@ -195,9 +196,9 @@ ThemeData buildDarkTheme() {
     ),
 
     dialogTheme: DialogThemeData(
-      backgroundColor:  AppPalette.cardHigh,
+      backgroundColor: AppPalette.cardHigh,
       surfaceTintColor: Colors.transparent,
-      elevation:        4,
+      elevation: 4,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
         side: const BorderSide(color: AppPalette.stroke),
@@ -205,10 +206,10 @@ ThemeData buildDarkTheme() {
     ),
 
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor:  AppPalette.bg,
+      backgroundColor: AppPalette.bg,
       surfaceTintColor: Colors.transparent,
-      showDragHandle:   true,
-      dragHandleColor:  AppPalette.outline,
+      showDragHandle: true,
+      dragHandleColor: AppPalette.outline,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -216,26 +217,25 @@ ThemeData buildDarkTheme() {
 
     chipTheme: ChipThemeData(
       backgroundColor: AppPalette.card,
-      selectedColor:   AppPalette.accent.withValues(alpha: 0.22),
+      selectedColor: AppPalette.accent.withValues(alpha: 0.22),
       side: const BorderSide(color: AppPalette.stroke),
       shape: const StadiumBorder(),
       labelStyle: GoogleFonts.inter(fontSize: 13, color: AppPalette.text),
     ),
 
     progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color:              AppPalette.accent,
-      linearTrackColor:   AppPalette.stroke,
+      color: AppPalette.accent,
+      linearTrackColor: AppPalette.stroke,
       circularTrackColor: AppPalette.stroke,
     ),
 
-    textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
-      bodyColor:    AppPalette.text,
-      displayColor: AppPalette.text,
-    ),
+    textTheme: GoogleFonts.interTextTheme(
+      base.textTheme,
+    ).apply(bodyColor: AppPalette.text, displayColor: AppPalette.text),
 
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor:     AppPalette.card,
-      selectedItemColor:   AppPalette.accent,
+      backgroundColor: AppPalette.card,
+      selectedItemColor: AppPalette.accent,
       unselectedItemColor: AppPalette.textDim,
       type: BottomNavigationBarType.fixed,
     ),
@@ -247,27 +247,30 @@ ThemeData buildBlackTheme() {
   return base.copyWith(
     scaffoldBackgroundColor: AppPalette.blackBg,
     colorScheme: base.colorScheme.copyWith(
-      surface:                AppPalette.blackBg,
+      surface: AppPalette.blackBg,
       surfaceContainerLowest: AppPalette.blackBg,
-      surfaceContainerLow:    AppPalette.blackBg,
-      surfaceContainer:       AppPalette.blackCard,
+      surfaceContainerLow: AppPalette.blackBg,
+      surfaceContainer: AppPalette.blackCard,
     ),
-    appBarTheme:         base.appBarTheme.copyWith(backgroundColor: AppPalette.blackBg),
-    navigationBarTheme:  base.navigationBarTheme.copyWith(backgroundColor: AppPalette.blackCard),
-    cardTheme:           base.cardTheme.copyWith(color: AppPalette.blackCard),
+    appBarTheme: base.appBarTheme.copyWith(backgroundColor: AppPalette.blackBg),
+    navigationBarTheme: base.navigationBarTheme.copyWith(
+      backgroundColor: AppPalette.blackCard,
+    ),
+    cardTheme: base.cardTheme.copyWith(color: AppPalette.blackCard),
   );
 }
 
 ThemeData buildLightTheme() {
-  final m3scheme = ColorScheme.fromSeed(
-    seedColor: _seedBookpaperInk,
-    brightness: Brightness.light,
-  ).copyWith(
-    surface:   AppPalette.lightBg,
-    onSurface: AppPalette.lightText,
-    primary:   AppPalette.lightAccent,
-    tertiary:  _seedTertiary,
-  );
+  final m3scheme =
+      ColorScheme.fromSeed(
+        seedColor: _seedBookpaperInk,
+        brightness: Brightness.light,
+      ).copyWith(
+        surface: AppPalette.lightBg,
+        onSurface: AppPalette.lightText,
+        primary: AppPalette.lightAccent,
+        tertiary: _seedTertiary,
+      );
 
   final base = ThemeData(
     useMaterial3: true,
@@ -278,8 +281,8 @@ ThemeData buildLightTheme() {
   return base.copyWith(
     scaffoldBackgroundColor: AppPalette.lightBg,
     appBarTheme: AppBarTheme(
-      backgroundColor:  AppPalette.lightBg,
-      foregroundColor:  AppPalette.lightText,
+      backgroundColor: AppPalette.lightBg,
+      foregroundColor: AppPalette.lightText,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
@@ -298,7 +301,7 @@ ThemeData buildLightTheme() {
       ),
     ),
     textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
-      bodyColor:    AppPalette.lightText,
+      bodyColor: AppPalette.lightText,
       displayColor: AppPalette.lightText,
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -319,22 +322,57 @@ ThemeData buildLightTheme() {
 ThemeData buildFullBookTheme() => buildDarkTheme();
 
 const pastelBookColors = <int>[
-  0xFF7AAFA0, 0xFFC8A882, 0xFF9CAAC6, 0xFFB8C88A,
-  0xFFB2A3C4, 0xFFA8B896, 0xFFCFA085, 0xFF8DB8B2,
-  0xFFD4B28C, 0xFFA69C90,
+  0xFF7AAFA0,
+  0xFFC8A882,
+  0xFF9CAAC6,
+  0xFFB8C88A,
+  0xFFB2A3C4,
+  0xFFA8B896,
+  0xFFCFA085,
+  0xFF8DB8B2,
+  0xFFD4B28C,
+  0xFFA69C90,
 ];
 
 const presetColors = <int>[
-  0xFF4E9A7A, 0xFF7FCFAA, 0xFFD4956A, 0xFFE8C89A,
-  0xFF9CAAC6, 0xFFB2A3C4, 0xFFFF8A80, 0xFF4CAF50,
-  0xFF009688, 0xFF00BCD4, 0xFF03A9F4, 0xFF2196F3,
-  0xFF3F51B5, 0xFF673AB7, 0xFF9C27B0, 0xFFE91E63,
+  0xFF4E9A7A,
+  0xFF7FCFAA,
+  0xFFD4956A,
+  0xFFE8C89A,
+  0xFF9CAAC6,
+  0xFFB2A3C4,
+  0xFFFF8A80,
+  0xFF4CAF50,
+  0xFF009688,
+  0xFF00BCD4,
+  0xFF03A9F4,
+  0xFF2196F3,
+  0xFF3F51B5,
+  0xFF673AB7,
+  0xFF9C27B0,
+  0xFFE91E63,
   0xFF795548,
 ];
 
 const presetIcons = <String>[
-  '🏃', '💻', '😴', '🍽️', '📚',
-  '🏋️', '🎮', '🎵', '🏠', '💆',
-  '✍️', '🚗', '🤝', '📞', '🧘',
-  '🎨', '🛒', '☕', '🧹', '🎯',
+  'directions_run',
+  'computer',
+  'bedtime',
+  'restaurant',
+  'menu_book',
+  'fitness_center',
+  'movie',
+  'music',
+  'home',
+  'spa',
+  'edit_note',
+  'directions_car',
+  'groups',
+  'phone',
+  'language',
+  'palette',
+  'shopping_cart',
+  'local_cafe',
+  'cleaning_services',
+  'center_focus_strong',
 ];

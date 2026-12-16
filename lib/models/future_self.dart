@@ -45,7 +45,7 @@ class FutureSelfActivityItem {
       FutureSelfActivityItem(
         id: json['id'] as int? ?? 0,
         title: json['title'] as String? ?? '',
-        iconKey: json['iconKey'] as String? ?? '🎯',
+        iconKey: json['iconKey'] as String? ?? 'center_focus_strong',
         target: json['target'] as int? ?? 1,
         unit: HabitUnit.values.firstWhere(
           (u) => u.name == json['unit'],

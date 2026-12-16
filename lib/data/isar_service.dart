@@ -56,46 +56,46 @@ class IsarService {
       await isar.writeTxn(() async {
         await isar.presets.putAll([
           Preset()
-            ..name = 'Deepwork'
+            ..name = 'Fokus mendalam'
             ..colorValue =
                 presetColors[11] // Blue
-            ..iconKey = '💻'
+            ..iconKey = 'computer'
             ..createdAt = DateTime.now(),
           Preset()
-            ..name = 'Intentional Rest'
+            ..name = 'Istirahat'
             ..colorValue =
                 presetColors[15] // Pink
-            ..iconKey = '🧘'
+            ..iconKey = 'spa'
             ..createdAt = DateTime.now(),
           Preset()
-            ..name = 'Social activity'
+            ..name = 'Sosial'
             ..colorValue =
                 presetColors[2] // Orange
-            ..iconKey = '🤝'
+            ..iconKey = 'groups'
             ..createdAt = DateTime.now(),
           Preset()
-            ..name = 'Hobbies'
+            ..name = 'Hobi'
             ..colorValue =
                 presetColors[14] // Purple
-            ..iconKey = '🎨'
+            ..iconKey = 'palette'
             ..createdAt = DateTime.now(),
           Preset()
-            ..name = 'Exercise'
+            ..name = 'Olahraga'
             ..colorValue =
                 presetColors[7] // Green
-            ..iconKey = '🏃'
+            ..iconKey = 'directions_run'
             ..createdAt = DateTime.now(),
           Preset()
-            ..name = 'Wind down'
+            ..name = 'Menutup hari'
             ..colorValue =
                 presetColors[13] // Deep Purple
-            ..iconKey = '💆'
+            ..iconKey = 'spa'
             ..createdAt = DateTime.now(),
           Preset()
-            ..name = 'Sleep'
+            ..name = 'Tidur'
             ..colorValue =
                 presetColors[16] // Brown
-            ..iconKey = '😴'
+            ..iconKey = 'bedtime'
             ..createdAt = DateTime.now(),
         ]);
       });

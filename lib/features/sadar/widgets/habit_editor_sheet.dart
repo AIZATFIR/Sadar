@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme.dart';
 import '../../../models/habit.dart';
 import '../../../providers/sadar_providers.dart';
+import '../../../widgets/habit_icon.dart';
 import 'allowed_apps_selector_dialog.dart';
 import 'progression_editor_dialog.dart';
 
@@ -34,18 +35,18 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
   late int _focusMinutes;
 
   static const List<String> _popularIcons = [
-    '📖',
-    '💻',
-    '🏋️',
-    '🏃',
-    '🇫🇷',
-    '🧘',
-    '📚',
-    '✍️',
-    '💧',
-    '🥗',
-    '🎯',
-    '⚡',
+    'menu_book',
+    'computer',
+    'fitness_center',
+    'directions_run',
+    'language',
+    'spa',
+    'edit_note',
+    'water_drop',
+    'restaurant',
+    'center_focus_strong',
+    'bolt',
+    'timer',
   ];
 
   static const List<int> _colorOptions = [
@@ -64,7 +65,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
     final h = widget.habit;
     _nameCtrl = TextEditingController(text: h?.name ?? '');
     _iconCtrl = TextEditingController(
-      text: h?.iconKey.isNotEmpty == true ? h!.iconKey : '🎯',
+      text: h?.iconKey.isNotEmpty == true ? h!.iconKey : 'center_focus_strong',
     );
     _targetCtrl = TextEditingController(text: (h?.target ?? 20).toString());
     _hybridSetsCtrl = TextEditingController(
@@ -106,7 +107,9 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
 
     final habit = widget.habit ?? Habit();
     habit.name = name;
-    habit.iconKey = _iconCtrl.text.trim().isEmpty ? '•' : _iconCtrl.text.trim();
+    habit.iconKey = _iconCtrl.text.trim().isEmpty
+        ? 'center_focus_strong'
+        : _iconCtrl.text.trim();
     habit.target = target.clamp(1, 9999);
     habit.unit = _selectedUnit;
     habit.habitType = _habitType;
@@ -263,7 +266,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                       ),
                     ),
                     alignment: Alignment.center,
-                    child: Text(icon, style: const TextStyle(fontSize: 20)),
+                    child: HabitIcon(iconKey: icon, size: 20),
                   ),
                 );
               }).toList(),
@@ -274,7 +277,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
               textCapitalization: TextCapitalization.none,
               decoration: InputDecoration(
                 labelText: 'Simbol pilihanmu',
-                hintText: 'Ketik atau tempel emoji / simbol',
+                hintText: 'Ketik simbol',
                 prefixIcon: const Icon(Icons.auto_awesome_rounded),
                 suffixIcon: IconButton(
                   tooltip: 'Hapus simbol',
@@ -307,13 +310,13 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildTypeChip('timed', '⏱️ Timed (YPT)'),
+                  _buildTypeChip('timed', 'Timer'),
                   const SizedBox(width: 8),
-                  _buildTypeChip('count', '🔢 Count'),
+                  _buildTypeChip('count', 'Hitung'),
                   const SizedBox(width: 8),
-                  _buildTypeChip('progression', '🏋️ Bodybuilding'),
+                  _buildTypeChip('progression', 'Latihan'),
                   const SizedBox(width: 8),
-                  _buildTypeChip('hybrid', '⚡ Hybrid'),
+                  _buildTypeChip('hybrid', 'Campuran'),
                 ],
               ),
             ),

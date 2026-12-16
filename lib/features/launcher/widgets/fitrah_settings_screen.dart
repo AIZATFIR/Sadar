@@ -13,7 +13,8 @@ class FitrahSettingsScreen extends ConsumerStatefulWidget {
   const FitrahSettingsScreen({super.key});
 
   @override
-  ConsumerState<FitrahSettingsScreen> createState() => _FitrahSettingsScreenState();
+  ConsumerState<FitrahSettingsScreen> createState() =>
+      _FitrahSettingsScreenState();
 }
 
 class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
@@ -31,7 +32,11 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
         backgroundColor: Colors.black,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: Colors.white,
+            size: 22,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -95,7 +100,8 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
             ),
             _buildDropdownTile(
               title: 'Home Screen',
-              onTap: () => _showHomeCustomizationDialog(context, settings, notifier),
+              onTap: () =>
+                  _showHomeCustomizationDialog(context, settings, notifier),
             ),
             _buildDropdownTile(
               title: 'App Drawer',
@@ -129,7 +135,9 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
               title: 'Rate us on Play Store',
               onTap: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Terima kasih atas dukungannya! ⭐')),
+                  const SnackBar(
+                    content: Text('Terima kasih atas dukungannya.'),
+                  ),
                 );
               },
             ),
@@ -232,10 +240,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
     );
   }
 
-  Widget _buildPlainTile({
-    required String title,
-    required VoidCallback onTap,
-  }) {
+  Widget _buildPlainTile({required String title, required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -270,7 +275,9 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
                 title: 'Support via Email',
                 onTap: () async {
                   Navigator.pop(ctx);
-                  final uri = Uri.parse('mailto:aizatfir@gmail.com?subject=Fitrah%20Launcher%20Support');
+                  final uri = Uri.parse(
+                    'mailto:aizatfir@gmail.com?subject=Fitrah%20Launcher%20Support',
+                  );
                   if (await canLaunchUrl(uri)) launchUrl(uri);
                 },
               ),
@@ -278,7 +285,9 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
                 title: 'GitHub Repository',
                 onTap: () async {
                   Navigator.pop(ctx);
-                  final uri = Uri.parse('https://github.com/AIZATFIR/Fitrah-Launcher');
+                  final uri = Uri.parse(
+                    'https://github.com/AIZATFIR/Fitrah-Launcher',
+                  );
                   if (await canLaunchUrl(uri)) launchUrl(uri);
                 },
               ),
@@ -292,8 +301,6 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
       ),
     );
   }
-
-
 
   void _showHomeCustomizationDialog(
     BuildContext context,
@@ -316,7 +323,11 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
               children: [
                 const Text(
                   'Kustomisasi Tampilan Home',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 const Text(
@@ -348,8 +359,12 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
                           ),
                           child: const Center(
                             child: Text(
-                              '🕌 Waktu Sholat',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                              'Waktu Sholat',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
@@ -378,8 +393,12 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
                           ),
                           child: const Center(
                             child: Text(
-                              '⏱️ Focus Events',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                              'Focus Clock',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
@@ -392,7 +411,10 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
                   contentPadding: EdgeInsets.zero,
                   value: settings.showPrayerTimes,
                   activeColor: Colors.white,
-                  title: const Text('Tampilkan Baris Waktu Sholat', style: TextStyle(color: Colors.white, fontSize: 14)),
+                  title: const Text(
+                    'Tampilkan Baris Waktu Sholat',
+                    style: TextStyle(color: Colors.white, fontSize: 14),
+                  ),
                   onChanged: (v) {
                     notifier.togglePrayerTimes(v);
                     setLocal(() {});
@@ -402,7 +424,10 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
                   contentPadding: EdgeInsets.zero,
                   value: settings.showDate,
                   activeColor: Colors.white,
-                  title: const Text('Tampilkan Tanggal & Hijriah', style: TextStyle(color: Colors.white, fontSize: 14)),
+                  title: const Text(
+                    'Tampilkan Tanggal & Hijriah',
+                    style: TextStyle(color: Colors.white, fontSize: 14),
+                  ),
                   onChanged: (v) {
                     notifier.setClockFormat(showDate: v);
                     setLocal(() {});
@@ -412,11 +437,20 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    icon: const Icon(Icons.tune_rounded, size: 16, color: Colors.white),
-                    label: const Text('Buka Kustomisasi Lengkap', style: TextStyle(color: Colors.white)),
+                    icon: const Icon(
+                      Icons.tune_rounded,
+                      size: 16,
+                      color: Colors.white,
+                    ),
+                    label: const Text(
+                      'Buka Kustomisasi Lengkap',
+                      style: TextStyle(color: Colors.white),
+                    ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.white38),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
@@ -454,15 +488,25 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
               children: [
                 const Text(
                   'Pengaturan App Drawer',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _showAppIcons,
                   activeColor: Colors.white,
-                  title: const Text('Tampilkan Ikon Aplikasi', style: TextStyle(color: Colors.white, fontSize: 14)),
-                  subtitle: const Text('Menampilkan ikon warna-warni di samping nama aplikasi', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  title: const Text(
+                    'Tampilkan Ikon Aplikasi',
+                    style: TextStyle(color: Colors.white, fontSize: 14),
+                  ),
+                  subtitle: const Text(
+                    'Menampilkan ikon warna-warni di samping nama aplikasi',
+                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
                   onChanged: (val) {
                     setState(() => _showAppIcons = val);
                     setLocal(() {});
@@ -471,9 +515,18 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
                 const SizedBox(height: 12),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.swipe_up_rounded, color: Colors.white70),
-                  title: const Text('Cara Akses App Drawer', style: TextStyle(color: Colors.white, fontSize: 14)),
-                  subtitle: const Text('Geser ke atas dari layar utama atau ketuk tombol search lonjong di tengah layar.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  leading: const Icon(
+                    Icons.swipe_up_rounded,
+                    color: Colors.white70,
+                  ),
+                  title: const Text(
+                    'Cara Akses App Drawer',
+                    style: TextStyle(color: Colors.white, fontSize: 14),
+                  ),
+                  subtitle: const Text(
+                    'Geser ke atas dari layar utama atau ketuk tombol search lonjong di tengah layar.',
+                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
                 ),
               ],
             ),
@@ -499,33 +552,59 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.notifications_off_outlined, color: Colors.white, size: 20),
+                  Icon(
+                    Icons.notifications_off_outlined,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                   SizedBox(width: 10),
                   Text(
                     'Filter Gangguan Notifikasi',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               const Text(
                 'Fitrah Launcher membantu menjaga fokus Anda dengan menyaring notifikasi acak dari media sosial dan game selama jam produktif dan waktu ibadah.',
-                style: TextStyle(fontSize: 13, color: Colors.white70, height: 1.4),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.white70,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  icon: const Icon(Icons.security_rounded, size: 18, color: Colors.black),
-                  label: const Text('Buka Pengaturan Notifikasi HP', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                  icon: const Icon(
+                    Icons.security_rounded,
+                    size: 18,
+                    color: Colors.black,
+                  ),
+                  label: const Text(
+                    'Buka Pengaturan Notifikasi HP',
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   onPressed: () {
                     Navigator.pop(ctx);
-                    ref.read(appLauncherServiceProvider).openNotificationListenerSettings();
+                    ref
+                        .read(appLauncherServiceProvider)
+                        .openNotificationListenerSettings();
                   },
                 ),
               ),
@@ -556,7 +635,11 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
                   SizedBox(width: 10),
                   Text(
                     'Mulai Sesi Fokus Sadar (YPT)',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                 ],
               ),
@@ -568,23 +651,61 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
               const SizedBox(height: 16),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.flash_on_rounded, color: Colors.amber),
-                title: const Text('25 Menit (Pomodoro Sprint)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Fokus singkat terarah', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                onTap: () => _launchFocusSession(context, 25, 'Pomodoro Sprint'),
+                leading: const Icon(
+                  Icons.flash_on_rounded,
+                  color: Colors.amber,
+                ),
+                title: const Text(
+                  '25 Menit (Pomodoro Sprint)',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Fokus singkat terarah',
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+                onTap: () =>
+                    _launchFocusSession(context, 25, 'Pomodoro Sprint'),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.psychology_rounded, color: Color(0xFF38BDF8)),
-                title: const Text('50 Menit (Deep Work)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Ideal untuk belajar / ngoding', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                onTap: () => _launchFocusSession(context, 50, 'Deep Work Session'),
+                leading: const Icon(
+                  Icons.psychology_rounded,
+                  color: Color(0xFF38BDF8),
+                ),
+                title: const Text(
+                  '50 Menit (Deep Work)',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Ideal untuk belajar / ngoding',
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+                onTap: () =>
+                    _launchFocusSession(context, 50, 'Deep Work Session'),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.all_inclusive_rounded, color: Color(0xFF34D399)),
-                title: const Text('90 Menit (Flow State)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Siklus ritme ultradian optimal', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                leading: const Icon(
+                  Icons.all_inclusive_rounded,
+                  color: Color(0xFF34D399),
+                ),
+                title: const Text(
+                  '90 Menit (Flow State)',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Siklus ritme ultradian optimal',
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                ),
                 onTap: () => _launchFocusSession(context, 90, 'Flow State'),
               ),
             ],
@@ -632,7 +753,11 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
                   SizedBox(width: 10),
                   Text(
                     'Panduan Gestur Launcher',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                 ],
               ),
@@ -690,7 +815,11 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
@@ -705,8 +834,8 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen> {
   }
 
   void _showFontPicker(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Font Montserrat aktif.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Font Montserrat aktif.')));
   }
 }

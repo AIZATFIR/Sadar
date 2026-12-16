@@ -139,7 +139,7 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                     .read(notificationServiceProvider)
                     .showNotification(
                       id: widget.habit.id,
-                      title: 'Waktu Selesai! 🎯',
+                      title: 'Waktu selesai',
                       body: 'Target "${widget.habit.name}" telah tercapai!',
                     );
               } catch (_) {}
@@ -421,11 +421,11 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView>
                           const SizedBox(height: 8),
                           Text(
                             _isCompleted
-                                ? '🎉 Target Tercapai! Alhamdulillah'
+                                ? 'Target tercapai. Alhamdulillah.'
                                 : (_isPaused
-                                      ? '⏸️ Sesi Dijeda'
+                                      ? 'Sesi dijeda'
                                       : (_isOverdue
-                                            ? '🔥 Waktu Tambahan Ekstra Fokus'
+                                            ? 'Waktu tambahan'
                                             : 'Tetap fokus & sadar')),
                             style: TextStyle(
                               fontSize: 14,

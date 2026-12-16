@@ -4,12 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme.dart';
 import '../../models/preset.dart';
 import '../../providers/providers.dart';
+import '../../widgets/habit_icon.dart';
 import '../../widgets/color_swatch_picker.dart';
 
-Future<void> showPresetFormSheet(
-  BuildContext context, {
-  Preset? existing,
-}) =>
+Future<void> showPresetFormSheet(BuildContext context, {Preset? existing}) =>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -87,9 +85,14 @@ class _PresetFormState extends ConsumerState<_PresetForm> {
             children: [
               if (widget.existing != null)
                 TextButton.icon(
-                  icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                  label: const Text('Delete',
-                      style: TextStyle(color: Colors.redAccent)),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.redAccent,
+                  ),
+                  label: const Text(
+                    'Delete',
+                    style: TextStyle(color: Colors.redAccent),
+                  ),
                   onPressed: () async {
                     await ref
                         .read(presetRepoProvider)
@@ -153,7 +156,7 @@ class _IconPicker extends StatelessWidget {
             child: const Icon(Icons.close, size: 16, color: AppPalette.textDim),
           ),
         ),
-        // "Custom emoji" option
+        // Custom symbol remains optional; presets use native icons by default.
         GestureDetector(
           onTap: () async {
             final customEmoji = await showDialog<String>(
@@ -162,17 +165,29 @@ class _IconPicker extends StatelessWidget {
                 final ctrl = TextEditingController();
                 return AlertDialog(
                   backgroundColor: AppPalette.card,
-                  title: const Text('Custom Emoji', style: TextStyle(fontSize: 16)),
+                  title: const Text(
+                    'Simbol khusus',
+                    style: TextStyle(fontSize: 16),
+                  ),
                   content: TextField(
                     controller: ctrl,
                     autofocus: true,
                     maxLength: 2,
-                    decoration: const InputDecoration(hintText: '😀', border: OutlineInputBorder()),
+                    decoration: const InputDecoration(
+                      labelText: 'Simbol',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('Cancel'),
+                    ),
                     FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: AppPalette.accent, foregroundColor: Colors.black),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppPalette.accent,
+                        foregroundColor: Colors.black,
+                      ),
                       onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
                       child: const Text('OK'),
                     ),
@@ -194,7 +209,10 @@ class _IconPicker extends StatelessWidget {
             child: const Icon(Icons.add, size: 20, color: AppPalette.textDim),
           ),
         ),
-        ...[if (value != null && !presetIcons.contains(value)) value!, ...presetIcons].map((icon) {
+        ...[
+          if (value != null && !presetIcons.contains(value)) value!,
+          ...presetIcons,
+        ].map((icon) {
           final selected = value == icon;
           return GestureDetector(
             onTap: () => onChanged(icon),
@@ -211,7 +229,7 @@ class _IconPicker extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Center(child: Text(icon, style: const TextStyle(fontSize: 20))),
+              child: Center(child: HabitIcon(iconKey: icon, size: 20)),
             ),
           );
         }),

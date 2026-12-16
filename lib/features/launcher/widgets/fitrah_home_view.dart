@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../core/time_math.dart';
 import '../../../models/activity.dart';
 import '../../../providers/providers.dart';
+import '../../../widgets/habit_icon.dart';
 import '../models/launcher_settings.dart';
 import '../providers/launcher_settings_provider.dart';
 import '../services/app_launcher_service.dart';
@@ -109,7 +110,10 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
     );
   }
 
-  void _showEditPrayersSheet(LauncherSettings settings, LauncherSettingsNotifier notifier) {
+  void _showEditPrayersSheet(
+    LauncherSettings settings,
+    LauncherSettingsNotifier notifier,
+  ) {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF161618),
@@ -125,7 +129,11 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
             children: [
               const Text(
                 'Waktu Sholat',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -137,12 +145,36 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  _prayerEditTile('Fajr', settings.prayerSubuh, (val) => notifier.setPrayerTime('subuh', val)),
-                  _prayerEditTile('Sunrise', settings.prayerSyuruq, (val) => notifier.setPrayerTime('syuruq', val)),
-                  _prayerEditTile('Dhuhr', settings.prayerDzuhur, (val) => notifier.setPrayerTime('dzuhur', val)),
-                  _prayerEditTile('Asr', settings.prayerAshar, (val) => notifier.setPrayerTime('ashar', val)),
-                  _prayerEditTile('Maghrib', settings.prayerMaghrib, (val) => notifier.setPrayerTime('maghrib', val)),
-                  _prayerEditTile('Isha', settings.prayerIsya, (val) => notifier.setPrayerTime('isya', val)),
+                  _prayerEditTile(
+                    'Fajr',
+                    settings.prayerSubuh,
+                    (val) => notifier.setPrayerTime('subuh', val),
+                  ),
+                  _prayerEditTile(
+                    'Sunrise',
+                    settings.prayerSyuruq,
+                    (val) => notifier.setPrayerTime('syuruq', val),
+                  ),
+                  _prayerEditTile(
+                    'Dhuhr',
+                    settings.prayerDzuhur,
+                    (val) => notifier.setPrayerTime('dzuhur', val),
+                  ),
+                  _prayerEditTile(
+                    'Asr',
+                    settings.prayerAshar,
+                    (val) => notifier.setPrayerTime('ashar', val),
+                  ),
+                  _prayerEditTile(
+                    'Maghrib',
+                    settings.prayerMaghrib,
+                    (val) => notifier.setPrayerTime('maghrib', val),
+                  ),
+                  _prayerEditTile(
+                    'Isha',
+                    settings.prayerIsya,
+                    (val) => notifier.setPrayerTime('isya', val),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -153,11 +185,18 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
     );
   }
 
-  Widget _prayerEditTile(String name, String currentTime, ValueChanged<String> onSaved) {
+  Widget _prayerEditTile(
+    String name,
+    String currentTime,
+    ValueChanged<String> onSaved,
+  ) {
     return InkWell(
       onTap: () async {
         final parts = currentTime.split(':');
-        final initial = TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+        final initial = TimeOfDay(
+          hour: int.parse(parts[0]),
+          minute: int.parse(parts[1]),
+        );
         final picked = await showTimePicker(
           context: context,
           initialTime: initial,
@@ -179,9 +218,19 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
         ),
         child: Column(
           children: [
-            Text(name, style: const TextStyle(fontSize: 12, color: Colors.white70)),
+            Text(
+              name,
+              style: const TextStyle(fontSize: 12, color: Colors.white70),
+            ),
             const SizedBox(height: 4),
-            Text(currentTime, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white)),
+            Text(
+              currentTime,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
           ],
         ),
       ),
@@ -203,7 +252,10 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
     // Identify 2-4 pinned favorite apps to show at bottom-left
     List<InstalledApp> pinnedApps = [];
     appsAsync.whenData((allApps) {
-      pinnedApps = allApps.where((app) => favoritePackages.contains(app.packageName)).take(4).toList();
+      pinnedApps = allApps
+          .where((app) => favoritePackages.contains(app.packageName))
+          .take(4)
+          .toList();
       if (pinnedApps.isEmpty && allApps.isNotEmpty) {
         pinnedApps = allApps.take(2).toList();
       }
@@ -229,9 +281,7 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
           // Dark overlay for readability
           if (!isAmoled)
             Positioned.fill(
-              child: Container(
-                color: Colors.black.withOpacity(0.35),
-              ),
+              child: Container(color: Colors.black.withOpacity(0.35)),
             ),
 
           // 2. Main Content
@@ -243,16 +293,26 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                 children: [
                   // Top Date & Hijri Card with Hamburger Menu
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withOpacity(0.32), width: 1.2),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.32),
+                        width: 1.2,
+                      ),
                       color: Colors.black.withOpacity(0.4),
                     ),
                     child: Row(
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 22),
+                          icon: const Icon(
+                            Icons.menu_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
                           onPressed: _openSettings,
                         ),
                         const SizedBox(width: 6),
@@ -261,7 +321,9 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                DateFormat('EEEE, d MMMM yyyy').format(_currentTime),
+                                DateFormat(
+                                  'EEEE, d MMMM yyyy',
+                                ).format(_currentTime),
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -282,7 +344,11 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.pie_chart_outline_rounded, color: Colors.white70, size: 20),
+                          icon: const Icon(
+                            Icons.pie_chart_outline_rounded,
+                            color: Colors.white70,
+                            size: 20,
+                          ),
                           tooltip: 'Focus Clock',
                           onPressed: widget.onOpenFocusClock,
                         ),
@@ -301,7 +367,12 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                   if (settings.widgetDisplayMode == 'focus_clock')
                     _buildFocusClockEventsGrid(activities)
                   else
-                    _buildPrayerTimesGrid(settings, notifier, activePrayer, nextPrayerInfo),
+                    _buildPrayerTimesGrid(
+                      settings,
+                      notifier,
+                      activePrayer,
+                      nextPrayerInfo,
+                    ),
 
                   const SizedBox(height: 12),
 
@@ -320,11 +391,15 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                               color: Colors.black.withOpacity(0.35),
                               blurRadius: 10,
                               offset: const Offset(0, 3),
-                            )
+                            ),
                           ],
                         ),
                         child: const Center(
-                          child: Icon(Icons.search_rounded, color: Colors.black87, size: 18),
+                          child: Icon(
+                            Icons.search_rounded,
+                            color: Colors.black87,
+                            size: 18,
+                          ),
                         ),
                       ),
                     ),
@@ -368,7 +443,9 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: pinnedApps.isNotEmpty
-                          ? pinnedApps.map((app) => _buildPinnedAppRow(app)).toList()
+                          ? pinnedApps
+                                .map((app) => _buildPinnedAppRow(app))
+                                .toList()
                           : [
                               _buildDefaultPinnedItem('Substack'),
                               _buildDefaultPinnedItem('Bayyinah'),
@@ -381,7 +458,11 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.phone_rounded, color: Colors.white, size: 24),
+                        icon: const Icon(
+                          Icons.phone_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
                         tooltip: 'Telepon',
                         onPressed: () {
                           HapticFeedback.lightImpact();
@@ -389,7 +470,11 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                         },
                       ),
                       IconButton(
-                        icon: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 24),
+                        icon: const Icon(
+                          Icons.camera_alt_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
                         tooltip: 'Kamera',
                         onPressed: () {
                           HapticFeedback.lightImpact();
@@ -407,7 +492,10 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
     );
   }
 
-  Widget _buildModeSwitcher(LauncherSettings settings, LauncherSettingsNotifier notifier) {
+  Widget _buildModeSwitcher(
+    LauncherSettings settings,
+    LauncherSettingsNotifier notifier,
+  ) {
     final isFocusClock = settings.widgetDisplayMode == 'focus_clock';
     return Row(
       children: [
@@ -416,13 +504,16 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
           decoration: BoxDecoration(
             color: Colors.black.withOpacity(0.45),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withOpacity(0.25), width: 1.1),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.25),
+              width: 1.1,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildSegmentTab(
-                title: '🕌 Sholat',
+                title: 'Sholat',
                 isSelected: !isFocusClock,
                 onTap: () {
                   HapticFeedback.selectionClick();
@@ -431,7 +522,7 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
               ),
               const SizedBox(width: 4),
               _buildSegmentTab(
-                title: '⏱️ Focus Clock',
+                title: 'Focus Clock',
                 isSelected: isFocusClock,
                 onTap: () {
                   HapticFeedback.selectionClick();
@@ -458,11 +549,19 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.open_in_new_rounded, size: 13, color: Colors.white70),
+                  Icon(
+                    Icons.open_in_new_rounded,
+                    size: 13,
+                    color: Colors.white70,
+                  ),
                   SizedBox(width: 4),
                   Text(
                     'Buka Clock',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
                   ),
                 ],
               ),
@@ -470,7 +569,11 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
           )
         else
           IconButton(
-            icon: const Icon(Icons.tune_rounded, color: Colors.white70, size: 18),
+            icon: const Icon(
+              Icons.tune_rounded,
+              color: Colors.white70,
+              size: 18,
+            ),
             tooltip: 'Ubah Waktu Sholat',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -491,9 +594,13 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white.withOpacity(0.25) : Colors.transparent,
+          color: isSelected
+              ? Colors.white.withOpacity(0.25)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
-          border: isSelected ? Border.all(color: Colors.white.withOpacity(0.4), width: 1) : null,
+          border: isSelected
+              ? Border.all(color: Colors.white.withOpacity(0.4), width: 1)
+              : null,
         ),
         child: Text(
           title,
@@ -520,29 +627,59 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
         children: [
           Row(
             children: [
-              _buildPrayerPill('Fajr', settings.prayerSubuh, isCurrent: activePrayer == 'Fajr'),
+              _buildPrayerPill(
+                'Fajr',
+                settings.prayerSubuh,
+                isCurrent: activePrayer == 'Fajr',
+              ),
               const SizedBox(width: 8),
-              _buildPrayerPill('Sunrise', settings.prayerSyuruq, isCurrent: activePrayer == 'Sunrise'),
+              _buildPrayerPill(
+                'Sunrise',
+                settings.prayerSyuruq,
+                isCurrent: activePrayer == 'Sunrise',
+              ),
               const SizedBox(width: 8),
-              _buildPrayerPill('Dhuhr', settings.prayerDzuhur, isCurrent: activePrayer == 'Dhuhr'),
+              _buildPrayerPill(
+                'Dhuhr',
+                settings.prayerDzuhur,
+                isCurrent: activePrayer == 'Dhuhr',
+              ),
               const SizedBox(width: 8),
-              _buildPrayerPill('Asr', settings.prayerAshar, isCurrent: activePrayer == 'Asr'),
+              _buildPrayerPill(
+                'Asr',
+                settings.prayerAshar,
+                isCurrent: activePrayer == 'Asr',
+              ),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              _buildPrayerPill('Maghrib', settings.prayerMaghrib, isCurrent: activePrayer == 'Maghrib'),
+              _buildPrayerPill(
+                'Maghrib',
+                settings.prayerMaghrib,
+                isCurrent: activePrayer == 'Maghrib',
+              ),
               const SizedBox(width: 8),
-              _buildPrayerPill('Isha', settings.prayerIsya, isCurrent: activePrayer == 'Isha'),
+              _buildPrayerPill(
+                'Isha',
+                settings.prayerIsya,
+                isCurrent: activePrayer == 'Isha',
+              ),
               const SizedBox(width: 8),
               Expanded(
                 flex: 2,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 12,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.white.withOpacity(0.35), width: 1.2),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.35),
+                      width: 1.2,
+                    ),
                     color: Colors.black.withOpacity(0.4),
                   ),
                   child: Column(
@@ -586,7 +723,10 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withOpacity(0.28), width: 1.1),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.28),
+              width: 1.1,
+            ),
             color: Colors.black.withOpacity(0.4),
           ),
           child: Row(
@@ -597,7 +737,11 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                   color: Colors.white.withOpacity(0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.add_task_rounded, color: Colors.white, size: 20),
+                child: const Icon(
+                  Icons.add_task_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -606,17 +750,28 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                   children: [
                     const Text(
                       'Belum Ada Event Focus Clock',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Ketuk untuk membuat jadwal blok fokus hari ini',
-                      style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.7)),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.white.withOpacity(0.7),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white54, size: 14),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: Colors.white54,
+                size: 14,
+              ),
             ],
           ),
         ),
@@ -625,7 +780,12 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
 
     final currentMinute = _currentTime.hour * 60 + _currentTime.minute;
     final sorted = List<Activity>.from(activities)
-      ..sort((a, b) => toUiMinute(a.startMinute, a.ampmHalf).compareTo(toUiMinute(b.startMinute, b.ampmHalf)));
+      ..sort(
+        (a, b) => toUiMinute(
+          a.startMinute,
+          a.ampmHalf,
+        ).compareTo(toUiMinute(b.startMinute, b.ampmHalf)),
+      );
 
     Activity? activeActivity;
     for (final a in sorted) {
@@ -668,7 +828,9 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                   width: 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: activeActivity != null ? const Color(0xFF10B981) : Colors.amber,
+                    color: activeActivity != null
+                        ? const Color(0xFF10B981)
+                        : Colors.amber,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -678,8 +840,8 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                     activeActivity != null
                         ? 'Aktif: ${activeActivity.title}'
                         : (upcoming.isNotEmpty
-                            ? 'Berikutnya: ${upcoming.first.title}'
-                            : 'Semua event hari ini telah selesai ✨'),
+                              ? 'Berikutnya: ${upcoming.first.title}'
+                              : 'Semua kegiatan selesai'),
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -691,29 +853,43 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                 ),
                 const SizedBox(width: 8),
                 if (activeActivity != null) ...[
-                  Builder(builder: (ctx) {
-                    final remaining = toUiMinute(activeActivity!.endMinute, activeActivity.ampmHalf) - currentMinute;
-                    return Text(
-                      '${remaining}m tersisa',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF34D399),
-                      ),
-                    );
-                  }),
+                  Builder(
+                    builder: (ctx) {
+                      final remaining =
+                          toUiMinute(
+                            activeActivity!.endMinute,
+                            activeActivity.ampmHalf,
+                          ) -
+                          currentMinute;
+                      return Text(
+                        '${remaining}m tersisa',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF34D399),
+                        ),
+                      );
+                    },
+                  ),
                 ] else if (upcoming.isNotEmpty) ...[
-                  Builder(builder: (ctx) {
-                    final diff = toUiMinute(upcoming.first.startMinute, upcoming.first.ampmHalf) - currentMinute;
-                    return Text(
-                      'dlm ${diff}m',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white.withOpacity(0.75),
-                      ),
-                    );
-                  }),
+                  Builder(
+                    builder: (ctx) {
+                      final diff =
+                          toUiMinute(
+                            upcoming.first.startMinute,
+                            upcoming.first.ampmHalf,
+                          ) -
+                          currentMinute;
+                      return Text(
+                        'dlm ${diff}m',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white.withOpacity(0.75),
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ],
             ),
@@ -725,11 +901,13 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
         // Grid of 3-4 upcoming or current event pills
         Row(
           children: [
-            for (int i = 0; i < (sorted.length > 3 ? 3 : sorted.length); i++) ...[
+            for (
+              int i = 0;
+              i < (sorted.length > 3 ? 3 : sorted.length);
+              i++
+            ) ...[
               if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: _buildEventPill(sorted[i], currentMinute),
-              ),
+              Expanded(child: _buildEventPill(sorted[i], currentMinute)),
             ],
           ],
         ),
@@ -740,7 +918,8 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
   Widget _buildEventPill(Activity a, int currentMinute) {
     final start = toUiMinute(a.startMinute, a.ampmHalf);
     final end = toUiMinute(a.endMinute, a.ampmHalf);
-    final isCurrent = start <= currentMinute && currentMinute < end && !a.isCompleted;
+    final isCurrent =
+        start <= currentMinute && currentMinute < end && !a.isCompleted;
     final timeStr = formatMinuteOfHalf(a.startMinute, a.ampmHalf, is24h: true);
 
     return GestureDetector(
@@ -752,12 +931,16 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
           border: Border.all(
             color: isCurrent
                 ? Colors.white
-                : (a.isCompleted ? Colors.white24 : Colors.white.withOpacity(0.28)),
+                : (a.isCompleted
+                      ? Colors.white24
+                      : Colors.white.withOpacity(0.28)),
             width: isCurrent ? 1.4 : 1.0,
           ),
           color: isCurrent
               ? Colors.white.withOpacity(0.22)
-              : (a.isCompleted ? Colors.black.withOpacity(0.2) : Colors.black.withOpacity(0.4)),
+              : (a.isCompleted
+                    ? Colors.black.withOpacity(0.2)
+                    : Colors.black.withOpacity(0.4)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -768,7 +951,7 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                 if (a.iconKey != null && a.iconKey!.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(right: 3),
-                    child: Text(a.iconKey!, style: const TextStyle(fontSize: 11)),
+                    child: HabitIcon(iconKey: a.iconKey!, size: 13),
                   ),
                 Flexible(
                   child: Text(
@@ -776,8 +959,12 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
-                      color: a.isCompleted ? Colors.white38 : Colors.white.withOpacity(0.9),
-                      decoration: a.isCompleted ? TextDecoration.lineThrough : null,
+                      color: a.isCompleted
+                          ? Colors.white38
+                          : Colors.white.withOpacity(0.9),
+                      decoration: a.isCompleted
+                          ? TextDecoration.lineThrough
+                          : null,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -810,7 +997,9 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
             color: isCurrent ? Colors.white : Colors.white.withOpacity(0.28),
             width: isCurrent ? 1.5 : 1.1,
           ),
-          color: isCurrent ? Colors.white.withOpacity(0.22) : Colors.black.withOpacity(0.4),
+          color: isCurrent
+              ? Colors.white.withOpacity(0.22)
+              : Colors.black.withOpacity(0.4),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

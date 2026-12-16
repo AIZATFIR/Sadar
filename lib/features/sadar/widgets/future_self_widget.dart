@@ -782,9 +782,7 @@ class FutureSelfWidget extends ConsumerWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              next != null
-                  ? '${next.iconKey} ${next.title}'
-                  : '✨ Semua Selesai',
+              next != null ? next.title : 'Semua selesai',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(

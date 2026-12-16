@@ -109,7 +109,7 @@ class Habit {
   int syncRevision = 0;
 
   late String name;
-  String iconKey = '🎯'; // emoji symbol
+  String iconKey = 'center_focus_strong';
   int target = 20; // target quantity (e.g. 20 for 20m, 1 for 1 session)
 
   @enumerated

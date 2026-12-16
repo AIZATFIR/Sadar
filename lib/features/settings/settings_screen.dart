@@ -1004,7 +1004,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const Divider(),
                 const _Section(title: 'Clock Face Theme'),
                 RadioListTile<int>(
-                  title: const Text('📖 Pastel Book (Parchment & Inked Serif)'),
+                  title: const Text('Bookpaper'),
                   subtitle: const Text(
                     'Calming muted pastel tones, zero glare, ultra lightweight',
                   ),
@@ -1742,7 +1742,7 @@ class _AiConfigTileState extends State<_AiConfigTile> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '🔗 ${_apiKeyGuides[_selectedPreset]!.$1}',
+                      _apiKeyGuides[_selectedPreset]!.$1,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1830,7 +1830,7 @@ class _AiConfigTileState extends State<_AiConfigTile> {
               ),
               const Spacer(),
               const Text(
-                '💡 Google AI = gratis · Groq = tercepat',
+                'Google AI gratis · Groq tercepat',
                 style: TextStyle(fontSize: 11, color: AppPalette.textDim),
               ),
             ],

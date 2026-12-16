@@ -89,7 +89,10 @@ class _LauncherCustomizationSheetState
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
                     child: Text(
                       'Pilih Aplikasi untuk Slot ${slotIndex + 1}',
                       style: const TextStyle(
@@ -106,8 +109,10 @@ class _LauncherCustomizationSheetState
                         return ListView.separated(
                           controller: scrollCtrl,
                           itemCount: apps.length,
-                          separatorBuilder: (_, __) =>
-                              const Divider(color: AppPalette.stroke, height: 1),
+                          separatorBuilder: (_, __) => const Divider(
+                            color: AppPalette.stroke,
+                            height: 1,
+                          ),
                           itemBuilder: (context, i) {
                             final app = apps[i];
                             final isSelected = app.packageName == currentPkg;
@@ -122,7 +127,9 @@ class _LauncherCustomizationSheetState
                                 ),
                                 child: Center(
                                   child: Text(
-                                    app.appName.isNotEmpty ? app.appName[0].toUpperCase() : '?',
+                                    app.appName.isNotEmpty
+                                        ? app.appName[0].toUpperCase()
+                                        : '?',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: AppPalette.accent,
@@ -134,18 +141,29 @@ class _LauncherCustomizationSheetState
                                 app.appName,
                                 style: TextStyle(
                                   fontSize: 14,
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                  color: isSelected ? AppPalette.accent : AppPalette.text,
+                                  fontWeight: isSelected
+                                      ? FontWeight.bold
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? AppPalette.accent
+                                      : AppPalette.text,
                                 ),
                               ),
                               subtitle: Text(
                                 app.packageName,
-                                style: const TextStyle(fontSize: 10, color: AppPalette.textDim),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: AppPalette.textDim,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               trailing: isSelected
-                                  ? const Icon(Icons.check_circle_rounded, color: AppPalette.accent, size: 18)
+                                  ? const Icon(
+                                      Icons.check_circle_rounded,
+                                      color: AppPalette.accent,
+                                      size: 18,
+                                    )
                                   : null,
                               onTap: () {
                                 HapticFeedback.lightImpact();
@@ -158,7 +176,8 @@ class _LauncherCustomizationSheetState
                           },
                         );
                       },
-                      loading: () => const Center(child: CircularProgressIndicator()),
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
                       error: (e, _) => Center(child: Text('Error: $e')),
                     ),
                   ),
@@ -204,7 +223,11 @@ class _LauncherCustomizationSheetState
               // Title
               Row(
                 children: [
-                  const Icon(Icons.tune_rounded, color: AppPalette.accent, size: 22),
+                  const Icon(
+                    Icons.tune_rounded,
+                    color: AppPalette.accent,
+                    size: 22,
+                  ),
                   const SizedBox(width: 10),
                   const Text(
                     'PENGATURAN FITRAH LAUNCHER',
@@ -217,7 +240,11 @@ class _LauncherCustomizationSheetState
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: AppPalette.textDim, size: 20),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppPalette.textDim,
+                      size: 20,
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -230,25 +257,39 @@ class _LauncherCustomizationSheetState
                 decoration: BoxDecoration(
                   color: AppPalette.bg,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppPalette.accent.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: AppPalette.accent.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.home_filled, size: 18, color: AppPalette.accent),
+                        Icon(
+                          Icons.home_filled,
+                          size: 18,
+                          color: AppPalette.accent,
+                        ),
                         SizedBox(width: 8),
                         Text(
                           'Aplikasi Beranda Utama',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppPalette.text),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppPalette.text,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
                     const Text(
                       'Jadikan Fitrah Launcher sebagai launcher default HP Android agar aktif setiap menekan tombol Home.',
-                      style: TextStyle(fontSize: 12, color: AppPalette.textDim, height: 1.3),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppPalette.textDim,
+                        height: 1.3,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
@@ -258,16 +299,23 @@ class _LauncherCustomizationSheetState
                           backgroundColor: AppPalette.accent,
                           foregroundColor: const Color(0xFF0F0F1A),
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                         onPressed: () {
                           HapticFeedback.mediumImpact();
-                          ref.read(appLauncherServiceProvider).openHomeSettings();
+                          ref
+                              .read(appLauncherServiceProvider)
+                              .openHomeSettings();
                         },
                         icon: const Icon(Icons.launch_rounded, size: 16),
                         label: const Text(
                           'Buka Pengaturan Home App Android',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -314,16 +362,20 @@ class _LauncherCustomizationSheetState
                           color: color,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: isSelected ? AppPalette.accent : AppPalette.stroke,
+                            color: isSelected
+                                ? AppPalette.accent
+                                : AppPalette.stroke,
                             width: isSelected ? 2 : 1,
                           ),
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: AppPalette.accent.withValues(alpha: 0.25),
+                                    color: AppPalette.accent.withValues(
+                                      alpha: 0.25,
+                                    ),
                                     blurRadius: 8,
                                     spreadRadius: 1,
-                                  )
+                                  ),
                                 ]
                               : null,
                         ),
@@ -331,7 +383,11 @@ class _LauncherCustomizationSheetState
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             if (isSelected)
-                              const Icon(Icons.check_circle_rounded, color: AppPalette.accent, size: 20)
+                              const Icon(
+                                Icons.check_circle_rounded,
+                                color: AppPalette.accent,
+                                size: 20,
+                              )
                             else
                               Container(
                                 width: 14,
@@ -347,8 +403,12 @@ class _LauncherCustomizationSheetState
                               preset['label'] as String,
                               style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                color: isSelected ? AppPalette.accent : AppPalette.text,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? AppPalette.accent
+                                    : AppPalette.text,
                               ),
                               textAlign: TextAlign.center,
                               maxLines: 2,
@@ -366,7 +426,10 @@ class _LauncherCustomizationSheetState
 
               // Custom Wallpaper Image Option
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: AppPalette.bg,
                   borderRadius: BorderRadius.circular(12),
@@ -378,12 +441,20 @@ class _LauncherCustomizationSheetState
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.image_outlined, size: 18, color: AppPalette.accent),
+                    const Icon(
+                      Icons.image_outlined,
+                      size: 18,
+                      color: AppPalette.accent,
+                    ),
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
                         'Wallpaper Gambar Kustom',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppPalette.text),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppPalette.text,
+                        ),
                       ),
                     ),
                     TextButton(
@@ -391,8 +462,14 @@ class _LauncherCustomizationSheetState
                         _showCustomImageDialog(context, notifier, settings);
                       },
                       child: Text(
-                        settings.wallpaperType == 'custom_image' ? 'Ubah URL / Gambar' : 'Pilih Gambar',
-                        style: const TextStyle(fontSize: 12, color: AppPalette.accent, fontWeight: FontWeight.bold),
+                        settings.wallpaperType == 'custom_image'
+                            ? 'Ubah URL / Gambar'
+                            : 'Pilih Gambar',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppPalette.accent,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -411,7 +488,11 @@ class _LauncherCustomizationSheetState
                   const Spacer(),
                   Text(
                     '${(settings.wallpaperDimming * 100).round()}%',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.accent),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: AppPalette.accent,
+                    ),
                   ),
                 ],
               ),
@@ -439,7 +520,11 @@ class _LauncherCustomizationSheetState
                   const Spacer(),
                   Text(
                     '${settings.wallpaperBlur.round()}px',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.accent),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: AppPalette.accent,
+                    ),
                   ),
                 ],
               ),
@@ -486,7 +571,10 @@ class _LauncherCustomizationSheetState
                         onTap: () => _openDockSlotPicker(index, pkg),
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: AppPalette.bg,
                             borderRadius: BorderRadius.circular(12),
@@ -496,14 +584,25 @@ class _LauncherCustomizationSheetState
                             children: [
                               Text(
                                 'Slot ${index + 1}',
-                                style: const TextStyle(fontSize: 9, color: AppPalette.textDim),
+                                style: const TextStyle(
+                                  fontSize: 9,
+                                  color: AppPalette.textDim,
+                                ),
                               ),
                               const SizedBox(height: 4),
-                              Icon(_getSlotIcon(pkg, index), size: 20, color: AppPalette.accent),
+                              Icon(
+                                _getSlotIcon(pkg, index),
+                                size: 20,
+                                color: AppPalette.accent,
+                              ),
                               const SizedBox(height: 4),
                               Text(
                                 slotLabel,
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppPalette.text),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppPalette.text,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -544,37 +643,49 @@ class _LauncherCustomizationSheetState
                   children: [
                     const Text(
                       'Tampilan Widget Utama Beranda:',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppPalette.textDim),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppPalette.textDim,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
                         Expanded(
                           child: InkWell(
-                            onTap: () => notifier.setWidgetDisplayMode('prayer'),
+                            onTap: () =>
+                                notifier.setWidgetDisplayMode('prayer'),
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 9),
                               decoration: BoxDecoration(
-                                color: settings.widgetDisplayMode != 'focus_clock'
+                                color:
+                                    settings.widgetDisplayMode != 'focus_clock'
                                     ? AppPalette.accent.withValues(alpha: 0.15)
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: settings.widgetDisplayMode != 'focus_clock'
+                                  color:
+                                      settings.widgetDisplayMode !=
+                                          'focus_clock'
                                       ? AppPalette.accent
                                       : AppPalette.stroke,
                                 ),
                               ),
                               child: Center(
                                 child: Text(
-                                  '🕌 Waktu Sholat',
+                                  'Waktu Sholat',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    fontWeight: settings.widgetDisplayMode != 'focus_clock'
+                                    fontWeight:
+                                        settings.widgetDisplayMode !=
+                                            'focus_clock'
                                         ? FontWeight.bold
                                         : FontWeight.normal,
-                                    color: settings.widgetDisplayMode != 'focus_clock'
+                                    color:
+                                        settings.widgetDisplayMode !=
+                                            'focus_clock'
                                         ? AppPalette.accent
                                         : AppPalette.textDim,
                                   ),
@@ -586,30 +697,38 @@ class _LauncherCustomizationSheetState
                         const SizedBox(width: 8),
                         Expanded(
                           child: InkWell(
-                            onTap: () => notifier.setWidgetDisplayMode('focus_clock'),
+                            onTap: () =>
+                                notifier.setWidgetDisplayMode('focus_clock'),
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 9),
                               decoration: BoxDecoration(
-                                color: settings.widgetDisplayMode == 'focus_clock'
+                                color:
+                                    settings.widgetDisplayMode == 'focus_clock'
                                     ? AppPalette.accent.withValues(alpha: 0.15)
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: settings.widgetDisplayMode == 'focus_clock'
+                                  color:
+                                      settings.widgetDisplayMode ==
+                                          'focus_clock'
                                       ? AppPalette.accent
                                       : AppPalette.stroke,
                                 ),
                               ),
                               child: Center(
                                 child: Text(
-                                  '⏱️ Focus Events',
+                                  'Focus Clock',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    fontWeight: settings.widgetDisplayMode == 'focus_clock'
+                                    fontWeight:
+                                        settings.widgetDisplayMode ==
+                                            'focus_clock'
                                         ? FontWeight.bold
                                         : FontWeight.normal,
-                                    color: settings.widgetDisplayMode == 'focus_clock'
+                                    color:
+                                        settings.widgetDisplayMode ==
+                                            'focus_clock'
                                         ? AppPalette.accent
                                         : AppPalette.textDim,
                                   ),
@@ -627,35 +746,50 @@ class _LauncherCustomizationSheetState
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeColor: AppPalette.accent,
-                title: const Text('Format Jam 24 Jam', style: TextStyle(fontSize: 13, color: AppPalette.text)),
+                title: const Text(
+                  'Format Jam 24 Jam',
+                  style: TextStyle(fontSize: 13, color: AppPalette.text),
+                ),
                 value: settings.is24h,
                 onChanged: (val) => notifier.setClockFormat(is24h: val),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeColor: AppPalette.accent,
-                title: const Text('Tampilkan Detik', style: TextStyle(fontSize: 13, color: AppPalette.text)),
+                title: const Text(
+                  'Tampilkan Detik',
+                  style: TextStyle(fontSize: 13, color: AppPalette.text),
+                ),
                 value: settings.showSeconds,
                 onChanged: (val) => notifier.setClockFormat(showSeconds: val),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeColor: AppPalette.accent,
-                title: const Text('Kartu Event Sedang Berlangsung', style: TextStyle(fontSize: 13, color: AppPalette.text)),
+                title: const Text(
+                  'Kartu Event Sedang Berlangsung',
+                  style: TextStyle(fontSize: 13, color: AppPalette.text),
+                ),
                 value: settings.showHeroEvent,
                 onChanged: (val) => notifier.toggleWidget(showHero: val),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeColor: AppPalette.accent,
-                title: const Text('Daftar Agenda Focus Clock Hari Ini', style: TextStyle(fontSize: 13, color: AppPalette.text)),
+                title: const Text(
+                  'Daftar Agenda Focus Clock Hari Ini',
+                  style: TextStyle(fontSize: 13, color: AppPalette.text),
+                ),
                 value: settings.showAgendaWidget,
                 onChanged: (val) => notifier.toggleWidget(showAgenda: val),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeColor: AppPalette.accent,
-                title: const Text('Daftar Kebiasaan Fitrah / Sadar', style: TextStyle(fontSize: 13, color: AppPalette.text)),
+                title: const Text(
+                  'Daftar Kebiasaan Fitrah / Sadar',
+                  style: TextStyle(fontSize: 13, color: AppPalette.text),
+                ),
                 value: settings.showHabitsWidget,
                 onChanged: (val) => notifier.toggleWidget(showHabits: val),
               ),
@@ -677,8 +811,14 @@ class _LauncherCustomizationSheetState
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeColor: AppPalette.accent,
-                title: const Text('Tampilkan Waktu Sholat di Garis Waktu', style: TextStyle(fontSize: 13, color: AppPalette.text)),
-                subtitle: const Text('Menyelaraskan kegiatan harian dengan waktu sholat 5 waktu', style: TextStyle(fontSize: 11, color: AppPalette.textDim)),
+                title: const Text(
+                  'Tampilkan Waktu Sholat di Garis Waktu',
+                  style: TextStyle(fontSize: 13, color: AppPalette.text),
+                ),
+                subtitle: const Text(
+                  'Menyelaraskan kegiatan harian dengan waktu sholat 5 waktu',
+                  style: TextStyle(fontSize: 11, color: AppPalette.textDim),
+                ),
                 value: settings.showPrayerTimes,
                 onChanged: (val) => notifier.togglePrayerTimes(val),
               ),
@@ -693,11 +833,31 @@ class _LauncherCustomizationSheetState
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _buildPrayerTimeChip('Subuh', settings.prayerSubuh, notifier),
-                    _buildPrayerTimeChip('Syuruq', settings.prayerSyuruq, notifier),
-                    _buildPrayerTimeChip('Dzuhur', settings.prayerDzuhur, notifier),
-                    _buildPrayerTimeChip('Ashar', settings.prayerAshar, notifier),
-                    _buildPrayerTimeChip('Maghrib', settings.prayerMaghrib, notifier),
+                    _buildPrayerTimeChip(
+                      'Subuh',
+                      settings.prayerSubuh,
+                      notifier,
+                    ),
+                    _buildPrayerTimeChip(
+                      'Syuruq',
+                      settings.prayerSyuruq,
+                      notifier,
+                    ),
+                    _buildPrayerTimeChip(
+                      'Dzuhur',
+                      settings.prayerDzuhur,
+                      notifier,
+                    ),
+                    _buildPrayerTimeChip(
+                      'Ashar',
+                      settings.prayerAshar,
+                      notifier,
+                    ),
+                    _buildPrayerTimeChip(
+                      'Maghrib',
+                      settings.prayerMaghrib,
+                      notifier,
+                    ),
                     _buildPrayerTimeChip('Isya', settings.prayerIsya, notifier),
                   ],
                 ),
@@ -712,7 +872,10 @@ class _LauncherCustomizationSheetState
   }
 
   void _showCustomImageDialog(
-      BuildContext context, LauncherSettingsNotifier notifier, LauncherSettings settings) {
+    BuildContext context,
+    LauncherSettingsNotifier notifier,
+    LauncherSettings settings,
+  ) {
     _urlCtrl.text = settings.customImageUrl;
     showDialog(
       context: context,
@@ -724,7 +887,11 @@ class _LauncherCustomizationSheetState
         ),
         title: const Text(
           'URL Wallpaper Gambar',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppPalette.text),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppPalette.text,
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -753,7 +920,10 @@ class _LauncherCustomizationSheetState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Batal', style: TextStyle(color: AppPalette.textDim)),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppPalette.textDim),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppPalette.accent),
@@ -764,7 +934,10 @@ class _LauncherCustomizationSheetState
               }
               Navigator.of(ctx).pop();
             },
-            child: const Text('Terapkan', style: TextStyle(color: Color(0xFF0F0F1A))),
+            child: const Text(
+              'Terapkan',
+              style: TextStyle(color: Color(0xFF0F0F1A)),
+            ),
           ),
         ],
       ),
@@ -781,14 +954,21 @@ class _LauncherCustomizationSheetState
   }
 
   IconData _getSlotIcon(String pkg, int index) {
-    if (pkg.contains('dialer') || pkg.contains('phone')) return Icons.phone_outlined;
-    if (pkg.contains('mms') || pkg.contains('message')) return Icons.chat_bubble_outline_rounded;
-    if (pkg.contains('browser') || pkg.contains('chrome')) return Icons.language_rounded;
+    if (pkg.contains('dialer') || pkg.contains('phone'))
+      return Icons.phone_outlined;
+    if (pkg.contains('mms') || pkg.contains('message'))
+      return Icons.chat_bubble_outline_rounded;
+    if (pkg.contains('browser') || pkg.contains('chrome'))
+      return Icons.language_rounded;
     if (pkg.contains('camera')) return Icons.camera_alt_outlined;
     return Icons.apps_rounded;
   }
 
-  Widget _buildPrayerTimeChip(String name, String time, LauncherSettingsNotifier notifier) {
+  Widget _buildPrayerTimeChip(
+    String name,
+    String time,
+    LauncherSettingsNotifier notifier,
+  ) {
     return InkWell(
       onTap: () => _pickPrayerTime(name, time, notifier),
       borderRadius: BorderRadius.circular(10),
@@ -804,7 +984,11 @@ class _LauncherCustomizationSheetState
           children: [
             Text(
               name,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.text),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: AppPalette.text,
+              ),
             ),
             const SizedBox(width: 8),
             Container(
@@ -815,7 +999,11 @@ class _LauncherCustomizationSheetState
               ),
               child: Text(
                 time,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppPalette.accent),
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: AppPalette.accent,
+                ),
               ),
             ),
           ],
@@ -824,7 +1012,11 @@ class _LauncherCustomizationSheetState
     );
   }
 
-  Future<void> _pickPrayerTime(String name, String currentTime, LauncherSettingsNotifier notifier) async {
+  Future<void> _pickPrayerTime(
+    String name,
+    String currentTime,
+    LauncherSettingsNotifier notifier,
+  ) async {
     final parts = currentTime.split(':');
     final initialTime = TimeOfDay(
       hour: parts.isNotEmpty ? int.tryParse(parts[0]) ?? 12 : 12,

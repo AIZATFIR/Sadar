@@ -5,7 +5,7 @@ import '../models/activity.dart';
 class ParsedIntent {
   final String title;
   final int startMinute; // 0..720 within the half
-  final int endMinute;   // 0..720
+  final int endMinute; // 0..720
   final AmPmHalf ampmHalf;
   final DateTime date;
   final int colorValue;
@@ -41,15 +41,23 @@ class ParsedIntent {
 
 class NaturalIntentParser {
   /// Parses natural language intention text into a concrete Activity schedule.
-  static ParsedIntent parse(String input, {DateTime? referenceTime, DateTime? targetDate}) {
+  static ParsedIntent parse(
+    String input, {
+    DateTime? referenceTime,
+    DateTime? targetDate,
+  }) {
     final now = referenceTime ?? DateTime.now();
     final date = targetDate ?? now;
     final lower = input.trim().toLowerCase();
 
     // 1. Infer duration (default: 45 minutes)
     int duration = 45;
-    final hourDurMatch = RegExp(r'(\d+)\s*(?:jam|hours?|hr|h)\b').firstMatch(lower);
-    final minDurMatch = RegExp(r'(\d+)\s*(?:menit|mins?|minutes?|m)\b').firstMatch(lower);
+    final hourDurMatch = RegExp(
+      r'(\d+)\s*(?:jam|hours?|hr|h)\b',
+    ).firstMatch(lower);
+    final minDurMatch = RegExp(
+      r'(\d+)\s*(?:menit|mins?|minutes?|m)\b',
+    ).firstMatch(lower);
     if (hourDurMatch != null && minDurMatch != null) {
       final h = int.tryParse(hourDurMatch.group(1)!) ?? 0;
       final m = int.tryParse(minDurMatch.group(1)!) ?? 0;
@@ -64,8 +72,12 @@ class NaturalIntentParser {
     // 2. Infer start time
     int start24 = now.hour * 60 + now.minute;
     // Look for explicit time patterns: "jam 8 malam", "at 8pm", "jam 14:00", "at 7:30 am", "pukul 9"
-    final timeMatch = RegExp(r'(?:jam|at|pukul|pada|pukul)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|malam|pagi|siang|sore)?').firstMatch(lower);
-    final directTimeMatch = RegExp(r'\b(\d{1,2}):(\d{2})\s*(am|pm)?').firstMatch(lower);
+    final timeMatch = RegExp(
+      r'(?:jam|at|pukul|pada|pukul)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|malam|pagi|siang|sore)?',
+    ).firstMatch(lower);
+    final directTimeMatch = RegExp(
+      r'\b(\d{1,2}):(\d{2})\s*(am|pm)?',
+    ).firstMatch(lower);
 
     if (timeMatch != null) {
       int hour = int.tryParse(timeMatch.group(1)!) ?? now.hour;
@@ -100,12 +112,27 @@ class NaturalIntentParser {
     final dbEnd = toDbEndMinute(end24, dbHalf);
 
     // 3. Infer category, icon, and eye-friendly pastel color
-    String icon = '🎯';
+    String icon = 'center_focus_strong';
     int color = pastelBookColors[3]; // Warm Ochre
     String cleanedTitle = input
-        .replaceAll(RegExp(r'\b\d+\s*(?:jam|hours?|hr|h|menit|mins?|minutes?|m)\b', caseSensitive: false), '')
-        .replaceAll(RegExp(r'(?:jam|at|pukul|pada)\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|malam|pagi|siang|sore)?', caseSensitive: false), '')
-        .replaceAll(RegExp(r'\b\d{1,2}:\d{2}\s*(?:am|pm)?\b', caseSensitive: false), '')
+        .replaceAll(
+          RegExp(
+            r'\b\d+\s*(?:jam|hours?|hr|h|menit|mins?|minutes?|m)\b',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .replaceAll(
+          RegExp(
+            r'(?:jam|at|pukul|pada)\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|malam|pagi|siang|sore)?',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .replaceAll(
+          RegExp(r'\b\d{1,2}:\d{2}\s*(?:am|pm)?\b', caseSensitive: false),
+          '',
+        )
         .trim();
 
     if (cleanedTitle.isEmpty) {
@@ -115,23 +142,58 @@ class NaturalIntentParser {
       cleanedTitle = cleanedTitle[0].toUpperCase() + cleanedTitle.substring(1);
     }
 
-    if (lower.contains('gym') || lower.contains('olahraga') || lower.contains('run') || lower.contains('workout') || lower.contains('exercise') || lower.contains('lari') || lower.contains('fitness')) {
-      icon = '🏃';
+    if (lower.contains('gym') ||
+        lower.contains('olahraga') ||
+        lower.contains('run') ||
+        lower.contains('workout') ||
+        lower.contains('exercise') ||
+        lower.contains('lari') ||
+        lower.contains('fitness')) {
+      icon = 'directions_run';
       color = pastelBookColors[6]; // Soft Terracotta
-    } else if (lower.contains('code') || lower.contains('coding') || lower.contains('program') || lower.contains('dev') || lower.contains('laptop') || RegExp(r'\bwork\b').hasMatch(lower) || lower.contains('project')) {
-      icon = '💻';
+    } else if (lower.contains('code') ||
+        lower.contains('coding') ||
+        lower.contains('program') ||
+        lower.contains('dev') ||
+        lower.contains('laptop') ||
+        RegExp(r'\bwork\b').hasMatch(lower) ||
+        lower.contains('project')) {
+      icon = 'computer';
       color = pastelBookColors[2]; // Soft Periwinkle
-    } else if (lower.contains('study') || lower.contains('belajar') || lower.contains('baca') || lower.contains('read') || lower.contains('book') || lower.contains('buku') || lower.contains('kursus')) {
-      icon = '📖';
+    } else if (lower.contains('study') ||
+        lower.contains('belajar') ||
+        lower.contains('baca') ||
+        lower.contains('read') ||
+        lower.contains('book') ||
+        lower.contains('buku') ||
+        lower.contains('kursus')) {
+      icon = 'menu_book';
       color = pastelBookColors[0]; // Muted Sage Green
-    } else if (lower.contains('rest') || lower.contains('istirahat') || lower.contains('sleep') || lower.contains('tidur') || lower.contains('nap') || lower.contains('santai') || lower.contains('meditasi')) {
-      icon = '🧘';
+    } else if (lower.contains('rest') ||
+        lower.contains('istirahat') ||
+        lower.contains('sleep') ||
+        lower.contains('tidur') ||
+        lower.contains('nap') ||
+        lower.contains('santai') ||
+        lower.contains('meditasi')) {
+      icon = 'spa';
       color = pastelBookColors[4]; // Soft Lavender
-    } else if (lower.contains('write') || lower.contains('nulis') || lower.contains('tulis') || lower.contains('draft') || lower.contains('essay') || lower.contains('journal')) {
-      icon = '✍️';
+    } else if (lower.contains('write') ||
+        lower.contains('nulis') ||
+        lower.contains('tulis') ||
+        lower.contains('draft') ||
+        lower.contains('essay') ||
+        lower.contains('journal')) {
+      icon = 'edit_note';
       color = pastelBookColors[1]; // Dusty Rose
-    } else if (lower.contains('makan') || lower.contains('lunch') || lower.contains('dinner') || lower.contains('breakfast') || lower.contains('coffee') || lower.contains('kopi') || lower.contains('tea')) {
-      icon = '☕';
+    } else if (lower.contains('makan') ||
+        lower.contains('lunch') ||
+        lower.contains('dinner') ||
+        lower.contains('breakfast') ||
+        lower.contains('coffee') ||
+        lower.contains('kopi') ||
+        lower.contains('tea')) {
+      icon = 'local_cafe';
       color = pastelBookColors[8]; // Muted Sand
     }
 

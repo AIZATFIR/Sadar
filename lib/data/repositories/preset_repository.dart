@@ -81,45 +81,45 @@ class PresetRepository {
   List<Preset> _defaultPresets() => [
     Preset()
       ..id = 1
-      ..name = 'Deepwork'
+      ..name = 'Fokus mendalam'
       ..colorValue = presetColors[11]
-      ..iconKey = '💻'
+      ..iconKey = 'computer'
       ..createdAt = DateTime.now(),
     Preset()
       ..id = 2
-      ..name = 'Intentional Rest'
+      ..name = 'Istirahat'
       ..colorValue = presetColors[15]
-      ..iconKey = '🧘'
+      ..iconKey = 'spa'
       ..createdAt = DateTime.now(),
     Preset()
       ..id = 3
-      ..name = 'Social activity'
+      ..name = 'Sosial'
       ..colorValue = presetColors[2]
-      ..iconKey = '🤝'
+      ..iconKey = 'groups'
       ..createdAt = DateTime.now(),
     Preset()
       ..id = 4
-      ..name = 'Hobbies'
+      ..name = 'Hobi'
       ..colorValue = presetColors[14]
-      ..iconKey = '🎨'
+      ..iconKey = 'palette'
       ..createdAt = DateTime.now(),
     Preset()
       ..id = 5
-      ..name = 'Exercise'
+      ..name = 'Olahraga'
       ..colorValue = presetColors[7]
-      ..iconKey = '🏃'
+      ..iconKey = 'directions_run'
       ..createdAt = DateTime.now(),
     Preset()
       ..id = 6
-      ..name = 'Wind down'
+      ..name = 'Menutup hari'
       ..colorValue = presetColors[13]
-      ..iconKey = '💆'
+      ..iconKey = 'spa'
       ..createdAt = DateTime.now(),
     Preset()
       ..id = 7
-      ..name = 'Sleep'
+      ..name = 'Tidur'
       ..colorValue = presetColors[16]
-      ..iconKey = '😴'
+      ..iconKey = 'bedtime'
       ..createdAt = DateTime.now(),
   ];
 

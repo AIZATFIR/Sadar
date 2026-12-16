@@ -61,13 +61,14 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
       final reply = await ai.send(text);
       final modeLabel = ai.activeMode.label;
 
-      _replaceLast(ChatMessage(role: 'model', text: reply, modeLabel: modeLabel));
+      _replaceLast(
+        ChatMessage(role: 'model', text: reply, modeLabel: modeLabel),
+      );
 
       // Aura Voice Output (TTS)
       ref.read(voiceAssistantServiceProvider).speak(reply);
     } catch (e) {
-      _replaceLast(
-          ChatMessage(role: 'model', text: '❌ Aura error: ${e.toString()}'));
+      _replaceLast(ChatMessage(role: 'model', text: 'Aura: ${e.toString()}'));
     } finally {
       if (mounted) setState(() => _sending = false);
       _scrollToBottom();
@@ -81,11 +82,13 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
       voice.stopListening();
     } else {
       widget.onExpandSheet?.call();
-      voice.startListening(onResult: (spokenText) {
-        if (spokenText.trim().isNotEmpty) {
-          _ctrl.text = spokenText;
-        }
-      });
+      voice.startListening(
+        onResult: (spokenText) {
+          if (spokenText.trim().isNotEmpty) {
+            _ctrl.text = spokenText;
+          }
+        },
+      );
     }
   }
 
@@ -93,6 +96,30 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     ref.read(voiceAssistantServiceProvider).stopSpeaking();
     ref.read(aiServiceProvider).reset();
     ref.read(aiTranscriptProvider.notifier).state = <ChatMessage>[];
+  }
+
+  Future<void> _decidePendingActions(bool approved) async {
+    if (_sending) return;
+    final ai = ref.read(aiServiceProvider);
+    if (ai.pendingActions.isEmpty) return;
+    _append(
+      ChatMessage(
+        role: 'user',
+        text: approved ? 'Terapkan usulan' : 'Batalkan usulan',
+      ),
+    );
+    setState(() => _sending = true);
+    try {
+      final reply = await ai.applyPendingActions(approved: approved);
+      _append(
+        ChatMessage(role: 'model', text: reply, modeLabel: ai.activeMode.label),
+      );
+    } catch (error) {
+      _append(ChatMessage(role: 'model', text: 'Perubahan gagal: $error'));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+      _scrollToBottom();
+    }
   }
 
   Future<void> _showBlueprintDialog(BuildContext context) async {
@@ -104,7 +131,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('🌅 Fitrah Blueprint'),
+        title: const Text('Fitrah Blueprint'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -114,49 +141,73 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
               style: TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 16),
-            StatefulBuilder(builder: (ctx, setS) => Column(
-              children: [
-                Row(children: [
-                  Expanded(child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            StatefulBuilder(
+              builder: (ctx, setS) => Column(
+                children: [
+                  Row(
                     children: [
-                      const Text('Jam Bangun', style: TextStyle(fontSize: 12)),
-                      Slider(
-                        value: wakeH.toDouble(),
-                        min: 3, max: 10, divisions: 7,
-                        label: '${wakeH.toString().padLeft(2, '0')}:00',
-                        activeColor: AppPalette.accent,
-                        onChanged: (v) => setS(() => wakeH = v.toInt()),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Jam Bangun',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                            Slider(
+                              value: wakeH.toDouble(),
+                              min: 3,
+                              max: 10,
+                              divisions: 7,
+                              label: '${wakeH.toString().padLeft(2, '0')}:00',
+                              activeColor: AppPalette.accent,
+                              onChanged: (v) => setS(() => wakeH = v.toInt()),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        '${wakeH.toString().padLeft(2, '0')}:00',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ],
-                  )),
-                  Text('${wakeH.toString().padLeft(2, '0')}:00',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                ]),
-                Row(children: [
-                  Expanded(child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                  Row(
                     children: [
-                      const Text('Jam Tidur', style: TextStyle(fontSize: 12)),
-                      Slider(
-                        value: sleepH.toDouble(),
-                        min: 19, max: 26, divisions: 7,
-                        label: '${(sleepH % 24).toString().padLeft(2, '0')}:00',
-                        activeColor: AppPalette.accent,
-                        onChanged: (v) => setS(() => sleepH = v.toInt()),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Jam Tidur',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                            Slider(
+                              value: sleepH.toDouble(),
+                              min: 19,
+                              max: 26,
+                              divisions: 7,
+                              label:
+                                  '${(sleepH % 24).toString().padLeft(2, '0')}:00',
+                              activeColor: AppPalette.accent,
+                              onChanged: (v) => setS(() => sleepH = v.toInt()),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        '${(sleepH % 24).toString().padLeft(2, '0')}:00',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ],
-                  )),
-                  Text('${(sleepH % 24).toString().padLeft(2, '0')}:00',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                ]),
-              ],
-            )),
+                  ),
+                ],
+              ),
+            ),
             TextField(
               controller: goalCtrl,
               decoration: const InputDecoration(
-                labelText: 'Target/Tugas (pisahkan dengan koma)',
-                hintText: 'misal: Belajar Matematika, Koding, Olahraga',
+                labelText: 'Tujuan hari ini',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -164,8 +215,9 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Batal')),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppPalette.accent,
@@ -180,12 +232,14 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                   .toList();
               final dateStr =
                   '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-              final goalsStr =
-                  goals.isEmpty ? '' : ' Goals: ${goals.join(', ')}.';
+              final goalText = goals.isEmpty
+                  ? 'Tanyakan dulu tujuan dan komitmen hari ini.'
+                  : 'Tujuan yang saya pilih: ${goals.join(', ')}.';
               final prompt =
-                  'Buatkan Fitrah Blueprint untuk hari ini ($dateStr). '
-                  'Bangun: ${wakeH.toString().padLeft(2, '0')}:00, '
-                  'Tidur: ${(sleepH % 24).toString().padLeft(2, '0')}:00.$goalsStr';
+                  'Bantu saya menyusun hari ini ($dateStr). $goalText '
+                  'Bangun: ${wakeH.toString().padLeft(2, '0')}:00; '
+                  'rencana tidur: ${(sleepH % 24).toString().padLeft(2, '0')}:00. '
+                  'Tanyakan informasi yang masih kurang, lalu tawarkan jadwal untuk saya tinjau. Jangan mengisi waktu kosong atau menerapkan perubahan sebelum saya setuju.';
               _send(prompt);
             },
             child: const Text('Buat Blueprint'),
@@ -214,7 +268,8 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     final pad = MediaQuery.of(context).viewInsets.bottom;
     final messages = ref.watch(aiTranscriptProvider);
     final voice = ref.watch(voiceAssistantServiceProvider);
-    final activeMode = ref.watch(aiServiceProvider).activeMode;
+    final ai = ref.watch(aiServiceProvider);
+    final activeMode = ai.activeMode;
 
     return Column(
       children: [
@@ -223,7 +278,11 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
           padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
           child: Row(
             children: [
-              const Icon(Icons.auto_awesome, size: 18, color: AppPalette.accent),
+              const Icon(
+                Icons.auto_awesome,
+                size: 18,
+                color: AppPalette.accent,
+              ),
               const SizedBox(width: 8),
               const Text(
                 'Aura Secretary',
@@ -236,11 +295,17 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                 decoration: BoxDecoration(
                   color: AppPalette.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppPalette.accent.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: AppPalette.accent.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Text(
                   activeMode.label,
-                  style: const TextStyle(fontSize: 10, color: AppPalette.accent, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppPalette.accent,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               const Spacer(),
@@ -249,9 +314,16 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                 message: 'Fitrah Blueprint',
                 child: IconButton(
                   onPressed: () => _showBlueprintDialog(context),
-                  icon: const Icon(Icons.psychology, size: 20, color: AppPalette.accent),
+                  icon: const Icon(
+                    Icons.psychology,
+                    size: 20,
+                    color: AppPalette.accent,
+                  ),
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                  constraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 36,
+                  ),
                 ),
               ),
               TextButton.icon(
@@ -278,6 +350,37 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                 ),
         ),
 
+        if (ai.pendingActions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${ai.pendingActions.length} usulan menunggu keputusan',
+                    style: const TextStyle(
+                      color: AppPalette.textDim,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _sending
+                      ? null
+                      : () => _decidePendingActions(false),
+                  child: const Text('Batal'),
+                ),
+                const SizedBox(width: 6),
+                FilledButton(
+                  onPressed: _sending
+                      ? null
+                      : () => _decidePendingActions(true),
+                  child: const Text('Terapkan'),
+                ),
+              ],
+            ),
+          ),
+
         // Input bar with Microphone Voice button
         Container(
           padding: EdgeInsets.fromLTRB(12, 8, 12, 12 + pad),
@@ -297,9 +400,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                         style: IconButton.styleFrom(
                           backgroundColor: listening
                               ? Colors.redAccent
-                              : (speaking
-                                  ? AppPalette.accent
-                                  : AppPalette.bg),
+                              : (speaking ? AppPalette.accent : AppPalette.bg),
                           foregroundColor: listening || speaking
                               ? Colors.white
                               : AppPalette.accent,
@@ -334,7 +435,9 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                     filled: true,
                     fillColor: AppPalette.bg,
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
                       borderSide: BorderSide.none,
@@ -352,8 +455,9 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                         child: Padding(
                           padding: EdgeInsets.all(10),
                           child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: AppPalette.accent),
+                            strokeWidth: 2.5,
+                            color: AppPalette.accent,
+                          ),
                         ),
                       )
                     : IconButton(
@@ -386,8 +490,9 @@ class _Bubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
-        mainAxisAlignment:
-            isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!isUser) ...[
@@ -400,7 +505,12 @@ class _Bubble extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: const Center(
-                  child: Icon(Icons.auto_awesome, size: 14, color: AppPalette.accent)),
+                child: Icon(
+                  Icons.auto_awesome,
+                  size: 14,
+                  color: AppPalette.accent,
+                ),
+              ),
             ),
           ],
           Flexible(
@@ -424,17 +534,22 @@ class _Bubble extends StatelessWidget {
                 ),
               ),
               child: msg.isLoading
-                  ? const SizedBox(
-                      width: 40,
-                      height: 16,
-                      child: _ThreeDots(),
-                    )
+                  ? const SizedBox(width: 40, height: 16, child: _ThreeDots())
                   : MarkdownBody(
                       data: msg.text,
                       styleSheet: MarkdownStyleSheet(
-                        p: const TextStyle(fontSize: 14, color: AppPalette.text),
-                        strong: const TextStyle(fontWeight: FontWeight.w600, color: AppPalette.text),
-                        em: const TextStyle(fontStyle: FontStyle.italic, color: AppPalette.text),
+                        p: const TextStyle(
+                          fontSize: 14,
+                          color: AppPalette.text,
+                        ),
+                        strong: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AppPalette.text,
+                        ),
+                        em: const TextStyle(
+                          fontStyle: FontStyle.italic,
+                          color: AppPalette.text,
+                        ),
                         listBullet: const TextStyle(color: AppPalette.text),
                       ),
                     ),
@@ -482,8 +597,10 @@ class _ThreeDotsState extends State<_ThreeDots>
           mainAxisSize: MainAxisSize.min,
           children: List.generate(3, (i) {
             final phase = (_c.value - i * 0.2).clamp(0.0, 1.0);
-            final opacity = (phase < 0.5 ? phase * 2 : (1 - phase) * 2)
-                .clamp(0.3, 1.0);
+            final opacity = (phase < 0.5 ? phase * 2 : (1 - phase) * 2).clamp(
+              0.3,
+              1.0,
+            );
             return Container(
               width: 7,
               height: 7,
@@ -526,16 +643,19 @@ class _EmptyState extends StatelessWidget {
               '"Tambah gym jam 6 pagi besok"',
               '"Geser jadwal meeting ke jam 3 sore"',
               '"Apa kegiatan utama saya hari ini?"',
-            ].map((s) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Text(
-                    s,
-                    style: const TextStyle(
-                        color: AppPalette.accent,
-                        fontSize: 13,
-                        fontStyle: FontStyle.italic),
+            ].map(
+              (s) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Text(
+                  s,
+                  style: const TextStyle(
+                    color: AppPalette.accent,
+                    fontSize: 13,
+                    fontStyle: FontStyle.italic,
                   ),
-                )),
+                ),
+              ),
+            ),
           ],
         ),
       ),

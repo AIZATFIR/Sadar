@@ -839,7 +839,7 @@ class SadarRepository {
     Habit()
       ..id = 1
       ..name = 'Fokus Coding (LKS)'
-      ..iconKey = '💻'
+      ..iconKey = 'computer'
       ..target = 45
       ..unit = HabitUnit.min
       ..habitType = 'timed'
@@ -851,7 +851,7 @@ class SadarRepository {
     Habit()
       ..id = 2
       ..name = 'Kalaam 1 Course'
-      ..iconKey = '📖'
+      ..iconKey = 'menu_book'
       ..target = 1
       ..unit = HabitUnit.count
       ..habitType = 'count'
@@ -863,7 +863,7 @@ class SadarRepository {
     Habit()
       ..id = 3
       ..name = 'Push Up & Workout'
-      ..iconKey = '🏋️'
+      ..iconKey = 'fitness_center'
       ..target = 20
       ..unit = HabitUnit.count
       ..habitType = 'progression'
@@ -875,7 +875,7 @@ class SadarRepository {
     Habit()
       ..id = 4
       ..name = 'Plank & Core'
-      ..iconKey = '⚡'
+      ..iconKey = 'bolt'
       ..target = 3
       ..unit = HabitUnit.min
       ..habitType = 'hybrid'
@@ -890,7 +890,7 @@ class SadarRepository {
     Habit()
       ..id = 5
       ..name = 'Sapa Burung / Mindful'
-      ..iconKey = '🕊️'
+      ..iconKey = 'spa'
       ..target = 1
       ..unit = HabitUnit.count
       ..habitType = 'count'

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
@@ -22,38 +21,6 @@ enum AiExecutionMode {
 // ── Tool schemas (OpenAI & Gemini function calling format) ───────────────────
 
 const _tools = [
-  {
-    'type': 'function',
-    'function': {
-      'name': 'generate_blueprint',
-      'description':
-          'Generate a psychologically balanced full-day schedule (Fitrah Blueprint). '
-          'Creates Deep Work blocks, Intentional Rest, Active Rest, Wind Down, and Sleep blocks '
-          'based on circadian rhythm and ultradian cycle research. '
-          'Call this when user asks to generate, plan, or blueprint their day.',
-      'parameters': {
-        'type': 'object',
-        'required': ['date', 'wake_hour', 'sleep_hour'],
-        'properties': {
-          'date': {'type': 'string', 'description': 'ISO date yyyy-MM-dd'},
-          'wake_hour': {
-            'type': 'integer',
-            'description': 'Wake-up hour (0-23), e.g. 6 for 6am',
-          },
-          'sleep_hour': {
-            'type': 'integer',
-            'description': 'Target sleep hour (0-23), e.g. 22 for 10pm',
-          },
-          'goals': {
-            'type': 'array',
-            'items': {'type': 'string'},
-            'description':
-                'Main goals/tasks for the day, e.g. ["Math study", "Exercise"]',
-          },
-        },
-      },
-    },
-  },
   {
     'type': 'function',
     'function': {
@@ -98,10 +65,17 @@ const _tools = [
     'type': 'function',
     'function': {
       'name': 'create_activity',
-      'description': 'Create a new time-block activity.',
+      'description':
+          'Propose a user-requested time block. Ask when the date, start time, or duration is unknown; application requires user approval.',
       'parameters': {
         'type': 'object',
-        'required': ['title', 'date', 'start_hour'],
+        'required': [
+          'title',
+          'date',
+          'start_hour',
+          'start_minute',
+          'duration_minutes',
+        ],
         'properties': {
           'title': {'type': 'string'},
           'date': {'type': 'string', 'description': 'ISO date yyyy-MM-dd'},
@@ -109,10 +83,14 @@ const _tools = [
             'type': 'integer',
             'description': '0-23 (24h). 7=7am, 14=2pm.',
           },
-          'start_minute': {'type': 'integer', 'description': '0-59. Default 0.'},
+          'start_minute': {
+            'type': 'integer',
+            'description': 'Minute of the selected hour (0-59).',
+          },
           'duration_minutes': {
             'type': 'integer',
-            'description': 'Duration minutes. Default 60.',
+            'description':
+                'Required duration in minutes; ask the user if unknown.',
           },
           'description': {'type': 'string'},
           'recurrence': {
@@ -127,7 +105,8 @@ const _tools = [
     'type': 'function',
     'function': {
       'name': 'update_activity',
-      'description': 'Update an existing activity. Only supply fields to change.',
+      'description':
+          'Update an existing activity. Only supply fields to change.',
       'parameters': {
         'type': 'object',
         'required': ['id'],
@@ -161,42 +140,6 @@ const _tools = [
       },
     },
   },
-  {
-    'type': 'function',
-    'function': {
-      'name': 'schedule_adaptive_goal',
-      'description':
-          'Analyze a long-term target goal (e.g. LKS IT Software Solutions, Juara Competition, Master Skill) '
-          'and adaptively schedule required daily practice/study blocks from current date until target event date. '
-          'Calculates target daily hours and plots flexible recurring blocks into empty clock face slots.',
-      'parameters': {
-        'type': 'object',
-        'required': ['goal_title', 'target_date', 'daily_hours'],
-        'properties': {
-          'goal_title': {
-            'type': 'string',
-            'description': 'Title of goal/identity, e.g. "Juara 1 LKS IT Software Solutions"',
-          },
-          'target_date': {
-            'type': 'string',
-            'description': 'Target event date ISO yyyy-MM-dd (e.g. 2027-07-15)',
-          },
-          'daily_hours': {
-            'type': 'number',
-            'description': 'Required target practice hours per day, e.g. 3.0',
-          },
-          'preferred_time': {
-            'type': 'string',
-            'description': 'Preferred time slot: "morning" | "afternoon" | "evening" | "flexible"',
-          },
-          'days_per_week': {
-            'type': 'integer',
-            'description': 'Days per week (1-7). Default 6.',
-          },
-        },
-      },
-    },
-  },
 ];
 
 // ── Chat message ──────────────────────────────────────────────────────────────
@@ -214,6 +157,22 @@ class ChatMessage {
   final String? modeLabel;
 }
 
+class AiPendingAction {
+  const AiPendingAction({required this.name, required this.arguments});
+
+  final String name;
+  final Map<String, dynamic> arguments;
+
+  String get summary => switch (name) {
+    'create_activity' =>
+      '${arguments['title']} · ${arguments['date']} · ${arguments['start_hour'].toString().padLeft(2, '0')}:${arguments['start_minute'].toString().padLeft(2, '0')} · ${arguments['duration_minutes']} menit',
+    'update_activity' => 'Ubah kegiatan #${arguments['id']}',
+    'delete_activity' => 'Hapus kegiatan #${arguments['id']}',
+    'set_priority' => 'Ubah prioritas kegiatan #${arguments['id']}',
+    _ => 'Perubahan agenda',
+  };
+}
+
 // ── AiService ─────────────────────────────────────────────────────────────────
 
 class AiService {
@@ -224,9 +183,9 @@ class AiService {
     required ActivityRepository activityRepo,
     required PresetRepository presetRepo,
     SecureStorageService? secureStorage,
-  })  : _activityRepo = activityRepo,
-        _presetRepo = presetRepo,
-        _secureStorage = secureStorage ?? SecureStorageService();
+  }) : _activityRepo = activityRepo,
+       _presetRepo = presetRepo,
+       _secureStorage = secureStorage ?? SecureStorageService();
 
   final String baseUrl;
   final String apiKey;
@@ -237,33 +196,39 @@ class AiService {
 
   // History for OpenAI format requests
   final List<Map<String, dynamic>> _history = [];
+  final List<AiPendingAction> _pendingActions = [];
   bool _initialized = false;
   AiExecutionMode _activeMode = AiExecutionMode.demoFallback;
 
   AiExecutionMode get activeMode => _activeMode;
+  List<AiPendingAction> get pendingActions =>
+      List.unmodifiable(_pendingActions);
 
   /// Format system prompt for Persona "Aura"
-  String _buildAuraSystemPrompt(String dateStr, String timeStr, String timezone, String presetList) {
+  String _buildAuraSystemPrompt(
+    String dateStr,
+    String timeStr,
+    String timezone,
+    String presetList,
+  ) {
     return '''Kamu adalah "Aura", seorang AI Time Secretary yang sangat empatik, hangat, efisien, dan ramah.
 
 ATURAN PERILAKU:
-1. Bersikap profesional namun hangat seperti sekretaris pribadi manusia sungguhan.
-2. Selalu sadar konteks waktu pengguna saat ini: $dateStr $timeStr (Timezone: $timezone).
-3. Buat respon yang ringkas, jelas, dan langsung pada poin utama (maksimal 2-3 kalimat).
-4. Proaktif memberikan perhatian kecil terkait manajemen waktu, jam istirahat, atau pengingat jadwal jika diperlukan.
+1. Dengarkan tujuan dan keadaan pengguna dengan empati; bantu berpikir tanpa menghakimi.
+2. Selalu sadar konteks waktu: $dateStr $timeStr (Timezone: $timezone).
+3. Tanyakan informasi yang belum ada. Jangan mengarang tujuan, deadline, waktu luang, durasi, atau kebiasaan.
+4. Rencanakan dari kegiatan nyata pengguna. Sisakan ruang kosong dan waktu istirahat; jangan mengisi seluruh hari dengan template.
+5. Jawab ringkas dan jelas. Jangan memaksa motivasi atau nasihat jika tidak diminta.
 
-DOKTRIN MANAJEMEN WAKTU (CONCEPT PAPER FOCUS CLOCK):
-- Berdasarkan Perilaku Psikologis Natural Manusia (Fitrah & Identity-Based Habits).
-- Utamakan pembagian waktu seimbang: Deep Work (90-120 menit), Intentional Rest (istirahat total dari gawai/bengong sehat 20 menit), Active Rest/Sosial, Wind Down (45 menit), dan Sleep (siklus kelipatan 90 menit).
-- Gunakan Eisenhower Matrix untuk memprioritaskan tugas ber-deadline.
-- Presets pengguna saat ini: $presetList.
+DOKTRIN FOCUS CLOCK:
+- Waktu adalah ruang untuk tujuan yang dipilih pengguna. Tampilkan satu langkah berikutnya dengan sederhana.
+- Seimbangkan fokus, hubungan, gerak, hobi, pemulihan, dan ibadah sesuai konteks pengguna; jangan wajibkan semua kategori.
+- Presets tersedia: $presetList.
 
-IDENTITAS & ADAPTIVE GOAL SCHEDULING:
-- Apabila pengguna menyebutkan target/lomba/persiapan jangka panjang (misal: "menang LKS IT Software Solutions bulan Juli", "persiapan lomba", "target 500 jam latihan"):
-  1. Analisis jangka waktu dari hari ini ($dateStr) sampai tanggal target.
-  2. Hitung alokasi jam latihan harian/mingguan yang realistis (misal 2-4 jam per hari).
-  3. Panggil tool `schedule_adaptive_goal` untuk menanamkan blok latihan berulang (fleksibel) ke dalam jam fokus.
-  4. Berikan dorongan identitas psikologis: "Setiap jam latihan ini memperkuat identitasmu sebagai seorang [Goal Title]."
+TUJUAN JANGKA PANJANG:
+- Saat pengguna bercerita tentang tujuan, pahami arti tujuan itu baginya, deadline, rutinitas tetap, energi, dan waktu yang tersedia.
+- Tanyakan informasi yang belum ada. Jangan menganggap contoh tujuan sebagai tujuan pengguna.
+- Tawarkan usulan waktu terlebih dahulu. Perubahan agenda baru diterapkan setelah pengguna menyetujuinya.
 
 PANGGILAN TOOL AUTOMATION:
 - list_activities: untuk melihat jadwal aktif.
@@ -271,8 +236,7 @@ PANGGILAN TOOL AUTOMATION:
 - update_activity: untuk menggeser/mengubah jadwal.
 - delete_activity: untuk menghapus jadwal.
 - set_priority: untuk mengatur Eisenhower Matrix.
-- generate_blueprint: untuk membuat rencana Fitrah Blueprint seharian penuh.
-- schedule_adaptive_goal: untuk menganalisis & menanamkan blok latihan target jangka panjang (lomba/identitas).
+- create_activity, update_activity, delete_activity, set_priority: siapkan usulan, jangan terapkan sebelum persetujuan pengguna.
 ''';
   }
 
@@ -283,16 +247,23 @@ PANGGILAN TOOL AUTOMATION:
     final presets = await _presetRepo.getAll();
     final presetList = presets.isEmpty
         ? 'tidak ada'
-        : presets.asMap().entries.map((e) => '${e.key + 1}. "${e.value.name}"').join(', ');
+        : presets
+              .asMap()
+              .entries
+              .map((e) => '${e.key + 1}. "${e.value.name}"')
+              .join(', ');
     final dateStr = _fmtDate(now);
-    final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    final timeStr =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 
-    final systemPrompt = _buildAuraSystemPrompt(dateStr, timeStr, timezone, presetList);
+    final systemPrompt = _buildAuraSystemPrompt(
+      dateStr,
+      timeStr,
+      timezone,
+      presetList,
+    );
 
-    _history.add({
-      'role': 'system',
-      'content': systemPrompt,
-    });
+    _history.add({'role': 'system', 'content': systemPrompt});
     _initialized = true;
   }
 
@@ -301,13 +272,41 @@ PANGGILAN TOOL AUTOMATION:
     await _ensureInit();
     _history.add({'role': 'user', 'content': userMessage});
 
+    if (_pendingActions.isNotEmpty) {
+      final choice = userMessage.trim().toLowerCase();
+      if (const {
+        'setuju',
+        'terapkan',
+        'terapkan usulan',
+        'terapkan jadwal',
+        'iya',
+        'ya',
+        'oke',
+        'ok',
+        'gas',
+      }.contains(choice)) {
+        return applyPendingActions(approved: true);
+      }
+      if (const {
+        'batal',
+        'jangan',
+        'tidak',
+        'nggak',
+        'enggak',
+        'no',
+      }.contains(choice)) {
+        return applyPendingActions(approved: false);
+      }
+      _pendingActions.clear();
+    }
+
     final userGeminiKey = (await _secureStorage.getGeminiApiKey()) ?? apiKey;
 
     // Determine Mode
     if (userGeminiKey.isNotEmpty && userGeminiKey.startsWith('AIza')) {
       _activeMode = AiExecutionMode.byokGeminiDirect;
       try {
-        return await _sendGeminiDirect(userMessage, userGeminiKey);
+        return await _sendGeminiDirect(userGeminiKey);
       } catch (e) {
         // Fallback to server side if BYOK fails
         _activeMode = AiExecutionMode.serverOpenRouter;
@@ -320,30 +319,13 @@ PANGGILAN TOOL AUTOMATION:
   }
 
   // ── Mode 1: BYOK Client-Side via Google Generative AI SDK ────────────────
-  Future<String> _sendGeminiDirect(String userMessage, String geminiKey) async {
-    try {
-      final model = GenerativeModel(
-        model: 'gemini-1.5-flash',
-        apiKey: geminiKey,
-      );
-
-      final systemPromptObj = _history.firstWhere(
-        (m) => m['role'] == 'system',
-        orElse: () => {'content': ''},
-      )['content'] as String;
-
-      final promptText = '$systemPromptObj\n\nUser request: $userMessage';
-      final content = [Content.text(promptText)];
-
-      final response = await model.generateContent(content);
-      final reply = response.text?.trim() ?? 'Halo, Aura di sini. Ada yang bisa dibantu?';
-
-      _history.add({'role': 'assistant', 'content': reply});
-      return reply;
-    } catch (e) {
-      // Fall back to HTTP endpoint if SDK fails
-      return await _sendServerFallback(userMessage);
-    }
+  Future<String> _sendGeminiDirect(String geminiKey) async {
+    final selectedModel = model.trim().isEmpty ? 'gemini-2.5-flash' : model;
+    return _runAgent(
+      'https://generativelanguage.googleapis.com/v1beta/openai',
+      geminiKey,
+      selectedModel,
+    );
   }
 
   // ── Mode 2: Server-Side Fallback via OpenRouter / Backend ─────────────────
@@ -351,21 +333,36 @@ PANGGILAN TOOL AUTOMATION:
     final serverUrl = await _secureStorage.getBackendServerUrl();
     final openRouterKey = await _secureStorage.getOpenRouterKey();
 
-    // 1. Try local/custom server endpoint `/api/chat/secretary`
+    final hasUserKey =
+        (openRouterKey?.isNotEmpty ?? false) || apiKey.trim().isNotEmpty;
+    if (hasUserKey) {
+      try {
+        return await _callOpenRouterDirect(openRouterKey);
+      } catch (_) {
+        // Try the configured server if the user's selected provider is unavailable.
+      }
+    }
+
+    // The custom server provides read-only chat when no user API key is set.
     try {
       final uri = Uri.parse('$serverUrl/api/chat/secretary');
-      final resp = await http.post(
-        uri,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'messages': _history,
-          'userMessage': userMessage,
-        }),
-      ).timeout(const Duration(seconds: 8));
+      final resp = await http
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'messages': _history,
+              'userMessage': userMessage,
+              'mutationPolicy': 'propose_only',
+            }),
+          )
+          .timeout(const Duration(seconds: 8));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body) as Map<String, dynamic>;
-        final reply = (data['reply'] as String?)?.trim() ?? 'Siap, Aura sudah memproses jadwal Anda.';
+        final reply =
+            (data['reply'] as String?)?.trim() ??
+            'Siap, Aura sudah memproses jadwal Anda.';
         _history.add({'role': 'assistant', 'content': reply});
         return reply;
       }
@@ -373,7 +370,7 @@ PANGGILAN TOOL AUTOMATION:
       // Server offline or not reached, try direct OpenRouter HTTP if available
     }
 
-    // 2. Direct OpenRouter HTTP call
+    // Final provider fallback; without a key this returns setup guidance.
     return await _callOpenRouterDirect(openRouterKey);
   }
 
@@ -383,7 +380,10 @@ PANGGILAN TOOL AUTOMATION:
       defaultValue: 'https://generativelanguage.googleapis.com/v1beta/openai',
     );
     const demoKey = String.fromEnvironment('DEMO_AI_KEY');
-    const demoModel = String.fromEnvironment('DEMO_AI_MODEL', defaultValue: 'gemini-2.5-flash');
+    const demoModel = String.fromEnvironment(
+      'DEMO_AI_MODEL',
+      defaultValue: 'gemini-2.5-flash',
+    );
 
     final effectiveKey = (openRouterKey != null && openRouterKey.isNotEmpty)
         ? openRouterKey
@@ -391,17 +391,27 @@ PANGGILAN TOOL AUTOMATION:
     final effectiveUrl = (openRouterKey != null && openRouterKey.isNotEmpty)
         ? 'https://openrouter.ai/api/v1'
         : (apiKey.isNotEmpty ? baseUrl : demoUrl);
-    final effectiveModel = (openRouterKey != null && openRouterKey.isNotEmpty)
-        ? 'google/gemini-2.0-flash-exp:free'
-        : (model.isNotEmpty ? model : demoModel);
+    final effectiveModel = model.isNotEmpty
+        ? model
+        : (openRouterKey != null && openRouterKey.isNotEmpty
+              ? 'google/gemini-2.0-flash-exp:free'
+              : demoModel);
 
     if (effectiveKey.isEmpty) {
       return 'Halo! Aura siap membantu. Silakan masukkan GEMINI_API_KEY Anda di Settings untuk mode BYOK, atau nyalakan Server Backend OpenRouter.';
     }
 
+    return _runAgent(effectiveUrl, effectiveKey, effectiveModel);
+  }
+
+  Future<String> _runAgent(String url, String key, String modelName) async {
+    if (key.isEmpty) {
+      return 'Tambahkan API key di Pengaturan untuk menghubungkan model AI.';
+    }
+
     // Agentic loop
     for (int loop = 0; loop < 5; loop++) {
-      final response = await _callOpenAiFormatApi(effectiveUrl, effectiveKey, effectiveModel);
+      final response = await _callOpenAiFormatApi(url, key, modelName);
       final choice = response['choices'][0];
       final msg = choice['message'] as Map<String, dynamic>;
 
@@ -409,31 +419,55 @@ PANGGILAN TOOL AUTOMATION:
 
       final toolCalls = msg['tool_calls'] as List?;
       if (toolCalls == null || toolCalls.isEmpty) {
-        return (msg['content'] as String?)?.trim() ?? 'Aura siap mendampingi waktu Anda.';
+        return (msg['content'] as String?)?.trim() ??
+            'Aura siap mendampingi waktu Anda.';
       }
 
       for (final tc in toolCalls) {
         final name = tc['function']['name'] as String;
-        final args = jsonDecode(tc['function']['arguments'] as String) as Map<String, dynamic>;
-        final result = await _executeTool(name, args);
+        final args =
+            jsonDecode(tc['function']['arguments'] as String)
+                as Map<String, dynamic>;
+        final requiresApproval = _isMutatingTool(name);
+        final proposalLimitReached = _pendingActions.length >= 12;
+        if (requiresApproval && !proposalLimitReached) {
+          _pendingActions.add(AiPendingAction(name: name, arguments: args));
+        }
+        final result = requiresApproval
+            ? {
+                'status': proposalLimitReached
+                    ? 'approval_limit_reached'
+                    : 'waiting_for_user_approval',
+              }
+            : await _executeTool(name, args);
         _history.add({
           'role': 'tool',
           'tool_call_id': tc['id'],
           'content': jsonEncode(result),
         });
       }
+      if (_pendingActions.isNotEmpty) {
+        final proposal = _pendingProposalText();
+        _history.add({'role': 'assistant', 'content': proposal});
+        return proposal;
+      }
     }
 
     return 'Proses penjadwalan selesais.';
   }
 
-  Future<Map<String, dynamic>> _callOpenAiFormatApi(String url, String key, String modelName) async {
+  Future<Map<String, dynamic>> _callOpenAiFormatApi(
+    String url,
+    String key,
+    String modelName, {
+    bool includeTools = true,
+  }) async {
     final uri = Uri.parse('$url/chat/completions');
     final body = jsonEncode({
       'model': modelName,
       'messages': _history,
-      'tools': _tools,
-      'tool_choice': 'auto',
+      if (includeTools) 'tools': _tools,
+      if (includeTools) 'tool_choice': 'auto',
     });
 
     final resp = await http.post(
@@ -441,11 +475,15 @@ PANGGILAN TOOL AUTOMATION:
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $key',
-        if (url.contains('openrouter')) 'HTTP-Referer': 'https://focusclock.app',
+        if (url.contains('openrouter'))
+          'HTTP-Referer': 'https://focusclock.app',
       },
       body: body,
     );
 
+    if ((resp.statusCode == 400 || resp.statusCode == 422) && includeTools) {
+      return _callOpenAiFormatApi(url, key, modelName, includeTools: false);
+    }
     if (resp.statusCode != 200) {
       throw Exception('API ${resp.statusCode}: ${resp.body}');
     }
@@ -455,7 +493,9 @@ PANGGILAN TOOL AUTOMATION:
   // ── Tool executor ─────────────────────────────────────────────────────────
 
   Future<Map<String, dynamic>> _executeTool(
-      String name, Map<String, dynamic> args) async {
+    String name,
+    Map<String, dynamic> args,
+  ) async {
     try {
       return switch (name) {
         'list_activities' => await _listActivities(args),
@@ -463,8 +503,6 @@ PANGGILAN TOOL AUTOMATION:
         'update_activity' => await _updateActivity(args),
         'delete_activity' => await _deleteActivity(args),
         'set_priority' => await _setPriority(args),
-        'generate_blueprint' => await _generateBlueprint(args),
-        'schedule_adaptive_goal' => await _scheduleAdaptiveGoal(args),
         _ => {'error': 'Unknown tool: $name'},
       };
     } catch (e) {
@@ -472,22 +510,93 @@ PANGGILAN TOOL AUTOMATION:
     }
   }
 
+  bool _isMutatingTool(String name) => const {
+    'create_activity',
+    'update_activity',
+    'delete_activity',
+    'set_priority',
+  }.contains(name);
+
+  String _pendingProposalText() {
+    return [
+      'Usulan perubahan agenda:',
+      ..._pendingActions.map((action) => '• ${action.summary}'),
+      '',
+      'Terapkan?',
+    ].join('\n');
+  }
+
+  Future<String> applyPendingActions({required bool approved}) async {
+    final actions = List<AiPendingAction>.of(_pendingActions);
+    _pendingActions.clear();
+    if (!approved) {
+      const reply = 'Usulan dibatalkan. Tidak ada perubahan agenda.';
+      _history.add({'role': 'assistant', 'content': reply});
+      return reply;
+    }
+
+    final createOnly = actions.every(
+      (action) => action.name == 'create_activity',
+    );
+    final createdIds = <int>[];
+    if (createOnly) {
+      for (final action in actions) {
+        final result = await _executeTool(action.name, action.arguments);
+        if (result['success'] != true) {
+          for (final id in createdIds.reversed) {
+            final activity = await _activityRepo.get(id);
+            if (activity != null) await _activityRepo.deleteGroupOf(activity);
+          }
+          final error = result['error'] ?? 'usulan tidak dapat disimpan';
+          final reply =
+              'Tidak ada blok yang diterapkan. Perbaiki usulan ini dulu: $error';
+          _history.add({'role': 'assistant', 'content': reply});
+          return reply;
+        }
+        createdIds.add((result['id'] as num).toInt());
+      }
+      final reply = actions.isEmpty
+          ? 'Tidak ada perubahan agenda.'
+          : 'Jadwal diterapkan: ${actions.length} blok.';
+      _history.add({'role': 'assistant', 'content': reply});
+      return reply;
+    }
+
+    final results = <String>[];
+    for (final action in actions) {
+      final result = await _executeTool(action.name, action.arguments);
+      if (result['success'] == true) {
+        results.add(action.summary);
+      } else {
+        results.add('${action.summary} — ${result['error'] ?? 'gagal'}');
+      }
+    }
+    final reply = results.isEmpty
+        ? 'Tidak ada perubahan agenda.'
+        : 'Agenda diperbarui:\n${results.map((line) => '• $line').join('\n')}';
+    _history.add({'role': 'assistant', 'content': reply});
+    return reply;
+  }
+
   Future<Map<String, dynamic>> _listActivities(
-      Map<String, dynamic> args) async {
+    Map<String, dynamic> args,
+  ) async {
     final dateStr = args['date'] as String?;
     final date = dateStr != null ? DateTime.parse(dateStr) : DateTime.now();
     final activities = await _activityRepo.getByDate(dateOnly(date));
     return {
       'activities': activities
-          .map((a) => {
-                'id': a.id,
-                'title': a.title,
-                'date': _fmtDate(a.date),
-                'start': _fmtTime(a.ampmHalf, a.startMinute),
-                'end': _fmtTime(a.ampmHalf, a.endMinute),
-                'description': a.description,
-                'recurrence': a.recurrence,
-              })
+          .map(
+            (a) => {
+              'id': a.id,
+              'title': a.title,
+              'date': _fmtDate(a.date),
+              'start': _fmtTime(a.ampmHalf, a.startMinute),
+              'end': _fmtTime(a.ampmHalf, a.endMinute),
+              'description': a.description,
+              'recurrence': a.recurrence,
+            },
+          )
           .toList(),
     };
   }
@@ -502,15 +611,23 @@ PANGGILAN TOOL AUTOMATION:
     String recurrence = 'none',
     int colorValue = 0xFFFFD700,
   }) async {
-    final startDt =
-        DateTime(date.year, date.month, date.day, startHour, startMin);
+    final startDt = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      startHour,
+      startMin,
+    );
     final endDt = startDt.add(Duration(minutes: durationMinutes));
     final segments = splitSpan(startDt, endDt);
     final groupId = segments.length > 1 ? const Uuid().v4() : null;
 
     for (final s in segments) {
       final conflicts = await _activityRepo.getConflicting(
-        s.date, s.half, s.start, s.end,
+        s.date,
+        s.half,
+        s.start,
+        s.end,
       );
       if (conflicts.isNotEmpty) {
         final c = conflicts.first;
@@ -540,19 +657,31 @@ PANGGILAN TOOL AUTOMATION:
     ];
     if (acts.length == 1) return _activityRepo.upsert(acts.first);
     await _activityRepo.replaceSpan(
-        original: Activity()..title = title, segments: acts);
+      original: Activity()..title = title,
+      segments: acts,
+    );
     return acts.first.id;
   }
 
   Future<Map<String, dynamic>> _createActivity(
-      Map<String, dynamic> args) async {
+    Map<String, dynamic> args,
+  ) async {
     final title = args['title'] as String;
     final dateStr = args['date'] as String;
     final startHour = (args['start_hour'] as num).toInt();
-    final startMin = (args['start_minute'] as num?)?.toInt() ?? 0;
-    final duration = (args['duration_minutes'] as num?)?.toInt() ?? 60;
+    final startMin = (args['start_minute'] as num).toInt();
+    final duration = (args['duration_minutes'] as num).toInt();
     final description = args['description'] as String? ?? '';
     final recurrence = args['recurrence'] as String? ?? 'none';
+    if (title.trim().isEmpty ||
+        startHour < 0 ||
+        startHour > 23 ||
+        startMin < 0 ||
+        startMin > 59 ||
+        duration < 5 ||
+        duration > 720) {
+      throw ArgumentError('Isi kegiatan, waktu, dan durasi yang valid.');
+    }
 
     final id = await _createSpan(
       title: title,
@@ -567,7 +696,8 @@ PANGGILAN TOOL AUTOMATION:
   }
 
   Future<Map<String, dynamic>> _updateActivity(
-      Map<String, dynamic> args) async {
+    Map<String, dynamic> args,
+  ) async {
     final id = (args['id'] as num).toInt();
     final existing = await _activityRepo.get(id);
     if (existing == null) return {'error': 'Activity $id not found'};
@@ -583,7 +713,8 @@ PANGGILAN TOOL AUTOMATION:
       existing.date = dateOnly(DateTime.parse(args['date'] as String));
     }
 
-    final timeChanged = args['start_hour'] != null ||
+    final timeChanged =
+        args['start_hour'] != null ||
         args['start_minute'] != null ||
         args['duration_minutes'] != null;
     if (!timeChanged) {
@@ -594,7 +725,7 @@ PANGGILAN TOOL AUTOMATION:
     final h = args['start_hour'] != null
         ? (args['start_hour'] as num).toInt()
         : (existing.ampmHalf == AmPmHalf.pm ? 12 : 0) +
-            existing.startMinute ~/ 60;
+              existing.startMinute ~/ 60;
     final m = args['start_minute'] != null
         ? (args['start_minute'] as num).toInt()
         : existing.startMinute % 60;
@@ -610,7 +741,12 @@ PANGGILAN TOOL AUTOMATION:
     }
 
     final startDt = DateTime(
-        existing.date.year, existing.date.month, existing.date.day, h, m);
+      existing.date.year,
+      existing.date.month,
+      existing.date.day,
+      h,
+      m,
+    );
     final segments = splitSpan(startDt, startDt.add(Duration(minutes: dur)));
     final groupId = segments.length > 1
         ? (existing.groupId ?? const Uuid().v4())
@@ -618,7 +754,11 @@ PANGGILAN TOOL AUTOMATION:
 
     for (final s in segments) {
       final conflicts = await _activityRepo.getConflicting(
-        s.date, s.half, s.start, s.end, excludeId: id,
+        s.date,
+        s.half,
+        s.start,
+        s.end,
+        excludeId: id,
       );
       if (conflicts.isNotEmpty) {
         final c = conflicts.first;
@@ -657,189 +797,32 @@ PANGGILAN TOOL AUTOMATION:
   }
 
   Future<Map<String, dynamic>> _deleteActivity(
-      Map<String, dynamic> args) async {
+    Map<String, dynamic> args,
+  ) async {
     final id = (args['id'] as num).toInt();
     final ok = await _activityRepo.delete(id);
     return {'success': ok, 'id': id};
   }
 
-  Future<Map<String, dynamic>> _setPriority(
-      Map<String, dynamic> args) async {
+  Future<Map<String, dynamic>> _setPriority(Map<String, dynamic> args) async {
     final id = (args['id'] as num).toInt();
     final existing = await _activityRepo.get(id);
     if (existing == null) return {'error': 'Activity $id not found'};
 
     if (args['importance'] != null) {
       await _activityRepo.setImportance(
-          existing, (args['importance'] as num).toInt());
+        existing,
+        (args['importance'] as num).toInt(),
+      );
     }
     if (args.containsKey('deadline')) {
       final dl = args['deadline'] as String?;
       await _activityRepo.setDeadline(
-          existing, dl != null ? DateTime.parse(dl) : null);
+        existing,
+        dl != null ? DateTime.parse(dl) : null,
+      );
     }
     return {'success': true, 'id': id};
-  }
-
-  Future<Map<String, dynamic>> _generateBlueprint(
-      Map<String, dynamic> args) async {
-    final dateStr = args['date'] as String;
-    final date = DateTime.parse(dateStr);
-    final wakeH = (args['wake_hour'] as num).toInt();
-    final sleepH = (args['sleep_hour'] as num).toInt();
-    final goals = (args['goals'] as List?)?.cast<String>() ?? [];
-
-    final workStart = wakeH + 1;
-    final blocks = <Map<String, dynamic>>[];
-
-    blocks.add({
-      'title': '🌅 Routine Pagi (Aura Briefing)',
-      'start_hour': wakeH,
-      'start_minute': 0,
-      'duration_minutes': 30,
-      'description': 'Minum air, peregangan ringan, dan tinjau rencana hari ini.',
-      'color': 0xFFFFD700,
-    });
-
-    int cursor = workStart * 60;
-    final goalLabels = goals.isNotEmpty ? goals : ['Deep Work Utama'];
-    for (int i = 0; i < goalLabels.length && i < 3; i++) {
-      final dwDur = 90;
-      if (cursor + dwDur > sleepH * 60 - 120) break;
-
-      blocks.add({
-        'title': '🎯 Deep Work: ${goalLabels[i]}',
-        'start_hour': cursor ~/ 60,
-        'start_minute': cursor % 60,
-        'duration_minutes': dwDur,
-        'description': 'Fokus penuh tanpa hambatan atau notifikasi.',
-        'color': 0xFF4A9EFF,
-      });
-      cursor += dwDur;
-
-      blocks.add({
-        'title': '🧠 Intentional Rest (Bengong Sehat)',
-        'start_hour': cursor ~/ 60,
-        'start_minute': cursor % 60,
-        'duration_minutes': 20,
-        'description': 'Istirahat tanpa layar untuk aktivasi Default Mode Network (DMN).',
-        'color': 0xFF6BCB77,
-      });
-      cursor += 20;
-
-      if (i == 0 && cursor ~/ 60 >= 11) {
-        blocks.add({
-          'title': '🍱 Makan Siang + Active Rest',
-          'start_hour': cursor ~/ 60,
-          'start_minute': cursor % 60,
-          'duration_minutes': 90,
-          'description': 'Makan siang dan reset dopamin.',
-          'color': 0xFFFF9F40,
-        });
-        cursor += 90;
-      }
-    }
-
-    final windDownStart = sleepH * 60 - 60;
-    if (windDownStart > cursor) {
-      blocks.add({
-        'title': '📓 Wind Down & Refleksi bersama Aura',
-        'start_hour': windDownStart ~/ 60,
-        'start_minute': windDownStart % 60,
-        'duration_minutes': 45,
-        'description': 'Jurnal dan evaluasi hari ini.',
-        'color': 0xFF9B8FFF,
-      });
-    }
-
-    blocks.add({
-      'title': '💤 Tidur (Siklus Sirkadian)',
-      'start_hour': sleepH,
-      'start_minute': 0,
-      'duration_minutes': ((wakeH + 24 - sleepH) * 60).clamp(270, 540),
-      'description': 'Kelipatan 90 menit untuk bangun tidur tanpa sleep inertia.',
-      'color': 0xFF2E2E4E,
-    });
-
-    final created = <int>[];
-    for (final b in blocks) {
-      final id = await _createSpan(
-        title: b['title'] as String,
-        date: date,
-        startHour: b['start_hour'] as int,
-        startMin: b['start_minute'] as int,
-        durationMinutes: b['duration_minutes'] as int,
-        description: b['description'] as String,
-        colorValue: b['color'] as int,
-      );
-      created.add(id);
-    }
-
-    return {
-      'success': true,
-      'blocks_created': created.length,
-      'message': 'Fitrah Blueprint berhasil dibuat: ${created.length} blok untuk $dateStr.',
-    };
-  }
-
-  Future<Map<String, dynamic>> _scheduleAdaptiveGoal(
-      Map<String, dynamic> args) async {
-    final goalTitle = args['goal_title'] as String;
-    final targetDateStr = args['target_date'] as String;
-    final dailyHours = (args['daily_hours'] as num).toDouble();
-    final preferredTime = (args['preferred_time'] as String?) ?? 'afternoon';
-    final daysPerWeek = (args['days_per_week'] as num?)?.toInt() ?? 6;
-
-    final today = DateTime.now();
-    final targetDate = DateTime.parse(targetDateStr);
-    final totalDays = targetDate.difference(today).inDays;
-    if (totalDays <= 0) {
-      return {'error': 'Target date must be in the future.'};
-    }
-
-    final totalTargetHours =
-        (totalDays * (daysPerWeek / 7.0) * dailyHours).round();
-
-    int startHour = 14;
-    if (preferredTime == 'morning') startHour = 8;
-    if (preferredTime == 'evening') startHour = 19;
-
-    final durationMins = (dailyHours * 60).round().clamp(30, 240);
-
-    final primaryId = await _createSpan(
-      title: '🎯 Latihan $goalTitle',
-      date: dateOnly(today),
-      startHour: startHour,
-      startMin: 0,
-      durationMinutes: durationMins,
-      description:
-          'Latihan intensif & simulasi target $goalTitle. (Estimasi: $totalTargetHours jam total hingga ${_fmtDate(targetDate)}).',
-      recurrence: daysPerWeek >= 6 ? 'daily' : 'weekday',
-      colorValue: 0xFF4A9EFF,
-    );
-
-    await _createSpan(
-      title: '🏆 HARI-H: $goalTitle',
-      date: dateOnly(targetDate),
-      startHour: 8,
-      startMin: 0,
-      durationMinutes: 480,
-      description: 'Hari pelaksanaan target $goalTitle!',
-      recurrence: 'none',
-      colorValue: 0xFFFFD700,
-    );
-
-    return {
-      'success': true,
-      'goal_title': goalTitle,
-      'target_date': _fmtDate(targetDate),
-      'days_remaining': totalDays,
-      'total_hours_planned': totalTargetHours,
-      'daily_hours': dailyHours,
-      'primary_activity_id': primaryId,
-      'message':
-          'Jadwal latihan adaptif $goalTitle ($dailyHours jam/hari) berhasil ditanamkan ke dalam jam fokus hingga ${_fmtDate(targetDate)}.',
-    };
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
@@ -855,6 +838,7 @@ PANGGILAN TOOL AUTOMATION:
 
   void reset() {
     _history.clear();
+    _pendingActions.clear();
     _initialized = false;
   }
 }

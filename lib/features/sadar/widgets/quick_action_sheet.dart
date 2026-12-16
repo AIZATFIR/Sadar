@@ -164,7 +164,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                 child: HabitIcon(
                   iconKey: widget.habit.iconKey.isNotEmpty
                       ? widget.habit.iconKey
-                      : '🎯',
+                      : 'center_focus_strong',
                   size: 22,
                 ),
               ),

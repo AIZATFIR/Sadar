@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../core/time_math.dart';
 import '../../models/activity.dart';
 import '../../providers/providers.dart';
+import '../../widgets/habit_icon.dart';
 import '../activity_detail/activity_detail_sheet.dart';
 
 class AgendaTab extends ConsumerWidget {
@@ -450,7 +451,7 @@ class _TimelineViewState extends ConsumerState<_TimelineView> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text(
-                      'Aktivitas terkunci 🔒 Buka kuncian terlebih dahulu.',
+                      'Aktivitas terkunci. Buka kuncian terlebih dahulu.',
                     ),
                     duration: Duration(seconds: 2),
                     behavior: SnackBarBehavior.floating,
@@ -482,7 +483,7 @@ class _TimelineViewState extends ConsumerState<_TimelineView> {
               child: Row(
                 children: [
                   if (a.iconKey != null && a.iconKey!.isNotEmpty) ...[
-                    Text(a.iconKey!, style: const TextStyle(fontSize: 11)),
+                    HabitIcon(iconKey: a.iconKey!, size: 11),
                     const SizedBox(width: 4),
                   ],
                   Expanded(

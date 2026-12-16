@@ -37,8 +37,12 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
     final startMinute = now.hour * 60 + now.minute;
     final endMinute = (startMinute + minutes).clamp(0, 1440);
 
-    final start24 = is24h ? startMinute : (startMinute + (half == AmPmHalf.pm ? 720 : 0));
-    final end24 = is24h ? endMinute : (endMinute + (half == AmPmHalf.pm ? 720 : 0));
+    final start24 = is24h
+        ? startMinute
+        : (startMinute + (half == AmPmHalf.pm ? 720 : 0));
+    final end24 = is24h
+        ? endMinute
+        : (endMinute + (half == AmPmHalf.pm ? 720 : 0));
 
     final dbHalf = toDbHalf(start24);
     final dbStart = toDbMinute(start24);
@@ -51,7 +55,7 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
 
     final activity = Activity()
       ..title = title
-      ..iconKey = '🎯'
+      ..iconKey = 'center_focus_strong'
       ..startMinute = dbStart
       ..endMinute = dbEnd
       ..ampmHalf = dbHalf
@@ -68,7 +72,9 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
     ref.read(activeTimerTitleProvider.notifier).state = title;
     ref.read(activeTimerTotalSecondsProvider.notifier).state = minutes * 60;
     ref.read(activeTimerIsPausedProvider.notifier).state = false;
-    ref.read(activeTimerEndTimeProvider.notifier).state = now.add(Duration(minutes: minutes));
+    ref.read(activeTimerEndTimeProvider.notifier).state = now.add(
+      Duration(minutes: minutes),
+    );
 
     _titleCtrl.clear();
   }
@@ -85,8 +91,12 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
     HapticFeedback.selectionClick();
     final currentEnd = ref.read(activeTimerEndTimeProvider);
     if (currentEnd != null) {
-      ref.read(activeTimerEndTimeProvider.notifier).state = currentEnd.add(Duration(minutes: shiftMinutes));
-      ref.read(activeTimerTotalSecondsProvider.notifier).update((total) => total + (shiftMinutes * 60));
+      ref.read(activeTimerEndTimeProvider.notifier).state = currentEnd.add(
+        Duration(minutes: shiftMinutes),
+      );
+      ref
+          .read(activeTimerTotalSecondsProvider.notifier)
+          .update((total) => total + (shiftMinutes * 60));
     }
   }
 
@@ -106,13 +116,23 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.schedule_rounded, color: AppPalette.accent, size: 20),
+                  Icon(
+                    Icons.schedule_rounded,
+                    color: AppPalette.accent,
+                    size: 20,
+                  ),
                   SizedBox(width: 8),
-                  Text('Reschedule Aktivitas', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  Text(
+                    'Reschedule Aktivitas',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
                 ],
               ),
               const SizedBox(height: 6),
-              const Text('Geser atau tambahkan durasi fokus saat ini:', style: TextStyle(fontSize: 12, color: AppPalette.textDim)),
+              const Text(
+                'Geser atau tambahkan durasi fokus saat ini:',
+                style: TextStyle(fontSize: 12, color: AppPalette.textDim),
+              ),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 10,
@@ -172,7 +192,8 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
     final title = ref.watch(activeTimerTitleProvider);
     final totalSecs = ref.watch(activeTimerTotalSecondsProvider);
     final isPaused = ref.watch(activeTimerIsPausedProvider);
-    final nowTime = ref.watch(currentTimeProvider).valueOrNull ?? DateTime.now();
+    final nowTime =
+        ref.watch(currentTimeProvider).valueOrNull ?? DateTime.now();
 
     // ACTIVE ONGOING TIMER STATE
     if (activeEndTime != null) {
@@ -189,7 +210,7 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
                 children: [
                   Icon(Icons.emoji_events, color: AppPalette.accent),
                   SizedBox(width: 8),
-                  Text('🎉 Sesi fokus selesai! Pekerjaan bermakna terwujud.'),
+                  Text('Sesi fokus selesai.'),
                 ],
               ),
             ),
@@ -197,9 +218,17 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
         });
       }
 
-      final mins = (remainingSecs.clamp(0, 86400) ~/ 60).toString().padLeft(2, '0');
-      final secs = (remainingSecs.clamp(0, 86400) % 60).toString().padLeft(2, '0');
-      final progress = totalSecs > 0 ? (1.0 - (remainingSecs / totalSecs)).clamp(0.0, 1.0) : 0.0;
+      final mins = (remainingSecs.clamp(0, 86400) ~/ 60).toString().padLeft(
+        2,
+        '0',
+      );
+      final secs = (remainingSecs.clamp(0, 86400) % 60).toString().padLeft(
+        2,
+        '0',
+      );
+      final progress = totalSecs > 0
+          ? (1.0 - (remainingSecs / totalSecs)).clamp(0.0, 1.0)
+          : 0.0;
 
       return Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -207,7 +236,10 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
         decoration: BoxDecoration(
           color: AppPalette.card,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppPalette.accent.withValues(alpha: 0.6), width: 1.5),
+          border: Border.all(
+            color: AppPalette.accent.withValues(alpha: 0.6),
+            width: 1.5,
+          ),
           boxShadow: [
             BoxShadow(
               color: AppPalette.accent.withValues(alpha: 0.2),
@@ -232,7 +264,11 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
                     color: AppPalette.accent,
                   ),
                   const Center(
-                    child: Icon(Icons.flash_on_rounded, size: 18, color: AppPalette.accent),
+                    child: Icon(
+                      Icons.flash_on_rounded,
+                      size: 18,
+                      color: AppPalette.accent,
+                    ),
                   ),
                 ],
               ),
@@ -246,14 +282,21 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppPalette.accent.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: const Text(
                           'SEDANG BERLANGSUNG',
-                          style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: AppPalette.accent),
+                          style: TextStyle(
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                            color: AppPalette.accent,
+                          ),
                         ),
                       ),
                     ],
@@ -261,7 +304,10 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
                   const SizedBox(height: 2),
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -278,21 +324,33 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
             ),
             // Reschedule Button
             IconButton(
-              icon: const Icon(Icons.edit_calendar_rounded, size: 18, color: AppPalette.accent),
+              icon: const Icon(
+                Icons.edit_calendar_rounded,
+                size: 18,
+                color: AppPalette.accent,
+              ),
               tooltip: 'Reschedule',
               onPressed: _showRescheduleDialog,
             ),
             // Pause / Resume
             IconButton(
-              icon: Icon(isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 20),
+              icon: Icon(
+                isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                size: 20,
+              ),
               tooltip: isPaused ? 'Lanjutkan' : 'Jeda',
               onPressed: () {
-                ref.read(activeTimerIsPausedProvider.notifier).state = !isPaused;
+                ref.read(activeTimerIsPausedProvider.notifier).state =
+                    !isPaused;
               },
             ),
             // Stop Button
             IconButton(
-              icon: const Icon(Icons.stop_rounded, size: 20, color: AppPalette.danger),
+              icon: const Icon(
+                Icons.stop_rounded,
+                size: 20,
+                color: AppPalette.danger,
+              ),
               tooltip: 'Stop / Selesai',
               onPressed: _stopTimer,
             ),
@@ -316,7 +374,11 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
         children: [
           Row(
             children: [
-              const Icon(Icons.bolt_rounded, size: 14, color: AppPalette.accent),
+              const Icon(
+                Icons.bolt_rounded,
+                size: 14,
+                color: AppPalette.accent,
+              ),
               const SizedBox(width: 4),
               const Text(
                 'QUICK INPUT — START FOCUS NOW',
@@ -339,12 +401,17 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
                     },
                     child: Container(
                       margin: const EdgeInsets.only(left: 4),
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: isSelected ? AppPalette.accent : AppPalette.bg,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: isSelected ? AppPalette.accent : AppPalette.stroke,
+                          color: isSelected
+                              ? AppPalette.accent
+                              : AppPalette.stroke,
                         ),
                       ),
                       child: Text(
@@ -369,15 +436,22 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
               Expanded(
                 child: TextField(
                   controller: _titleCtrl,
-                  onSubmitted: (val) => _startTimer(_selectedDuration, customTitle: val),
+                  onSubmitted: (val) =>
+                      _startTimer(_selectedDuration, customTitle: val),
                   style: const TextStyle(fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Ngapain persis? (misal: Coding fitur A)',
-                    hintStyle: const TextStyle(color: AppPalette.textDim, fontSize: 12),
+                    hintStyle: const TextStyle(
+                      color: AppPalette.textDim,
+                      fontSize: 12,
+                    ),
                     filled: true,
                     fillColor: AppPalette.bg,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide.none,
@@ -390,16 +464,25 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppPalette.accent,
                   foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                onPressed: () => _startTimer(_selectedDuration, customTitle: _titleCtrl.text),
+                onPressed: () => _startTimer(
+                  _selectedDuration,
+                  customTitle: _titleCtrl.text,
+                ),
                 icon: const Icon(Icons.play_arrow_rounded, size: 18),
                 label: Text(
                   'Mulai ${_selectedDuration}m',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ],

@@ -41,16 +41,19 @@ app.post('/api/chat/secretary', async (req, res) => {
     const systemPrompt = `Kamu adalah "Aura", seorang AI Time Secretary yang sangat empatik, hangat, efisien, dan ramah.
 
 ATURAN PERILAKU:
-1. Bersikap profesional namun hangat seperti sekretaris pribadi manusia sungguhan.
-2. Selalu sadar konteks waktu pengguna saat ini: ${currentDatetime}.
-3. Buat respon yang ringkas, jelas, dan langsung pada poin utama (maksimal 2-3 kalimat).
-4. Proaktif memberikan perhatian kecil terkait manajemen waktu, jam istirahat, atau pengingat jadwal jika diperlukan.`;
+1. Dengarkan tujuan dan keadaan pengguna tanpa menghakimi.
+2. Konteks waktu: ${currentDatetime}.
+3. Jangan mengarang tujuan, tenggat, durasi, atau waktu luang. Tanyakan yang belum jelas.
+4. Sisakan ruang kosong dan istirahat; jangan membuat jadwal template yang memenuhi hari.
+5. Berikan usulan terlebih dahulu. Jangan menyatakan jadwal sudah diterapkan; pengguna yang memutuskan.`;
 
-    const requestMessages = messages && messages.length > 0
-      ? messages
+    const suppliedMessages = Array.isArray(messages) ? messages : [];
+    const requestMessages = suppliedMessages.some((message) => message.role === 'system')
+      ? suppliedMessages
       : [
           { role: 'system', content: systemPrompt },
-          { role: 'user', content: userMessage || 'Halo Aura' },
+          ...suppliedMessages,
+          ...(suppliedMessages.length ? [] : [{ role: 'user', content: userMessage || 'Halo Aura' }]),
         ];
 
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {

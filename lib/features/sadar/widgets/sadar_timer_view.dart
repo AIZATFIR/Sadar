@@ -102,7 +102,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                     .read(notificationServiceProvider)
                     .showNotification(
                       id: widget.habit.id,
-                      title: 'Waktu Selesai! 🎉',
+                      title: 'Waktu selesai',
                       body:
                           'Target "${widget.habit.name}" tercapai. Anda dalam mode fokus ekstra!',
                     );
@@ -277,7 +277,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
               HabitIcon(
                 iconKey: widget.habit.iconKey.isNotEmpty
                     ? widget.habit.iconKey
-                    : '🎯',
+                    : 'center_focus_strong',
                 size: 20,
               ),
               const SizedBox(width: 10),
