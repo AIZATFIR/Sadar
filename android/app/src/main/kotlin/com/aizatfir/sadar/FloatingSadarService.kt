@@ -154,6 +154,21 @@ class FloatingSadarService : Service() {
                 }
             }
         }
+        var nextTaskInCurrent: JSONObject? = null
+        var nextTaskInCurrentStart = Int.MAX_VALUE
+        if (sameDay && current != null && allTasks != null) {
+            for (i in 0 until allTasks.length()) {
+                val task = allTasks.getJSONObject(i)
+                val taskStart = task.optInt("start", Int.MAX_VALUE)
+                if (!task.isNull("activityId") &&
+                    task.optLong("activityId") == current!!.optLong("id") &&
+                    !task.isNull("start") && !task.isNull("end") &&
+                    taskStart > minute && taskStart < nextTaskInCurrentStart) {
+                    nextTaskInCurrent = task
+                    nextTaskInCurrentStart = taskStart
+                }
+            }
+        }
         var nextTask: JSONObject? = null
         var nextTaskStart = Int.MAX_VALUE
         if (sameDay && next != null && allTasks != null) {
@@ -190,16 +205,20 @@ class FloatingSadarService : Service() {
                 list.addView(label(it, 16f))
             }
         }
-        next?.let {
-            val nextMinute = nextTask?.optInt("start") ?: it.optInt("start")
+        val nextActivity = if (nextTaskInCurrent != null) current else next
+        nextActivity?.let {
+            val nextMinute = nextTaskInCurrent?.optInt("start")
+                ?: nextTask?.optInt("start") ?: it.optInt("start")
             val nextTime = "%02d:%02d".format(Locale.US, nextMinute / 60, nextMinute % 60)
-            val nextTitle = nextTask?.optString("title") ?: it.optString("title")
+            val nextTitle = nextTaskInCurrent?.optString("title")
+                ?: nextTask?.optString("title") ?: it.optString("title")
             list.addView(label("Berikutnya · $nextTime · $nextTitle"))
         }
         if (sameDay) {
             if (allTasks != null) for (i in 0 until allTasks.length()) {
                 val task = allTasks.getJSONObject(i)
                 if (task.optLong("id", -1L) != displayedTask?.optLong("id", -2L) &&
+                    task.optLong("id", -1L) != nextTaskInCurrent?.optLong("id", -2L) &&
                     (task.isNull("activityId") || task.optLong("activityId") == current?.optLong("id")))
                     list.addView(label("· ${task.optString("title")}"))
             }

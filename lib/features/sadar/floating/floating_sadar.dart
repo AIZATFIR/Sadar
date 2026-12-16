@@ -280,6 +280,18 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                     taskEnd(task) > minute,
               )
               .firstOrNull;
+    final currentNextTasks =
+        current == null
+              ? <Task>[]
+              : tasks.where((task) {
+                  return !task.isCompleted &&
+                      isTodayTask(task) &&
+                      task.activityId == current.id &&
+                      task.startMinute != null &&
+                      task.endMinute != null &&
+                      taskStart(task) > minute;
+                }).toList()
+          ..sort((a, b) => taskStart(a).compareTo(taskStart(b)));
     final nextTasks =
         next == null
               ? <Task>[]
@@ -291,9 +303,10 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                       task.endMinute != null;
                 }).toList()
           ..sort((a, b) => taskStart(a).compareTo(taskStart(b)));
-    final nextTitle = nextTasks.firstOrNull?.title ?? next?.title ?? '';
-    final nextStart = nextTasks.firstOrNull != null
-        ? taskStart(nextTasks.first)
+    final nextTask = currentNextTasks.firstOrNull ?? nextTasks.firstOrNull;
+    final nextTitle = nextTask?.title ?? next?.title ?? '';
+    final nextStart = nextTask != null
+        ? taskStart(nextTask)
         : next == null
         ? null
         : start(next);
@@ -310,6 +323,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
               !t.isCompleted &&
               isTodayTask(t) &&
               t.id != displayedTask?.id &&
+              t.id != nextTask?.id &&
               ((current != null && t.activityId == current.id) ||
                   (t.activityId == null &&
                       (t.date == null ||
@@ -507,7 +521,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                             ],
                           ),
                       ],
-                      if (next != null)
+                      if (nextLabel.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 12),
                           child: Text(
