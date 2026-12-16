@@ -20,9 +20,17 @@ import kotlin.math.max
 
 class FloatingSadarService : Service() {
     companion object {
+        private const val PREFS = "sadar_floating"
+        private const val SNAPSHOT_KEY = "snapshot"
+        private const val COMPACT_KEY = "compact"
         private var active: FloatingSadarService? = null
         fun isVisible() = active?.root != null
-        fun updateSnapshot(value: JSONObject) { active?.snapshot = value }
+        fun updateSnapshot(value: JSONObject) {
+            active?.let {
+                it.snapshot = value
+                it.persistSnapshot()
+            }
+        }
         fun updateExternalTimer(isActive: Boolean, value: JSONObject) {
             val service = active ?: return
             val sessionId = value.optString("sessionId")
@@ -38,6 +46,7 @@ class FloatingSadarService : Service() {
     private var params: WindowManager.LayoutParams? = null
     private var compact = false
     private var snapshot = JSONObject()
+    private var lastPersistedSnapshot: String? = null
     private var externalTimer: JSONObject? = null
     private val handler = Handler(Looper.getMainLooper())
     private val ink = Color.rgb(46, 43, 38)
@@ -55,9 +64,21 @@ class FloatingSadarService : Service() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == "stop") { stopSelf(); return START_NOT_STICKY }
+        if (intent?.action == "stop") {
+            clearSavedPanel()
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (!Settings.canDrawOverlays(this)) { stopSelf(); return START_NOT_STICKY }
-        snapshot = try { JSONObject(intent?.getStringExtra("snapshot") ?: "{}") } catch (_: Exception) { JSONObject() }
+        val suppliedSnapshot = intent?.getStringExtra("snapshot")
+        snapshot = try {
+            JSONObject(suppliedSnapshot ?: getSavedSnapshot())
+        } catch (_: Exception) {
+            JSONObject()
+        }
+        lastPersistedSnapshot = snapshot.toString()
+        if (suppliedSnapshot != null) persistSnapshot()
+        compact = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(COMPACT_KEY, false)
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val channel = "sadar_floating"
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(
@@ -80,7 +101,30 @@ class FloatingSadarService : Service() {
             rebuild()
             handler.post(ticker)
         } else renderContent()
-        return START_NOT_STICKY
+        return START_STICKY
+    }
+    private fun persistSnapshot() {
+        val saved = JSONObject(snapshot.toString())
+        if (!saved.optBoolean("paused")) saved.remove("remainingSeconds")
+        val encoded = saved.toString()
+        if (encoded == lastPersistedSnapshot) return
+        lastPersistedSnapshot = encoded
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putString(SNAPSHOT_KEY, encoded)
+            .apply()
+    }
+    private fun getSavedSnapshot() = getSharedPreferences(PREFS, MODE_PRIVATE)
+        .getString(SNAPSHOT_KEY, "{}") ?: "{}"
+    private fun saveCompactState() {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putBoolean(COMPACT_KEY, compact)
+            .apply()
+    }
+    private fun clearSavedPanel() {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .remove(SNAPSHOT_KEY)
+            .putBoolean(COMPACT_KEY, false)
+            .apply()
     }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun label(value: String, size: Float = 16f) = TextView(this).apply {
@@ -101,7 +145,11 @@ class FloatingSadarService : Service() {
         }
         root = box
         if (compact) {
-            val icon = button("◉") { compact = false; rebuild() }.apply { contentDescription = "Buka panel Sadar" }
+            val icon = button("◉") {
+                compact = false
+                saveCompactState()
+                rebuild()
+            }.apply { contentDescription = "Buka panel Sadar" }
             drag(icon)
             box.addView(icon)
         } else {
@@ -109,11 +157,18 @@ class FloatingSadarService : Service() {
             val title = label("Sadar", 18f).apply { typeface = Typeface.DEFAULT_BOLD; minimumHeight = dp(48) }
             drag(title)
             bar.addView(title, LinearLayout.LayoutParams(0, dp(48), 1f))
-            bar.addView(button("−") { compact = true; rebuild() }.apply { contentDescription = "Ciutkan panel" })
+            bar.addView(button("−") {
+                compact = true
+                saveCompactState()
+                rebuild()
+            }.apply { contentDescription = "Ciutkan panel" })
             bar.addView(button("↗") {
                 startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             }.apply { contentDescription = "Buka Sadar" })
-            bar.addView(button("×") { stopSelf() }.apply { contentDescription = "Tutup panel Sadar" })
+            bar.addView(button("×") {
+                clearSavedPanel()
+                stopSelf()
+            }.apply { contentDescription = "Tutup panel Sadar" })
             box.addView(bar)
             content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(12)) }
             box.addView(ScrollView(this).apply { addView(content) }, LinearLayout.LayoutParams(-1, dp(270)))
