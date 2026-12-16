@@ -317,20 +317,33 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
         !timer.isActive || timer.habitName == currentTask?.title
         ? currentTask
         : null;
-    final visibleTasks = tasks
-        .where(
-          (t) =>
-              !t.isCompleted &&
-              isTodayTask(t) &&
-              t.id != displayedTask?.id &&
-              t.id != nextTask?.id &&
-              ((current != null && t.activityId == current.id) ||
-                  (t.activityId == null &&
-                      (t.date == null ||
-                          DateFormat('yyyy-MM-dd').format(t.date!) == day))),
-        )
-        .take(5)
-        .toList();
+    final visibleTasks =
+        tasks
+            .where(
+              (t) =>
+                  !t.isCompleted &&
+                  isTodayTask(t) &&
+                  t.id != displayedTask?.id &&
+                  t.id != nextTask?.id &&
+                  ((current != null && t.activityId == current.id) ||
+                      (t.activityId == null &&
+                          (t.date == null ||
+                              DateFormat('yyyy-MM-dd').format(t.date!) ==
+                                  day))),
+            )
+            .toList()
+          ..sort((a, b) {
+            final aStart = a.startMinute == null ? 1441 : taskStart(a);
+            final bStart = b.startMinute == null ? 1441 : taskStart(b);
+            return aStart.compareTo(bStart);
+          });
+    final allTasks =
+        tasks.where((task) => !task.isCompleted && isTodayTask(task)).toList()
+          ..sort((a, b) {
+            final aStart = a.startMinute == null ? 1441 : taskStart(a);
+            final bStart = b.startMinute == null ? 1441 : taskStart(b);
+            return aStart.compareTo(bStart);
+          });
     final title = timer.isActive
         ? timer.habitName
         : displayedTask?.title ?? current?.title ?? '';
@@ -362,8 +375,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
       'next': nextLabel,
       'note': details,
       'tasks': visibleTasks.map((t) => t.title).toList(),
-      'allTasks': tasks
-          .where((t) => !t.isCompleted && isTodayTask(t))
+      'allTasks': allTasks
           .map(
             (t) => {
               'id': t.id,
