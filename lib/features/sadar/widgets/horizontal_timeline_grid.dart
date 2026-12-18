@@ -813,7 +813,7 @@ class _HorizontalTimelineGridState
                         color: AppPalette.text,
                       ),
                       decoration: const InputDecoration(
-                        hintText: 'Tulis catatan harian singkat...',
+                        hintText: '',
                         hintStyle: TextStyle(
                           fontSize: 13,
                           color: AppPalette.textDim,

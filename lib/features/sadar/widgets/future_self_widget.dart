@@ -1005,7 +1005,7 @@ class FutureSelfWidget extends ConsumerWidget {
                 maxLength: 140,
                 style: const TextStyle(color: Color(0xFFEDEDF2)),
                 decoration: InputDecoration(
-                  hintText: 'Tulis hal yang kamu syukuri hari ini...',
+                  hintText: '',
                   hintStyle: const TextStyle(color: Color(0xFF6B687C)),
                   filled: true,
                   fillColor: const Color(0xFF131219),

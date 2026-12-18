@@ -76,7 +76,7 @@ class _LeftPanelState extends ConsumerState<LeftPanel> {
           autofocus: true,
           style: const TextStyle(fontSize: 14),
           decoration: const InputDecoration(
-            hintText: 'Enter task title...',
+            hintText: '',
             isDense: true,
           ),
           onSubmitted: (val) => Navigator.pop(ctx, val),
@@ -121,7 +121,7 @@ class _LeftPanelState extends ConsumerState<LeftPanel> {
           autofocus: true,
           style: const TextStyle(fontSize: 14),
           decoration: const InputDecoration(
-            hintText: 'Enter task title...',
+            hintText: '',
             isDense: true,
           ),
           onSubmitted: (val) => Navigator.pop(ctx, val),
@@ -879,7 +879,7 @@ class _LeftPanelState extends ConsumerState<LeftPanel> {
                     controller: _quickAddCtrl,
                     style: const TextStyle(fontSize: 13),
                     decoration: InputDecoration(
-                      hintText: 'Add an unscheduled task...',
+                      hintText: '',
                       hintStyle: const TextStyle(fontSize: 12, color: AppPalette.textDim),
                       prefixIcon: const Icon(Icons.add, size: 16, color: AppPalette.textDim),
                       filled: true,
