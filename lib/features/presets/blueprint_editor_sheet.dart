@@ -94,7 +94,7 @@ class _BlueprintEditorSheetState extends ConsumerState<BlueprintEditorSheet> {
   void _addBlock() {
     setState(() {
       _blocks.add(
-        const BlueprintBlock(
+        BlueprintBlock(
           title: '',
           startMinute: 480, // 08:00 AM
           endMinute: 600, // 10:00 AM

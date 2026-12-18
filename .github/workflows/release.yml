@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       build_target:
-        description: Build every platform or validate macOS only
+        description: Build Android, Linux, Windows, and Web
         type: choice
-        options: [all, macos]
+        options: [all]
         default: all
         required: true
 
@@ -149,6 +149,7 @@ jobs:
           path: Sadar-Web.zip
 
   build-macos:
+    if: ${{ false }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -168,7 +169,7 @@ jobs:
 
   publish-release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [build-android, build-linux, build-windows, build-web, build-macos]
+    needs: [build-android, build-linux, build-windows, build-web]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -186,16 +187,15 @@ jobs:
           mv release-assets/Sadar-Linux-x64/Sadar-Linux-x64.tar.gz release-assets/Sadar-Linux-x64.tar.gz
           mv release-assets/Sadar-Windows-x64/Sadar-Windows-x64.zip release-assets/Sadar-Windows-x64.zip
           mv release-assets/Sadar-Web/Sadar-Web.zip release-assets/Sadar-Web.zip
-          mv release-assets/Sadar-macOS/Sadar-macOS.zip release-assets/Sadar-macOS.zip
           cd release-assets
-          sha256sum Sadar-Android-APK.apk Sadar-Linux-x64.tar.gz Sadar-Windows-x64.zip Sadar-macOS.zip Sadar-Web.zip > SHA256SUMS.txt
+          sha256sum Sadar-Android-APK.apk Sadar-Linux-x64.tar.gz Sadar-Windows-x64.zip Sadar-Web.zip > SHA256SUMS.txt
           cat > INSTALL.txt <<'EOF'
           Sadar owner preview
 
           Android: install Sadar-Android-APK.apk. It uses the established owner-preview signing key for upgrades.
           Linux: extract Sadar-Linux-x64.tar.gz and run sadar.
           Windows: extract Sadar-Windows-x64.zip and run sadar.exe.
-          macOS: extract Sadar-macOS.zip and open sadar.app. This preview is ad-hoc signed but not notarized; use Finder's Open command the first time.
+          macOS is not included in this release.
           Web: extract Sadar-Web.zip to a static HTTPS host.
 
           Verify release files with sha256sum --check SHA256SUMS.txt.
@@ -205,7 +205,6 @@ jobs:
             release-assets/Sadar-Android-APK.apk \
             release-assets/Sadar-Linux-x64.tar.gz \
             release-assets/Sadar-Windows-x64.zip \
-            release-assets/Sadar-macOS.zip \
             release-assets/Sadar-Web.zip \
             release-assets/INSTALL.txt \
             release-assets/SHA256SUMS.txt \
