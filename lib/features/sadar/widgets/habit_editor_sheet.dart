@@ -210,7 +210,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
               style: const TextStyle(fontSize: 15, color: AppPalette.text),
               decoration: InputDecoration(
                 labelText: 'Nama Kebiasaan',
-                hintText: 'misal: Deep Work, Olahraga, Belajar Bahasa, Membaca',
+                hintText: '',
                 labelStyle: const TextStyle(color: AppPalette.textDim),
                 filled: true,
                 fillColor: AppPalette.bg,
@@ -228,7 +228,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
 
             // Emoji Picker Row
             const Text(
-              'Pilih Simbol / Emoji',
+              'Pilih simbol',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -476,8 +476,6 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                 style: const TextStyle(fontSize: 14, color: AppPalette.text),
                 decoration: InputDecoration(
                   labelText: 'Target Jumlah / Repetisi',
-                  hintText:
-                      'misal: 1 untuk course/kegiatan harian, 20 untuk push up',
                   labelStyle: const TextStyle(color: AppPalette.textDim),
                   filled: true,
                   fillColor: AppPalette.bg,
@@ -486,11 +484,6 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                     borderSide: const BorderSide(color: AppPalette.stroke),
                   ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Cocok untuk target repetisi, 1 course Kalaam, atau checklist kegiatan harian.',
-                style: TextStyle(fontSize: 11, color: Colors.white38),
               ),
             ] else if (_habitType == 'progression') ...[
               // Progression / Bodybuilding Mode
@@ -597,7 +590,6 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                       ),
                       decoration: InputDecoration(
                         labelText: 'Detik per Set',
-                        hintText: '60',
                         labelStyle: const TextStyle(color: AppPalette.textDim),
                         filled: true,
                         fillColor: AppPalette.bg,
@@ -611,11 +603,6 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Kombinasi Repetisi Set x Timer. Contoh: Plank 3 set @ 60 detik.',
-                style: TextStyle(fontSize: 11, color: Colors.white38),
               ),
             ],
             const SizedBox(height: 16),

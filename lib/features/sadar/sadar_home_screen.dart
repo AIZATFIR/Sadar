@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme.dart';
 import '../../models/habit.dart';
 import '../../providers/sadar_providers.dart';
-import '../../services/sadar_timer_engine.dart';
 import '../../services/focus_clock_callback_handler.dart';
 import '../../services/secure_storage_service.dart';
 import '../../services/focus_session_contract.dart';

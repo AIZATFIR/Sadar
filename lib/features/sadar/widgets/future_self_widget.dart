@@ -889,28 +889,22 @@ class FutureSelfWidget extends ConsumerWidget {
                   color: Color(0xFFEDEDF2),
                 ),
               ),
-              const SizedBox(height: 6),
-              const Text(
-                'Satu tujuan yang ingin kamu ingat.',
-                style: TextStyle(fontSize: 13, color: AppPalette.textDim),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               TextField(
                 controller: controller,
                 autofocus: true,
                 maxLength: 120,
-                style: const TextStyle(color: Color(0xFFEDEDF2)),
+                buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
                 decoration: InputDecoration(
-                  hintText:
-                      'Contoh: Menjadi software engineer andal & berdisiplin',
-                  hintStyle: const TextStyle(color: Color(0xFF6B687C)),
+                  hintText: '',
                   filled: true,
                   fillColor: const Color(0xFF131219),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF333142)),
-                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 ),
+                style: const TextStyle(fontSize: 20, color: Color(0xFFEDEDF2)),
               ),
               const SizedBox(height: 8),
               Row(

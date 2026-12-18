@@ -214,15 +214,15 @@ class _FloatingQuickAiBarState extends ConsumerState<FloatingQuickAiBar> {
                         controller: _textCtrl,
                         autofocus: true,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 16,
                           fontWeight: FontWeight.w500,
                         ),
                         onSubmitted: (val) => _submitCommand(val),
                         decoration: const InputDecoration(
-                          hintText: 'Tulis prompt... e.g. Fokus 25m nulis',
+                          hintText: '',
                           hintStyle: TextStyle(
                             color: AppPalette.textDim,
-                            fontSize: 11,
+                            fontSize: 16,
                           ),
                           border: InputBorder.none,
                           isDense: true,

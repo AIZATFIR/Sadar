@@ -440,7 +440,7 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
                       _startTimer(_selectedDuration, customTitle: val),
                   style: const TextStyle(fontSize: 13),
                   decoration: InputDecoration(
-                    hintText: 'Ngapain persis? (misal: Coding fitur A)',
+                    hintText: '',
                     hintStyle: const TextStyle(
                       color: AppPalette.textDim,
                       fontSize: 12,

@@ -127,25 +127,25 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
                 _feelingChip(
                   ReflectionFeeling.notSatisfied,
                   Icons.cloud_outlined,
-                  'Reflecting',
+                  'Kurang puas',
                 ),
                 const SizedBox(width: 8),
                 _feelingChip(
                   ReflectionFeeling.okay,
                   Icons.cloud_queue_rounded,
-                  'Okay',
+                  'Biasa',
                 ),
                 const SizedBox(width: 8),
                 _feelingChip(
                   ReflectionFeeling.good,
                   Icons.eco_outlined,
-                  'Good',
+                  'Baik',
                 ),
                 const SizedBox(width: 8),
                 _feelingChip(
                   ReflectionFeeling.proud,
                   Icons.star_outline_rounded,
-                  'Proud',
+                  'Bangga',
                 ),
               ],
             ),
@@ -154,40 +154,28 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
 
             // 2. Proud of Today Concept
             const Text(
-              'TODAY I AM PROUD THAT...',
+              'Yang kamu banggakan',
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
                 color: AppPalette.accent,
               ),
             ),
             const SizedBox(height: 4),
             const Text(
-              'What did you do today that you are glad you did?',
-              style: TextStyle(fontSize: 12, color: AppPalette.textDim),
+              'Apa yang ingin kamu ingat dari hari ini?',
+              style: TextStyle(fontSize: 15, color: AppPalette.textDim),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _proudCtrl,
-              style: const TextStyle(fontSize: 14, color: AppPalette.text),
+              style: const TextStyle(fontSize: 18, color: AppPalette.text),
               decoration: InputDecoration(
-                hintText:
-                    'misal: Aku belajar bahasa walau awalnya terasa lelah.',
-                hintStyle: const TextStyle(
-                  color: AppPalette.textDim,
-                  fontSize: 13,
-                ),
-                filled: true,
-                fillColor: AppPalette.bg,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
-                ),
+                hintText: '',
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
               ),
               maxLines: 2,
             ),
@@ -196,34 +184,23 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
 
             // 3. Optional Reflection Note
             const Text(
-              'OPTIONAL NOTE',
+              'Catatan',
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
                 color: AppPalette.textDim,
               ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _noteCtrl,
-              style: const TextStyle(fontSize: 13, color: AppPalette.text),
+              style: const TextStyle(fontSize: 18, color: AppPalette.text),
               decoration: InputDecoration(
-                hintText: 'Catatan tambahan tentang hari ini...',
-                hintStyle: const TextStyle(
-                  color: AppPalette.textDim,
-                  fontSize: 13,
-                ),
-                filled: true,
-                fillColor: AppPalette.bg,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
-                ),
+                hintText: '',
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
               ),
               maxLines: 2,
             ),
@@ -242,7 +219,7 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
               ),
               onPressed: _save,
               child: const Text(
-                'Save Reflection',
+                'Simpan',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
             ),
