@@ -29,6 +29,7 @@ class FloatingSadarService : Service() {
             active?.let {
                 it.snapshot = value
                 it.persistSnapshot()
+                it.updateForegroundNotification()
             }
         }
         fun updateExternalTimer(isActive: Boolean, value: JSONObject) {
@@ -48,6 +49,7 @@ class FloatingSadarService : Service() {
     private var snapshot = JSONObject()
     private var lastPersistedSnapshot: String? = null
     private var externalTimer: JSONObject? = null
+    private var notificationText: Pair<String, String>? = null
     private val handler = Handler(Looper.getMainLooper())
     private val ink = Color.rgb(46, 43, 38)
     private val paper = Color.rgb(245, 240, 229)
@@ -85,11 +87,7 @@ class FloatingSadarService : Service() {
             NotificationChannel(channel, "Panel Sadar", NotificationManager.IMPORTANCE_LOW))
         val launch = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val stop = PendingIntent.getService(this, 1, Intent(this, FloatingSadarService::class.java).setAction("stop"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channel) else Notification.Builder(this)
-        val notification = builder.setSmallIcon(android.R.drawable.ic_menu_recent_history)
-            .setContentTitle("Panel Sadar aktif").setContentText("Ketuk untuk kembali ke kegiatanmu")
-            .setContentIntent(launch).setOngoing(true)
-            .addAction(Notification.Action.Builder(null, "Tutup panel", stop).build()).build()
+        val notification = buildNotification(channel, launch, stop)
         if (Build.VERSION.SDK_INT >= 34) startForeground(4601, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(4601, notification)
         if (root == null) {
@@ -102,6 +100,31 @@ class FloatingSadarService : Service() {
             handler.post(ticker)
         } else renderContent()
         return START_STICKY
+    }
+    private fun updateForegroundNotification() {
+        if (root == null) return
+        if (notificationText == notificationContent()) return
+        val launch = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val stop = PendingIntent.getService(this, 1, Intent(this, FloatingSadarService::class.java).setAction("stop"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val value = buildNotification("sadar_floating", launch, stop)
+        getSystemService(NOTIFICATION_SERVICE).let { service ->
+            (service as NotificationManager).notify(4601, value)
+        }
+    }
+    private fun notificationContent(): Pair<String, String> {
+        val title = snapshot.optString("title").ifBlank { "Panel Sadar aktif" }
+        val next = snapshot.optString("next")
+        val text = if (next.isBlank()) "Ketuk untuk kembali ke Sadar" else "Berikutnya · $next"
+        return title to text
+    }
+    private fun buildNotification(channel: String, launch: PendingIntent, stop: PendingIntent): Notification {
+        val (title, text) = notificationContent()
+        notificationText = title to text
+        val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channel) else Notification.Builder(this)
+        return builder.setSmallIcon(android.R.drawable.ic_menu_recent_history)
+            .setContentTitle(title).setContentText(text)
+            .setContentIntent(launch).setOngoing(true)
+            .addAction(Notification.Action.Builder(null, "Tutup panel", stop).build()).build()
     }
     private fun persistSnapshot() {
         val saved = JSONObject(snapshot.toString())
@@ -200,8 +223,7 @@ class FloatingSadarService : Service() {
         if (sameDay && current != null && allTasks != null) {
             for (i in 0 until allTasks.length()) {
                 val task = allTasks.getJSONObject(i)
-                if (!task.isNull("activityId") &&
-                    task.optLong("activityId") == current!!.optLong("id") &&
+                if (belongsToActivity(task, current!!) &&
                     !task.isNull("start") && !task.isNull("end") &&
                     task.optInt("start") <= minute && task.optInt("end") > minute) {
                     currentTask = task
@@ -215,8 +237,7 @@ class FloatingSadarService : Service() {
             for (i in 0 until allTasks.length()) {
                 val task = allTasks.getJSONObject(i)
                 val taskStart = task.optInt("start", Int.MAX_VALUE)
-                if (!task.isNull("activityId") &&
-                    task.optLong("activityId") == current!!.optLong("id") &&
+                if (belongsToActivity(task, current!!) &&
                     !task.isNull("start") && !task.isNull("end") &&
                     taskStart > minute && taskStart < nextTaskInCurrentStart) {
                     nextTaskInCurrent = task
@@ -230,8 +251,7 @@ class FloatingSadarService : Service() {
             for (i in 0 until allTasks.length()) {
                 val task = allTasks.getJSONObject(i)
                 val taskStart = task.optInt("start", Int.MAX_VALUE)
-                if (!task.isNull("activityId") &&
-                    task.optLong("activityId") == next!!.optLong("id") &&
+                if (belongsToActivity(task, next!!) &&
                     !task.isNull("start") && !task.isNull("end") &&
                     taskStart >= minute && taskStart < nextTaskStart) {
                     nextTask = task
@@ -256,6 +276,14 @@ class FloatingSadarService : Service() {
             list.addView(label(if (paused) "Dijeda" else if (timerActive && seconds <= 0) "Sesi selesai" else "Sekarang", 13f))
             list.addView(label(title, 23f).apply { typeface = Typeface.DEFAULT_BOLD })
             list.addView(label("%02d:%02d".format(seconds / 60, seconds % 60), 32f))
+            if (currentTask != null) {
+                current?.optString("title")?.takeIf { it.isNotBlank() }?.let {
+                    list.addView(label(it, 15f))
+                }
+                currentTask?.optString("category")?.takeIf { it.isNotBlank() }?.let {
+                    list.addView(label(it, 13f))
+                }
+            }
             external?.optString("place")?.takeIf { it.isNotBlank() }?.let {
                 list.addView(label(it, 16f))
             }
@@ -270,12 +298,41 @@ class FloatingSadarService : Service() {
             list.addView(label("Berikutnya · $nextTime · $nextTitle"))
         }
         if (sameDay) {
+            var shownTasks = 0
             if (allTasks != null) for (i in 0 until allTasks.length()) {
                 val task = allTasks.getJSONObject(i)
-                if (task.optLong("id", -1L) != displayedTask?.optLong("id", -2L) &&
-                    task.optLong("id", -1L) != nextTaskInCurrent?.optLong("id", -2L) &&
-                    (task.isNull("activityId") || task.optLong("activityId") == current?.optLong("id")))
-                    list.addView(label("· ${task.optString("title")}"))
+                if (!sameTask(task, displayedTask) &&
+                    !sameTask(task, nextTaskInCurrent) &&
+                    (task.isNull("activityId") && task.optString("activitySyncId").isBlank() ||
+                        (current != null && belongsToActivity(task, current!!))) &&
+                    shownTasks < 5) {
+                    val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+                    val color = task.optInt("colorValue")
+                    if (color != 0) {
+                        row.addView(View(this).apply {
+                            background = GradientDrawable().apply {
+                                shape = GradientDrawable.OVAL
+                                setColor(color)
+                            }
+                        }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
+                    }
+                    val category = task.optString("category")
+                    val title = task.optString("title")
+                    val start = task.optInt("start", -1)
+                    val time = if (start >= 0) "%02d:%02d · ".format(Locale.US, start / 60, start % 60) else ""
+                    val details = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                    details.addView(label("$time${if (category.isBlank()) title else "$category · $title"}", 15f))
+                    task.optString("note").takeIf { it.isNotBlank() }?.let {
+                        details.addView(label(it, 13f))
+                    }
+                    val steps = task.optJSONArray("steps")
+                    if (steps != null && steps.length() > 0) {
+                        details.addView(label((0 until minOf(2, steps.length())).joinToString(" · ") { steps.optString(it) }, 13f))
+                    }
+                    row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+                    list.addView(row)
+                    shownTasks++
+                }
             }
             val habits = snapshot.optJSONArray("habits")
             if (habits != null && habits.length() > 0) {
@@ -294,6 +351,15 @@ class FloatingSadarService : Service() {
             scroll.layoutParams = scroll.layoutParams.apply { this.height = height }
         }
     }
+    private fun belongsToActivity(task: JSONObject, activity: JSONObject): Boolean {
+        if (!task.isNull("activityId") && !activity.isNull("id") &&
+            task.optLong("activityId", Long.MIN_VALUE) == activity.optLong("id", Long.MAX_VALUE)) return true
+        val taskSyncId = task.optString("activitySyncId")
+        return taskSyncId.isNotBlank() && taskSyncId == activity.optString("syncId")
+    }
+    private fun sameTask(a: JSONObject?, b: JSONObject?): Boolean =
+        a != null && b != null && a.optString("id").isNotBlank() &&
+            a.optString("id") == b.optString("id")
     private fun clampPosition() {
         val p = params ?: return
         p.x = p.x.coerceIn(0, max(0, resources.displayMetrics.widthPixels - p.width))

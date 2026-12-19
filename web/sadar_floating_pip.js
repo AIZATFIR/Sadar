@@ -52,8 +52,20 @@
 
     const tasks = card.querySelector('[data-role="tasks"]');
     tasks.replaceChildren();
-    for (const title of (state.tasks || []).slice(0, 4)) {
-      tasks.append(node(pip.document, 'li', '', title));
+    const taskDetails = Array.isArray(state.visibleTaskDetails)
+      ? state.visibleTaskDetails
+      : (state.tasks || []).map((title) => ({ title }));
+    for (const task of taskDetails.slice(0, 4)) {
+      const item = node(pip.document, 'li', 'task');
+      const start = Number.isInteger(task.start)
+        ? `${String(Math.floor(task.start / 60)).padStart(2, '0')}:${String(task.start % 60).padStart(2, '0')} · `
+        : '';
+      item.append(node(pip.document, 'div', '', `${start}${task.category ? `${task.category} · ` : ''}${task.title || ''}`));
+      if (task.note) item.append(node(pip.document, 'div', 'task-note', task.note));
+      if (Array.isArray(task.steps) && task.steps.length) {
+        item.append(node(pip.document, 'div', 'task-note', task.steps.slice(0, 2).join(' · ')));
+      }
+      tasks.append(item);
     }
     tasks.hidden = tasks.childElementCount === 0;
 
@@ -107,6 +119,7 @@
       .section-label { color: #716858; font-size: 13px; }
       ul { margin: 0; padding-left: 20px; overflow: auto; }
       li { padding: 2px 0; }
+      .task-note { color: #716858; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .note { white-space: pre-wrap; color: #655e52; font-size: 13px; overflow: auto; }
       .compact { padding: 0; border: 0; border-radius: 50%; background: transparent; align-items: center; justify-content: center; }
       .compact .details, .compact .brand, .compact .minimize { display: none; }

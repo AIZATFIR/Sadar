@@ -27,6 +27,7 @@ class SyncOperation {
   static const supportedEntityTypes = <String>{
     'goal',
     'activity',
+    'task',
     'habit',
     'habitEntry',
     'reflection',
