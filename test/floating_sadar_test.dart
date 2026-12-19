@@ -33,6 +33,11 @@ void main() {
               Task()
                 ..id = 1
                 ..title = 'Read the current chapter'
+                ..description = 'Chapter 4, pages 20–28'
+                ..subtaskList = [
+                  SubTask(title: 'Mark key ideas'),
+                  SubTask(title: 'Write a short summary'),
+                ]
                 ..createdAt = now
                 ..date = now,
               Task()
@@ -83,6 +88,14 @@ void main() {
       await tester.tap(find.text('Float this route'));
       await tester.pump();
       expect(find.text('Read the current chapter'), findsOneWidget);
+      expect(
+        tester
+            .widget<CheckboxListTile>(find.byType(CheckboxListTile).first)
+            .subtitle,
+        isNotNull,
+      );
+      expect(find.textContaining('Chapter 4'), findsOneWidget);
+      expect(find.textContaining('Mark key ideas'), findsOneWidget);
       expect(find.text('Tomorrow only'), findsNothing);
       await tester.tap(find.byTooltip('Ciutkan panel'));
       await tester.pump();

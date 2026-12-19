@@ -490,6 +490,28 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
               : t.title,
         ),
       ],
+      'visibleTaskDetails': [
+        ...visibleTasks.map(
+          (t) => {
+            'title': t.title,
+            'start': t.startMinute == null ? null : taskStart(t),
+            'note': t.description ?? '',
+            'steps': t.subtaskList
+                .where((step) => !step.isCompleted)
+                .take(2)
+                .map((step) => step.title)
+                .toList(),
+          },
+        ),
+        ...sharedVisibleTasks.map(
+          (t) => {
+            'title': t.title,
+            'start': t.start,
+            'note': t.description,
+            'category': t.category,
+          },
+        ),
+      ],
       'allTasks': [
         ...allTasks.map(
           (t) => {
@@ -503,6 +525,11 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
             'start': t.startMinute == null ? null : taskStart(t),
             'end': t.endMinute == null ? null : taskEnd(t),
             'note': t.description ?? '',
+            'steps': t.subtaskList
+                .where((step) => !step.isCompleted)
+                .take(2)
+                .map((step) => step.title)
+                .toList(),
             'colorValue': null,
           },
         ),
@@ -682,7 +709,20 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          title: Text(task.title),
+                          title: Text(
+                            task.startMinute == null
+                                ? task.title
+                                : '${formatMinute(taskStart(task))} · ${task.title}',
+                          ),
+                          subtitle: _taskDetailText(
+                            task.description,
+                            task.subtaskList
+                                .where((step) => !step.isCompleted)
+                                .take(2)
+                                .map((step) => step.title)
+                                .join(' · '),
+                            scheme.onSurfaceVariant,
+                          ),
                           value: false,
                           onChanged: (_) => ref
                               .read(taskRepoProvider)
@@ -692,6 +732,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (task.colorValue != null) ...[
                                 Container(
@@ -705,13 +746,26 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                                 const SizedBox(width: 8),
                               ],
                               Expanded(
-                                child: Text(
-                                  task.category?.isNotEmpty == true
-                                      ? '${task.category} · ${task.title}'
-                                      : task.title,
-                                  style: TextStyle(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${task.start == null ? '' : '${formatMinute(task.start!)} · '}${task.category?.isNotEmpty == true ? '${task.category} · ' : ''}${task.title}',
+                                      style: TextStyle(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    if (task.description.trim().isNotEmpty)
+                                      Text(
+                                        task.description.trim(),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: scheme.onSurfaceVariant,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -811,4 +865,18 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
       },
     );
   }
+}
+
+Widget? _taskDetailText(String? note, String steps, Color color) {
+  final lines = [
+    if (note?.trim().isNotEmpty == true) note!.trim(),
+    if (steps.isNotEmpty) steps,
+  ];
+  if (lines.isEmpty) return null;
+  return Text(
+    lines.join(' · '),
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(color: color),
+  );
 }

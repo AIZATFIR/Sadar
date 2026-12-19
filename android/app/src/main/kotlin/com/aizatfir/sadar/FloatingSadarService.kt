@@ -318,7 +318,18 @@ class FloatingSadarService : Service() {
                     }
                     val category = task.optString("category")
                     val title = task.optString("title")
-                    row.addView(label(if (category.isBlank()) "· $title" else "· $category · $title"))
+                    val start = task.optInt("start", -1)
+                    val time = if (start >= 0) "%02d:%02d · ".format(Locale.US, start / 60, start % 60) else ""
+                    val details = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                    details.addView(label("$time${if (category.isBlank()) title else "$category · $title"}", 15f))
+                    task.optString("note").takeIf { it.isNotBlank() }?.let {
+                        details.addView(label(it, 13f))
+                    }
+                    val steps = task.optJSONArray("steps")
+                    if (steps != null && steps.length() > 0) {
+                        details.addView(label((0 until minOf(2, steps.length())).joinToString(" · ") { steps.optString(it) }, 13f))
+                    }
+                    row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
                     list.addView(row)
                     shownTasks++
                 }
