@@ -19,6 +19,7 @@ import '../../../providers/providers.dart';
 import '../../../providers/sadar_providers.dart';
 import '../../../services/sadar_timer_engine.dart';
 import '../../../services/visible_focus_session.dart';
+import '../../../services/focus_clock_shared_plan_service.dart';
 
 bool get _desktop =>
     !kIsWeb &&
@@ -243,6 +244,9 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
     final activities =
         ref.watch(floatingActivitiesProvider(day)).valueOrNull ?? [];
     final tasks = ref.watch(eisenhowerTasksProvider).valueOrNull ?? [];
+    final sharedPlan =
+        ref.watch(sharedFocusClockDayPlanProvider(day)).valueOrNull ??
+        const SharedFocusDayPlan();
     final note =
         ref.watch(dailyReflectionProvider(day)).valueOrNull?.note ?? '';
     final preview = ref.watch(visibleFocusSessionProvider);
@@ -266,6 +270,16 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
         .where((a) => start(a) <= minute && end(a) > minute)
         .firstOrNull;
     final next = scheduled.where((a) => start(a) > minute).firstOrNull;
+    final sharedActivities = sharedPlan.activities;
+    final sharedTasks = sharedPlan.tasks.where((task) => !task.isCompleted);
+    final sharedCurrent = sharedActivities
+        .where((a) => a.start <= minute && a.end > minute)
+        .firstOrNull;
+    final sharedNext = sharedActivities
+        .where((a) => a.start > minute)
+        .firstOrNull;
+    final currentActivitySyncId = current?.syncId ?? sharedCurrent?.syncId;
+    final nextActivitySyncId = next?.syncId ?? sharedNext?.syncId;
     final currentTask = current == null
         ? null
         : tasks
@@ -280,6 +294,16 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                     taskEnd(task) > minute,
               )
               .firstOrNull;
+    final sharedCurrentTask = sharedTasks
+        .where(
+          (task) =>
+              task.activitySyncId == currentActivitySyncId &&
+              task.start != null &&
+              task.end != null &&
+              task.start! <= minute &&
+              task.end! > minute,
+        )
+        .firstOrNull;
     final currentNextTasks =
         current == null
               ? <Task>[]
@@ -304,18 +328,51 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                 }).toList()
           ..sort((a, b) => taskStart(a).compareTo(taskStart(b)));
     final nextTask = currentNextTasks.firstOrNull ?? nextTasks.firstOrNull;
-    final nextTitle = nextTask?.title ?? next?.title ?? '';
-    final nextStart = nextTask != null
-        ? taskStart(nextTask)
-        : next == null
+    final sharedNextTask =
+        sharedTasks
+            .where(
+              (task) =>
+                  task.start != null &&
+                  task.end != null &&
+                  task.start! > minute &&
+                  (task.activitySyncId == currentActivitySyncId ||
+                      task.activitySyncId == nextActivitySyncId ||
+                      task.activitySyncId == null),
+            )
+            .toList()
+          ..sort((a, b) => a.start!.compareTo(b.start!));
+    final sharedUpcomingTask = sharedNextTask.firstOrNull;
+    final sharedUpcomingProject = sharedUpcomingTask == null
         ? null
-        : start(next);
+        : sharedUpcomingTask.activitySyncId == currentActivitySyncId
+        ? current?.title ?? sharedCurrent?.title
+        : next?.title ?? sharedNext?.title;
+    final nextTitle = sharedUpcomingTask == null
+        ? nextTask?.title ?? sharedNext?.title ?? next?.title ?? ''
+        : [
+            if (sharedUpcomingProject?.isNotEmpty == true)
+              sharedUpcomingProject,
+            sharedUpcomingTask.title,
+          ].join(' · ');
+    final nextStart =
+        sharedNextTask.firstOrNull?.start ??
+        (nextTask != null
+            ? taskStart(nextTask)
+            : sharedNext != null
+            ? sharedNext.start
+            : next == null
+            ? null
+            : start(next));
     final nextLabel = nextStart == null
         ? nextTitle
         : '${formatMinute(nextStart)} · $nextTitle';
     final displayedTask =
         !timer.isActive || timer.habitName == currentTask?.title
         ? currentTask
+        : null;
+    final sharedDisplayedTask =
+        !timer.isActive || timer.habitName == sharedCurrentTask?.title
+        ? sharedCurrentTask
         : null;
     final visibleTasks =
         tasks
@@ -344,14 +401,58 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
             final bStart = b.startMinute == null ? 1441 : taskStart(b);
             return aStart.compareTo(bStart);
           });
+    final sharedVisibleTasks =
+        sharedTasks
+            .where(
+              (task) =>
+                  task.syncId != sharedDisplayedTask?.syncId &&
+                  task.syncId != sharedNextTask.firstOrNull?.syncId,
+            )
+            .toList()
+          ..sort((a, b) => (a.start ?? 1441).compareTo(b.start ?? 1441));
+    if (sharedVisibleTasks.length > 5) {
+      sharedVisibleTasks.removeRange(5, sharedVisibleTasks.length);
+    }
+    final localActivitySyncIds = scheduled.map((a) => a.syncId).toSet();
+    final nativeActivities = [
+      ...scheduled.map(
+        (a) => {
+          'id': a.id,
+          'syncId': a.syncId,
+          'title': a.title,
+          'start': start(a),
+          'end': end(a),
+          'note': a.description,
+        },
+      ),
+      ...sharedActivities
+          .where((a) => !localActivitySyncIds.contains(a.syncId))
+          .map(
+            (a) => {
+              'id': null,
+              'syncId': a.syncId,
+              'title': a.title,
+              'start': a.start,
+              'end': a.end,
+              'note': a.description,
+            },
+          ),
+    ]..sort((a, b) => (a['start'] as int).compareTo(b['start'] as int));
     final title = timer.isActive
         ? timer.habitName
-        : displayedTask?.title ?? current?.title ?? '';
-    final currentEndMinute = displayedTask != null
-        ? taskEnd(displayedTask)
-        : current == null
-        ? null
-        : end(current);
+        : sharedDisplayedTask?.title ??
+              displayedTask?.title ??
+              current?.title ??
+              sharedCurrentTask?.title ??
+              sharedCurrent?.title ??
+              '';
+    final currentEndMinute =
+        sharedDisplayedTask?.end ??
+        (displayedTask != null
+            ? taskEnd(displayedTask)
+            : current == null
+            ? sharedCurrentTask?.end ?? sharedCurrent?.end
+            : end(current));
     final remaining = timer.isActive
         ? timer.remainingSeconds
         : currentEndMinute == null
@@ -364,7 +465,14 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
     final details = [
       if (displayedTask?.description?.trim().isNotEmpty == true)
         displayedTask!.description!.trim(),
+      if (sharedDisplayedTask?.description.trim().isNotEmpty == true)
+        sharedDisplayedTask!.description.trim(),
       if (current?.description.trim().isNotEmpty == true) current!.description,
+      if (sharedDisplayedTask != null && current != null) current.title,
+      if (sharedDisplayedTask != null &&
+          current == null &&
+          sharedCurrent != null)
+        sharedCurrent.title,
       if (note.trim().isNotEmpty) note,
     ].join('\n');
     _snapshot = {
@@ -374,16 +482,55 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
       'title': title,
       'next': nextLabel,
       'note': details,
-      'tasks': visibleTasks.map((t) => t.title).toList(),
-      'allTasks': allTasks
+      'tasks': [
+        ...visibleTasks.map((t) => t.title),
+        ...sharedVisibleTasks.map(
+          (t) => t.category?.isNotEmpty == true
+              ? '${t.category} · ${t.title}'
+              : t.title,
+        ),
+      ],
+      'allTasks': [
+        ...allTasks.map(
+          (t) => {
+            'id': t.id,
+            'title': t.title,
+            'activityId': t.activityId,
+            'activitySyncId': activities
+                .where((a) => a.id == t.activityId)
+                .firstOrNull
+                ?.syncId,
+            'start': t.startMinute == null ? null : taskStart(t),
+            'end': t.endMinute == null ? null : taskEnd(t),
+            'note': t.description ?? '',
+            'colorValue': null,
+          },
+        ),
+        ...sharedTasks.map(
+          (t) => {
+            'id': t.syncId,
+            'title': t.title,
+            'activityId': null,
+            'activitySyncId': t.activitySyncId,
+            'start': t.start,
+            'end': t.end,
+            'note': t.description,
+            'colorValue': t.colorValue,
+            'category': t.category,
+          },
+        ),
+      ],
+      'sharedTasks': sharedVisibleTasks
           .map(
             (t) => {
-              'id': t.id,
+              'id': t.syncId,
               'title': t.title,
-              'activityId': t.activityId,
-              'start': t.startMinute == null ? null : taskStart(t),
-              'end': t.endMinute == null ? null : taskEnd(t),
-              'note': t.description ?? '',
+              'activitySyncId': t.activitySyncId,
+              'start': t.start,
+              'end': t.end,
+              'note': t.description,
+              'colorValue': t.colorValue,
+              'category': t.category,
             },
           )
           .toList(),
@@ -393,17 +540,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
       'deadlineMs': remaining == null
           ? 0
           : _now.millisecondsSinceEpoch + remaining * 1000,
-      'activities': scheduled
-          .map(
-            (a) => {
-              'id': a.id,
-              'title': a.title,
-              'start': start(a),
-              'end': end(a),
-              'note': a.description,
-            },
-          )
-          .toList(),
+      'activities': nativeActivities,
     };
     if (_nativeVisible) {
       unawaited(
@@ -551,6 +688,35 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                               .read(taskRepoProvider)
                               .toggleCompletion(task.id),
                         ),
+                      for (final task in sharedVisibleTasks)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              if (task.colorValue != null) ...[
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Color(task.colorValue!),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                              ],
+                              Expanded(
+                                child: Text(
+                                  task.category?.isNotEmpty == true
+                                      ? '${task.category} · ${task.title}'
+                                      : task.title,
+                                  style: TextStyle(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       if (pendingHabits.isNotEmpty) ...[
                         const Padding(
                           padding: EdgeInsets.only(top: 12),
@@ -576,6 +742,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
                       if (title.isEmpty &&
                           next == null &&
                           visibleTasks.isEmpty &&
+                          sharedVisibleTasks.isEmpty &&
                           pendingHabits.isEmpty &&
                           details.isEmpty)
                         const Padding(

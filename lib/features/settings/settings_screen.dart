@@ -18,6 +18,7 @@ import '../../services/firebase_account_service.dart';
 import '../../services/activity_sync_service.dart';
 import '../../services/habit_sync_service.dart';
 import '../../services/reflection_sync_service.dart';
+import '../../services/focus_clock_shared_plan_service.dart';
 import '../../widgets/google_auth_dialog.dart';
 import 'reflection_sync_conflict_review.dart';
 
@@ -135,6 +136,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _habitSyncBusy = false;
   bool? _shareReflections;
   bool _reflectionSyncBusy = false;
+  bool? _showFocusClockPlan;
+  bool _focusClockPlanBusy = false;
 
   void _syncLocal(AppSettings s) {
     _is24h = s.is24h;
@@ -166,6 +169,51 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     unawaited(_loadActivitySyncConsent());
     unawaited(_loadHabitSyncConsent());
     unawaited(_loadReflectionSyncConsent());
+    unawaited(_loadFocusClockPlanConsent());
+  }
+
+  String _todayKey() {
+    final today = DateTime.now();
+    return '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _loadFocusClockPlanConsent() async {
+    final service = ref.read(focusClockSharedPlanServiceProvider);
+    final enabled = await service.hasCurrentConsent();
+    if (!mounted) return;
+    setState(() {
+      _hasRegisteredSyncAccount = service.hasRegisteredAccount;
+      _showFocusClockPlan = enabled;
+    });
+  }
+
+  Future<void> _setFocusClockPlanConsent(bool enabled) async {
+    final service = ref.read(focusClockSharedPlanServiceProvider);
+    setState(() => _focusClockPlanBusy = true);
+    try {
+      final planProvider = sharedFocusClockDayPlanProvider(_todayKey());
+      if (enabled) {
+        await service.grantConsent();
+        if (mounted) setState(() => _showFocusClockPlan = true);
+        ref.invalidate(planProvider);
+        await ref.read(planProvider.future);
+      } else {
+        await service.revokeConsent();
+        if (mounted) setState(() => _showFocusClockPlan = false);
+        ref.invalidate(planProvider);
+      }
+    } catch (error) {
+      if (mounted) {
+        final consent = await service.hasCurrentConsent();
+        if (!mounted) return;
+        setState(() => _showFocusClockPlan = consent);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Rencana Focus Clock: $error')));
+      }
+    } finally {
+      if (mounted) setState(() => _focusClockPlanBusy = false);
+    }
   }
 
   Future<void> _loadReflectionSyncConsent() async {
@@ -481,6 +529,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _loadActivitySyncConsent(),
       _loadHabitSyncConsent(),
       _loadReflectionSyncConsent(),
+      _loadFocusClockPlanConsent(),
     ]);
   }
 
@@ -587,6 +636,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               key: ValueKey('activity-$_activitySyncBusy'),
               uid: ref.read(activitySyncServiceProvider).currentUid!,
             ),
+          SwitchListTile(
+            title: const Text('Tampilkan rencana Focus Clock'),
+            subtitle: const Text(
+              'Baca kegiatan dan task untuk ditampilkan di panel Sadar. Tidak mengubah data Focus Clock.',
+            ),
+            value: _showFocusClockPlan ?? false,
+            activeColor: AppPalette.accent,
+            onChanged: !_hasRegisteredSyncAccount || _focusClockPlanBusy
+                ? null
+                : _setFocusClockPlanConsent,
+          ),
+          if (_focusClockPlanBusy) const LinearProgressIndicator(minHeight: 2),
           const Divider(),
           const _Section(title: 'Kebiasaan'),
           SwitchListTile(
