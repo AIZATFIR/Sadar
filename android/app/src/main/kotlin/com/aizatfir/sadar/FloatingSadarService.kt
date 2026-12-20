@@ -39,6 +39,7 @@ class FloatingSadarService : Service() {
             if (!isActive && existing?.optString("sessionId") != sessionId) return
             service.externalTimer = if (isActive) value else null
             service.renderContent()
+            service.updateForegroundNotification()
         }
     }
     private lateinit var wm: WindowManager
@@ -49,7 +50,7 @@ class FloatingSadarService : Service() {
     private var snapshot = JSONObject()
     private var lastPersistedSnapshot: String? = null
     private var externalTimer: JSONObject? = null
-    private var notificationText: Pair<String, String>? = null
+    private var notificationText: Triple<String, String, String>? = null
     private val handler = Handler(Looper.getMainLooper())
     private val ink = Color.rgb(46, 43, 38)
     private val paper = Color.rgb(245, 240, 229)
@@ -111,18 +112,48 @@ class FloatingSadarService : Service() {
             (service as NotificationManager).notify(4601, value)
         }
     }
-    private fun notificationContent(): Pair<String, String> {
-        val title = snapshot.optString("title").ifBlank { "Panel Sadar aktif" }
+    private fun notificationContent(): Triple<String, String, String> {
+        val title = externalTimer?.optString("title")?.takeIf { it.isNotBlank() }
+            ?: snapshot.optString("title").ifBlank { "Panel Sadar aktif" }
         val next = snapshot.optString("next")
-        val text = if (next.isBlank()) "Ketuk untuk kembali ke Sadar" else "Berikutnya · $next"
-        return title to text
+        val external = externalTimer
+        val active = external?.optBoolean("active") ?: snapshot.optBoolean("timerActive")
+        val paused = external?.optBoolean("paused") ?: snapshot.optBoolean("paused")
+        val now = System.currentTimeMillis()
+        val remainingSeconds = when {
+            external != null && paused -> external.optInt("remainingSeconds")
+            external != null -> max(0L, (external.optLong("sentAtMs") + external.optInt("remainingSeconds") * 1000L - now) / 1000).toInt()
+            paused -> snapshot.optInt("remainingSeconds")
+            else -> max(0L, (snapshot.optLong("deadlineMs") - now) / 1000).toInt()
+        }
+        val minutesLeft = (remainingSeconds + 59) / 60
+        val category = snapshot.optString("category")
+            .takeIf { it.isNotBlank() && (external == null || title == snapshot.optString("title")) }
+        val categoryPrefix = category?.let { "$it · " }.orEmpty()
+        val status = when {
+            paused -> "${categoryPrefix}Dijeda · $minutesLeft menit tersisa"
+            active -> "${categoryPrefix}Sisa $minutesLeft menit"
+            remainingSeconds > 0 -> "${categoryPrefix}Sisa blok $minutesLeft menit"
+            category != null -> category
+            else -> "Kegiatan saat ini"
+        }
+        val text = listOfNotNull(
+            status,
+            next.takeIf { it.isNotBlank() }?.let { "Berikutnya · $it" },
+        ).joinToString(" · ")
+        val note = snapshot.optString("note").trim()
+            .takeIf { external == null || title == snapshot.optString("title") }
+            .orEmpty()
+        return Triple(title, text, note)
     }
     private fun buildNotification(channel: String, launch: PendingIntent, stop: PendingIntent): Notification {
-        val (title, text) = notificationContent()
-        notificationText = title to text
+        val (title, text, note) = notificationContent()
+        notificationText = Triple(title, text, note)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channel) else Notification.Builder(this)
+        val expanded = if (note.isBlank()) text else "$text\n\nCatatan\n$note"
         return builder.setSmallIcon(android.R.drawable.ic_menu_recent_history)
             .setContentTitle(title).setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(expanded))
             .setContentIntent(launch).setOngoing(true)
             .addAction(Notification.Action.Builder(null, "Tutup panel", stop).build()).build()
     }

@@ -404,12 +404,12 @@ class MainActivity : FlutterActivity() {
         val contentText = if (ratio.isNotEmpty()) "$ratio  •  $details" else details
 
         builder.setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("🌱 $goal")
+            .setContentTitle(goal)
             .setContentText(contentText)
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(pendingIntent)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setCategory(Notification.CATEGORY_STATUS)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {

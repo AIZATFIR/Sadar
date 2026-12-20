@@ -480,6 +480,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
       'reflectionNote': note,
       'habits': pendingHabits.map((h) => h.name).toList(),
       'title': title,
+      'category': sharedDisplayedTask?.category,
       'next': nextLabel,
       'note': details,
       'tasks': [
