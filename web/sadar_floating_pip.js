@@ -60,11 +60,20 @@
       const start = Number.isInteger(task.start)
         ? `${String(Math.floor(task.start / 60)).padStart(2, '0')}:${String(task.start % 60).padStart(2, '0')} · `
         : '';
-      item.append(node(pip.document, 'div', '', `${start}${task.category ? `${task.category} · ` : ''}${task.title || ''}`));
-      if (task.note) item.append(node(pip.document, 'div', 'task-note', task.note));
-      if (Array.isArray(task.steps) && task.steps.length) {
-        item.append(node(pip.document, 'div', 'task-note', task.steps.slice(0, 2).join(' · ')));
+      const content = node(pip.document, 'div', 'task-content');
+      const rawColor = Number(task.colorValue);
+      if (Number.isFinite(rawColor) && rawColor !== 0) {
+        const color = (rawColor >>> 0).toString(16).slice(-6).padStart(6, '0');
+        const marker = node(pip.document, 'span', 'task-color');
+        marker.style.backgroundColor = `#${color}`;
+        item.append(marker);
       }
+      content.append(node(pip.document, 'div', '', `${start}${task.category ? `${task.category} · ` : ''}${task.title || ''}`));
+      if (task.note) content.append(node(pip.document, 'div', 'task-note', task.note));
+      if (Array.isArray(task.steps) && task.steps.length) {
+        content.append(node(pip.document, 'div', 'task-note', task.steps.slice(0, 2).join(' · ')));
+      }
+      item.append(content);
       tasks.append(item);
     }
     tasks.hidden = tasks.childElementCount === 0;
@@ -117,8 +126,11 @@
       .next { color: #716858; }
       .details { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 8px; overflow: auto; }
       .section-label { color: #716858; font-size: 13px; }
-      ul { margin: 0; padding-left: 20px; overflow: auto; }
+      ul { margin: 0; padding-left: 0; overflow: auto; }
       li { padding: 2px 0; }
+      .task { display: flex; align-items: flex-start; gap: 8px; list-style: none; }
+      .task-color { flex: 0 0 8px; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; }
+      .task-content { min-width: 0; flex: 1; }
       .task-note { color: #716858; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .note { white-space: pre-wrap; color: #655e52; font-size: 13px; overflow: auto; }
       .compact { padding: 0; border: 0; border-radius: 50%; background: transparent; align-items: center; justify-content: center; }
