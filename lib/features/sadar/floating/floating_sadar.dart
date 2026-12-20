@@ -509,6 +509,7 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
             'start': t.start,
             'note': t.description,
             'category': t.category,
+            'colorValue': t.colorValue,
           },
         ),
       ],
