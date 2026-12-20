@@ -7,7 +7,7 @@ part of 'habit_entry.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetHabitEntryCollection on Isar {
   IsarCollection<HabitEntry> get habitEntrys => this.collection();
@@ -15,7 +15,7 @@ extension GetHabitEntryCollection on Isar {
 
 const HabitEntrySchema = CollectionSchema(
   name: r'HabitEntry',
-  id: -(4242304 * 1000000000000 + 331580288944),
+  id: -4242304331580288944,
   properties: {
     r'actualDurationMinutes': PropertySchema(
       id: 0,
@@ -42,37 +42,21 @@ const HabitEntrySchema = CollectionSchema(
       name: r'dateString',
       type: IsarType.string,
     ),
-    r'habitId': PropertySchema(
-      id: 5,
-      name: r'habitId',
-      type: IsarType.long,
-    ),
-    r'note': PropertySchema(
-      id: 6,
-      name: r'note',
-      type: IsarType.string,
-    ),
+    r'habitId': PropertySchema(id: 5, name: r'habitId', type: IsarType.long),
+    r'note': PropertySchema(id: 6, name: r'note', type: IsarType.string),
     r'progressionCompletionSnapshotJson': PropertySchema(
       id: 7,
       name: r'progressionCompletionSnapshotJson',
       type: IsarType.string,
     ),
-    r'source': PropertySchema(
-      id: 8,
-      name: r'source',
-      type: IsarType.string,
-    ),
+    r'source': PropertySchema(id: 8, name: r'source', type: IsarType.string),
     r'status': PropertySchema(
       id: 9,
       name: r'status',
       type: IsarType.byte,
       enumMap: _HabitEntrystatusEnumValueMap,
     ),
-    r'syncId': PropertySchema(
-      id: 10,
-      name: r'syncId',
-      type: IsarType.string,
-    ),
+    r'syncId': PropertySchema(id: 10, name: r'syncId', type: IsarType.string),
     r'syncRevision': PropertySchema(
       id: 11,
       name: r'syncRevision',
@@ -92,8 +76,9 @@ const HabitEntrySchema = CollectionSchema(
       id: 14,
       name: r'valueCompleted',
       type: IsarType.long,
-    )
+    ),
   },
+
   estimateSize: _habitEntryEstimateSize,
   serialize: _habitEntrySerialize,
   deserialize: _habitEntryDeserialize,
@@ -101,7 +86,7 @@ const HabitEntrySchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'syncId': IndexSchema(
-      id: (7538593 * 1000000000000 + 479801827566),
+      id: 7538593479801827566,
       name: r'syncId',
       unique: false,
       replace: false,
@@ -110,11 +95,11 @@ const HabitEntrySchema = CollectionSchema(
           name: r'syncId',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
     ),
     r'habitId': IndexSchema(
-      id: (1000409 * 1000000000000 + 552522198739),
+      id: 1000409552522198739,
       name: r'habitId',
       unique: false,
       replace: false,
@@ -123,11 +108,11 @@ const HabitEntrySchema = CollectionSchema(
           name: r'habitId',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
     ),
     r'dateString': IndexSchema(
-      id: (2390766 * 1000000000000 + 547304188792),
+      id: 2390766547304188792,
       name: r'dateString',
       unique: false,
       replace: false,
@@ -136,16 +121,17 @@ const HabitEntrySchema = CollectionSchema(
           name: r'dateString',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _habitEntryGetId,
   getLinks: _habitEntryGetLinks,
   attach: _habitEntryAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _habitEntryEstimateSize(
@@ -210,12 +196,13 @@ HabitEntry _habitEntryDeserialize(
   object.habitId = reader.readLong(offsets[5]);
   object.id = id;
   object.note = reader.readStringOrNull(offsets[6]);
-  object.progressionCompletionSnapshotJson =
-      reader.readStringOrNull(offsets[7]);
+  object.progressionCompletionSnapshotJson = reader.readStringOrNull(
+    offsets[7],
+  );
   object.source = reader.readString(offsets[8]);
   object.status =
       _HabitEntrystatusValueEnumMap[reader.readByteOrNull(offsets[9])] ??
-          HabitStatus.unmarked;
+      HabitStatus.unmarked;
   object.syncId = reader.readString(offsets[10]);
   object.syncRevision = reader.readLong(offsets[11]);
   object.targetSnapshot = reader.readLong(offsets[12]);
@@ -251,7 +238,8 @@ P _habitEntryDeserializeProp<P>(
       return (reader.readString(offset)) as P;
     case 9:
       return (_HabitEntrystatusValueEnumMap[reader.readByteOrNull(offset)] ??
-          HabitStatus.unmarked) as P;
+              HabitStatus.unmarked)
+          as P;
     case 10:
       return (reader.readString(offset)) as P;
     case 11:
@@ -313,10 +301,7 @@ extension HabitEntryQueryWhere
     on QueryBuilder<HabitEntry, HabitEntry, QWhereClause> {
   QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
@@ -342,8 +327,10 @@ extension HabitEntryQueryWhere
     });
   }
 
-  QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> idGreaterThan(Id id,
-      {bool include = false}) {
+  QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> idGreaterThan(
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -351,8 +338,10 @@ extension HabitEntryQueryWhere
     });
   }
 
-  QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> idLessThan(Id id,
-      {bool include = false}) {
+  QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> idLessThan(
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -367,101 +356,121 @@ extension HabitEntryQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> syncIdEqualTo(
-      String syncId) {
+    String syncId,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'syncId',
-        value: [syncId],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'syncId', value: [syncId]),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> syncIdNotEqualTo(
-      String syncId) {
+    String syncId,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'syncId',
-              lower: [],
-              upper: [syncId],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'syncId',
-              lower: [syncId],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'syncId',
+                lower: [],
+                upper: [syncId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'syncId',
+                lower: [syncId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'syncId',
-              lower: [syncId],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'syncId',
-              lower: [],
-              upper: [syncId],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'syncId',
+                lower: [syncId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'syncId',
+                lower: [],
+                upper: [syncId],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> habitIdEqualTo(
-      int habitId) {
+    int habitId,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'habitId',
-        value: [habitId],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'habitId', value: [habitId]),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> habitIdNotEqualTo(
-      int habitId) {
+    int habitId,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'habitId',
-              lower: [],
-              upper: [habitId],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'habitId',
-              lower: [habitId],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'habitId',
+                lower: [],
+                upper: [habitId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'habitId',
+                lower: [habitId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'habitId',
-              lower: [habitId],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'habitId',
-              lower: [],
-              upper: [habitId],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'habitId',
+                lower: [habitId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'habitId',
+                lower: [],
+                upper: [habitId],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
@@ -471,12 +480,14 @@ extension HabitEntryQueryWhere
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'habitId',
-        lower: [habitId],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'habitId',
+          lower: [habitId],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
@@ -485,12 +496,14 @@ extension HabitEntryQueryWhere
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'habitId',
-        lower: [],
-        upper: [habitId],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'habitId',
+          lower: [],
+          upper: [habitId],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
@@ -501,57 +514,68 @@ extension HabitEntryQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'habitId',
-        lower: [lowerHabitId],
-        includeLower: includeLower,
-        upper: [upperHabitId],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'habitId',
+          lower: [lowerHabitId],
+          includeLower: includeLower,
+          upper: [upperHabitId],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> dateStringEqualTo(
-      String dateString) {
+    String dateString,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'dateString',
-        value: [dateString],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'dateString', value: [dateString]),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterWhereClause> dateStringNotEqualTo(
-      String dateString) {
+    String dateString,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'dateString',
-              lower: [],
-              upper: [dateString],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'dateString',
-              lower: [dateString],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'dateString',
+                lower: [],
+                upper: [dateString],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'dateString',
+                lower: [dateString],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'dateString',
-              lower: [dateString],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'dateString',
-              lower: [],
-              upper: [dateString],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'dateString',
+                lower: [dateString],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'dateString',
+                lower: [],
+                upper: [dateString],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
@@ -560,230 +584,232 @@ extension HabitEntryQueryWhere
 extension HabitEntryQueryFilter
     on QueryBuilder<HabitEntry, HabitEntry, QFilterCondition> {
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      actualDurationMinutesEqualTo(int value) {
+  actualDurationMinutesEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'actualDurationMinutes',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'actualDurationMinutes',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      actualDurationMinutesGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  actualDurationMinutesGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'actualDurationMinutes',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'actualDurationMinutes',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      actualDurationMinutesLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  actualDurationMinutesLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'actualDurationMinutes',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'actualDurationMinutes',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      actualDurationMinutesBetween(
+  actualDurationMinutesBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'actualDurationMinutes',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'actualDurationMinutes',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      actualDurationSecondsEqualTo(int value) {
+  actualDurationSecondsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'actualDurationSeconds',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'actualDurationSeconds',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      actualDurationSecondsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  actualDurationSecondsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'actualDurationSeconds',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'actualDurationSeconds',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      actualDurationSecondsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  actualDurationSecondsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'actualDurationSeconds',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'actualDurationSeconds',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      actualDurationSecondsBetween(
+  actualDurationSecondsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'actualDurationSeconds',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'actualDurationSeconds',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      completedAtIsNull() {
+  completedAtIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'completedAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'completedAt'),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      completedAtIsNotNull() {
+  completedAtIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'completedAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'completedAt'),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      completedAtEqualTo(DateTime? value) {
+  completedAtEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'completedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'completedAt', value: value),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      completedAtGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  completedAtGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'completedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'completedAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      completedAtLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  completedAtLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'completedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'completedAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      completedAtBetween(
+  completedAtBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'completedAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'completedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      createdAtIsNull() {
+  createdAtIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'createdAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'createdAt'),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      createdAtIsNotNull() {
+  createdAtIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'createdAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'createdAt'),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> createdAtEqualTo(
-      DateTime? value) {
+    DateTime? value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'createdAt', value: value),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      createdAtGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  createdAtGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -792,11 +818,13 @@ extension HabitEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -807,13 +835,15 @@ extension HabitEntryQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'createdAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'createdAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
@@ -822,43 +852,49 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'dateString',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'dateString',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      dateStringGreaterThan(
+  dateStringGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'dateString',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'dateString',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      dateStringLessThan(
+  dateStringLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'dateString',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'dateString',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -870,109 +906,111 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'dateString',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'dateString',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      dateStringStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  dateStringStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'dateString',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'dateString',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      dateStringEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  dateStringEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'dateString',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'dateString',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      dateStringContains(String value, {bool caseSensitive = true}) {
+  dateStringContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'dateString',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'dateString',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> dateStringMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'dateString',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'dateString',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      dateStringIsEmpty() {
+  dateStringIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'dateString',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'dateString', value: ''),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      dateStringIsNotEmpty() {
+  dateStringIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'dateString',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'dateString', value: ''),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> habitIdEqualTo(
-      int value) {
+    int value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'habitId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'habitId', value: value),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      habitIdGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  habitIdGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'habitId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'habitId',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -981,11 +1019,13 @@ extension HabitEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'habitId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'habitId',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -996,23 +1036,25 @@ extension HabitEntryQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'habitId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'habitId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
@@ -1021,11 +1063,13 @@ extension HabitEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1034,11 +1078,13 @@ extension HabitEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1049,29 +1095,31 @@ extension HabitEntryQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> noteIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'note',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'note'),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> noteIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'note',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'note'),
+      );
     });
   }
 
@@ -1080,11 +1128,13 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'note',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'note',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1094,12 +1144,14 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'note',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'note',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1109,12 +1161,14 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'note',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'note',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1126,14 +1180,16 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'note',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'note',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1142,11 +1198,13 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'note',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'note',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1155,122 +1213,138 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'note',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'note',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> noteContains(
-      String value,
-      {bool caseSensitive = true}) {
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'note',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'note',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> noteMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'note',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'note',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> noteIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'note',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'note', value: ''),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> noteIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'note',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'note', value: ''),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonIsNull() {
+  progressionCompletionSnapshotJsonIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'progressionCompletionSnapshotJson',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(
+          property: r'progressionCompletionSnapshotJson',
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonIsNotNull() {
+  progressionCompletionSnapshotJsonIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'progressionCompletionSnapshotJson',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(
+          property: r'progressionCompletionSnapshotJson',
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonEqualTo(
+  progressionCompletionSnapshotJsonEqualTo(
     String? value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'progressionCompletionSnapshotJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'progressionCompletionSnapshotJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'progressionCompletionSnapshotJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonLessThan(
+  progressionCompletionSnapshotJsonGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'progressionCompletionSnapshotJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'progressionCompletionSnapshotJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonBetween(
+  progressionCompletionSnapshotJsonLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'progressionCompletionSnapshotJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
+  progressionCompletionSnapshotJsonBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1278,86 +1352,104 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'progressionCompletionSnapshotJson',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'progressionCompletionSnapshotJson',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonStartsWith(
+  progressionCompletionSnapshotJsonStartsWith(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'progressionCompletionSnapshotJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'progressionCompletionSnapshotJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonEndsWith(
+  progressionCompletionSnapshotJsonEndsWith(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'progressionCompletionSnapshotJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'progressionCompletionSnapshotJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonContains(String value,
-          {bool caseSensitive = true}) {
+  progressionCompletionSnapshotJsonContains(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'progressionCompletionSnapshotJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'progressionCompletionSnapshotJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonMatches(String pattern,
-          {bool caseSensitive = true}) {
+  progressionCompletionSnapshotJsonMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'progressionCompletionSnapshotJson',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'progressionCompletionSnapshotJson',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonIsEmpty() {
+  progressionCompletionSnapshotJsonIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'progressionCompletionSnapshotJson',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'progressionCompletionSnapshotJson',
+          value: '',
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      progressionCompletionSnapshotJsonIsNotEmpty() {
+  progressionCompletionSnapshotJsonIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'progressionCompletionSnapshotJson',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'progressionCompletionSnapshotJson',
+          value: '',
+        ),
+      );
     });
   }
 
@@ -1366,11 +1458,13 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1380,12 +1474,14 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1395,12 +1491,14 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1412,14 +1510,16 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'source',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'source',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1428,11 +1528,13 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1441,64 +1543,70 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> sourceContains(
-      String value,
-      {bool caseSensitive = true}) {
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> sourceMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'source',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'source',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> sourceIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'source',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'source', value: ''),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      sourceIsNotEmpty() {
+  sourceIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'source',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'source', value: ''),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> statusEqualTo(
-      HabitStatus value) {
+    HabitStatus value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'status',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'status', value: value),
+      );
     });
   }
 
@@ -1507,11 +1615,13 @@ extension HabitEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'status',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'status',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1520,11 +1630,13 @@ extension HabitEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'status',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'status',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1535,13 +1647,15 @@ extension HabitEntryQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'status',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'status',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
@@ -1550,11 +1664,13 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'syncId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1564,12 +1680,14 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'syncId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1579,12 +1697,14 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'syncId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1596,14 +1716,16 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'syncId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'syncId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1612,11 +1734,13 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'syncId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1625,190 +1749,193 @@ extension HabitEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'syncId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> syncIdContains(
-      String value,
-      {bool caseSensitive = true}) {
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'syncId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> syncIdMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'syncId',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'syncId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> syncIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'syncId',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'syncId', value: ''),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      syncIdIsNotEmpty() {
+  syncIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'syncId',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'syncId', value: ''),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      syncRevisionEqualTo(int value) {
+  syncRevisionEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'syncRevision',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'syncRevision', value: value),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      syncRevisionGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  syncRevisionGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'syncRevision',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'syncRevision',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      syncRevisionLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  syncRevisionLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'syncRevision',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'syncRevision',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      syncRevisionBetween(
+  syncRevisionBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'syncRevision',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'syncRevision',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      targetSnapshotEqualTo(int value) {
+  targetSnapshotEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'targetSnapshot',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'targetSnapshot', value: value),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      targetSnapshotGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  targetSnapshotGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'targetSnapshot',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'targetSnapshot',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      targetSnapshotLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  targetSnapshotLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'targetSnapshot',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'targetSnapshot',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      targetSnapshotBetween(
+  targetSnapshotBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'targetSnapshot',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'targetSnapshot',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition> updatedAtEqualTo(
-      DateTime value) {
+    DateTime value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'updatedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'updatedAt', value: value),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      updatedAtGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  updatedAtGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'updatedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'updatedAt',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1817,11 +1944,13 @@ extension HabitEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'updatedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'updatedAt',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1832,69 +1961,70 @@ extension HabitEntryQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'updatedAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'updatedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      valueCompletedEqualTo(int value) {
+  valueCompletedEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'valueCompleted',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'valueCompleted', value: value),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      valueCompletedGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  valueCompletedGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'valueCompleted',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'valueCompleted',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      valueCompletedLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  valueCompletedLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'valueCompleted',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'valueCompleted',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterFilterCondition>
-      valueCompletedBetween(
+  valueCompletedBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'valueCompleted',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'valueCompleted',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -1908,28 +2038,28 @@ extension HabitEntryQueryLinks
 extension HabitEntryQuerySortBy
     on QueryBuilder<HabitEntry, HabitEntry, QSortBy> {
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      sortByActualDurationMinutes() {
+  sortByActualDurationMinutes() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationMinutes', Sort.asc);
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      sortByActualDurationMinutesDesc() {
+  sortByActualDurationMinutesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationMinutes', Sort.desc);
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      sortByActualDurationSeconds() {
+  sortByActualDurationSeconds() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationSeconds', Sort.asc);
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      sortByActualDurationSecondsDesc() {
+  sortByActualDurationSecondsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationSeconds', Sort.desc);
     });
@@ -1996,14 +2126,14 @@ extension HabitEntryQuerySortBy
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      sortByProgressionCompletionSnapshotJson() {
+  sortByProgressionCompletionSnapshotJson() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'progressionCompletionSnapshotJson', Sort.asc);
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      sortByProgressionCompletionSnapshotJsonDesc() {
+  sortByProgressionCompletionSnapshotJsonDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'progressionCompletionSnapshotJson', Sort.desc);
     });
@@ -2064,7 +2194,7 @@ extension HabitEntryQuerySortBy
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      sortByTargetSnapshotDesc() {
+  sortByTargetSnapshotDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'targetSnapshot', Sort.desc);
     });
@@ -2089,7 +2219,7 @@ extension HabitEntryQuerySortBy
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      sortByValueCompletedDesc() {
+  sortByValueCompletedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valueCompleted', Sort.desc);
     });
@@ -2099,28 +2229,28 @@ extension HabitEntryQuerySortBy
 extension HabitEntryQuerySortThenBy
     on QueryBuilder<HabitEntry, HabitEntry, QSortThenBy> {
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      thenByActualDurationMinutes() {
+  thenByActualDurationMinutes() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationMinutes', Sort.asc);
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      thenByActualDurationMinutesDesc() {
+  thenByActualDurationMinutesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationMinutes', Sort.desc);
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      thenByActualDurationSeconds() {
+  thenByActualDurationSeconds() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationSeconds', Sort.asc);
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      thenByActualDurationSecondsDesc() {
+  thenByActualDurationSecondsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationSeconds', Sort.desc);
     });
@@ -2199,14 +2329,14 @@ extension HabitEntryQuerySortThenBy
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      thenByProgressionCompletionSnapshotJson() {
+  thenByProgressionCompletionSnapshotJson() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'progressionCompletionSnapshotJson', Sort.asc);
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      thenByProgressionCompletionSnapshotJsonDesc() {
+  thenByProgressionCompletionSnapshotJsonDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'progressionCompletionSnapshotJson', Sort.desc);
     });
@@ -2267,7 +2397,7 @@ extension HabitEntryQuerySortThenBy
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      thenByTargetSnapshotDesc() {
+  thenByTargetSnapshotDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'targetSnapshot', Sort.desc);
     });
@@ -2292,7 +2422,7 @@ extension HabitEntryQuerySortThenBy
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QAfterSortBy>
-      thenByValueCompletedDesc() {
+  thenByValueCompletedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valueCompleted', Sort.desc);
     });
@@ -2302,14 +2432,14 @@ extension HabitEntryQuerySortThenBy
 extension HabitEntryQueryWhereDistinct
     on QueryBuilder<HabitEntry, HabitEntry, QDistinct> {
   QueryBuilder<HabitEntry, HabitEntry, QDistinct>
-      distinctByActualDurationMinutes() {
+  distinctByActualDurationMinutes() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'actualDurationMinutes');
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QDistinct>
-      distinctByActualDurationSeconds() {
+  distinctByActualDurationSeconds() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'actualDurationSeconds');
     });
@@ -2327,8 +2457,9 @@ extension HabitEntryQueryWhereDistinct
     });
   }
 
-  QueryBuilder<HabitEntry, HabitEntry, QDistinct> distinctByDateString(
-      {bool caseSensitive = true}) {
+  QueryBuilder<HabitEntry, HabitEntry, QDistinct> distinctByDateString({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'dateString', caseSensitive: caseSensitive);
     });
@@ -2340,23 +2471,27 @@ extension HabitEntryQueryWhereDistinct
     });
   }
 
-  QueryBuilder<HabitEntry, HabitEntry, QDistinct> distinctByNote(
-      {bool caseSensitive = true}) {
+  QueryBuilder<HabitEntry, HabitEntry, QDistinct> distinctByNote({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'note', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<HabitEntry, HabitEntry, QDistinct>
-      distinctByProgressionCompletionSnapshotJson({bool caseSensitive = true}) {
+  distinctByProgressionCompletionSnapshotJson({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'progressionCompletionSnapshotJson',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'progressionCompletionSnapshotJson',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
-  QueryBuilder<HabitEntry, HabitEntry, QDistinct> distinctBySource(
-      {bool caseSensitive = true}) {
+  QueryBuilder<HabitEntry, HabitEntry, QDistinct> distinctBySource({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'source', caseSensitive: caseSensitive);
     });
@@ -2368,8 +2503,9 @@ extension HabitEntryQueryWhereDistinct
     });
   }
 
-  QueryBuilder<HabitEntry, HabitEntry, QDistinct> distinctBySyncId(
-      {bool caseSensitive = true}) {
+  QueryBuilder<HabitEntry, HabitEntry, QDistinct> distinctBySyncId({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'syncId', caseSensitive: caseSensitive);
     });
@@ -2409,14 +2545,14 @@ extension HabitEntryQueryProperty
   }
 
   QueryBuilder<HabitEntry, int, QQueryOperations>
-      actualDurationMinutesProperty() {
+  actualDurationMinutesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'actualDurationMinutes');
     });
   }
 
   QueryBuilder<HabitEntry, int, QQueryOperations>
-      actualDurationSecondsProperty() {
+  actualDurationSecondsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'actualDurationSeconds');
     });
@@ -2453,7 +2589,7 @@ extension HabitEntryQueryProperty
   }
 
   QueryBuilder<HabitEntry, String?, QQueryOperations>
-      progressionCompletionSnapshotJsonProperty() {
+  progressionCompletionSnapshotJsonProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'progressionCompletionSnapshotJson');
     });

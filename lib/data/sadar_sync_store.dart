@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 import '../models/activity_sync_outbox.dart';
 import '../models/daily_reflection.dart';

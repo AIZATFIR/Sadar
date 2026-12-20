@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 typedef BrowserCollectionWrite = ({
   CollectionSchema<dynamic> schema,
