@@ -278,8 +278,8 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
     final sharedNext = sharedActivities
         .where((a) => a.start > minute)
         .firstOrNull;
-    final currentActivitySyncId = current?.syncId ?? sharedCurrent?.syncId;
-    final nextActivitySyncId = next?.syncId ?? sharedNext?.syncId;
+    final currentActivitySyncId = sharedCurrent?.syncId ?? current?.syncId;
+    final nextActivitySyncId = sharedNext?.syncId ?? next?.syncId;
     final currentTask = current == null
         ? null
         : tasks
@@ -345,10 +345,10 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
     final sharedUpcomingProject = sharedUpcomingTask == null
         ? null
         : sharedUpcomingTask.activitySyncId == currentActivitySyncId
-        ? current?.title ?? sharedCurrent?.title
-        : next?.title ?? sharedNext?.title;
+        ? sharedCurrent?.title ?? current?.title
+        : sharedNext?.title ?? next?.title;
     final nextTitle = sharedUpcomingTask == null
-        ? nextTask?.title ?? sharedNext?.title ?? next?.title ?? ''
+        ? sharedNext?.title ?? nextTask?.title ?? next?.title ?? ''
         : [
             if (sharedUpcomingProject?.isNotEmpty == true)
               sharedUpcomingProject,
@@ -356,10 +356,9 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
           ].join(' · ');
     final nextStart =
         sharedNextTask.firstOrNull?.start ??
+        sharedNext?.start ??
         (nextTask != null
             ? taskStart(nextTask)
-            : sharedNext != null
-            ? sharedNext.start
             : next == null
             ? null
             : start(next));
@@ -367,7 +366,8 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
         ? nextTitle
         : '${formatMinute(nextStart)} · $nextTitle';
     final displayedTask =
-        !timer.isActive || timer.habitName == currentTask?.title
+        sharedCurrent == null &&
+            (!timer.isActive || timer.habitName == currentTask?.title)
         ? currentTask
         : null;
     final sharedDisplayedTask =
@@ -441,17 +441,19 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
     final title = timer.isActive
         ? timer.habitName
         : sharedDisplayedTask?.title ??
-              displayedTask?.title ??
-              current?.title ??
               sharedCurrentTask?.title ??
               sharedCurrent?.title ??
+              displayedTask?.title ??
+              current?.title ??
               '';
     final currentEndMinute =
         sharedDisplayedTask?.end ??
+        sharedCurrentTask?.end ??
+        sharedCurrent?.end ??
         (displayedTask != null
             ? taskEnd(displayedTask)
             : current == null
-            ? sharedCurrentTask?.end ?? sharedCurrent?.end
+            ? null
             : end(current));
     final remaining = timer.isActive
         ? timer.remainingSeconds
@@ -463,16 +465,17 @@ class _FloatingSadarHostState extends ConsumerState<FloatingSadarHost>
             _now.day,
           ).add(Duration(minutes: currentEndMinute)).difference(_now).inSeconds;
     final details = [
-      if (displayedTask?.description?.trim().isNotEmpty == true)
-        displayedTask!.description!.trim(),
       if (sharedDisplayedTask?.description.trim().isNotEmpty == true)
         sharedDisplayedTask!.description.trim(),
-      if (current?.description.trim().isNotEmpty == true) current!.description,
-      if (sharedDisplayedTask != null && current != null) current.title,
-      if (sharedDisplayedTask != null &&
-          current == null &&
-          sharedCurrent != null)
-        sharedCurrent.title,
+      if (sharedCurrentTask?.description.trim().isNotEmpty == true)
+        sharedCurrentTask!.description.trim(),
+      if (sharedCurrent?.description.trim().isNotEmpty == true)
+        sharedCurrent!.description.trim(),
+      if (displayedTask?.description?.trim().isNotEmpty == true)
+        displayedTask!.description!.trim(),
+      if (current?.description.trim().isNotEmpty == true &&
+          sharedCurrent == null)
+        current!.description,
       if (note.trim().isNotEmpty) note,
     ].join('\n');
     _snapshot = {
